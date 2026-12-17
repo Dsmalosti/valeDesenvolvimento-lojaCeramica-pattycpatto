@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block content %}
+<h1>Finalizar compra</h1>
+<p>Total: <strong>{{ total_cents|brl }}</strong></p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ render_field(form.name) }}
+  {{ render_field(form.email) }}
+  {{ render_field(form.address) }}
+  <button>Ir para o pagamento</button>
+</form>
+{% endblock %}

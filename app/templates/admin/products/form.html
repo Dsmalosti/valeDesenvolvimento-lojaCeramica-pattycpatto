@@ -1,0 +1,16 @@
+{% extends "admin/base_admin.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block admin_content %}
+<h1>{{ 'Editar' if product else 'Novo' }} produto</h1>
+<form method="post" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  {{ render_field(form.name) }}
+  {{ render_field(form.description) }}
+  {{ render_field(form.price) }}
+  {{ render_field(form.stock) }}
+  {{ render_field(form.category_id) }}
+  {{ render_field(form.image) }}
+  {{ render_field(form.is_active) }}
+  <button>Salvar</button>
+</form>
+{% endblock %}

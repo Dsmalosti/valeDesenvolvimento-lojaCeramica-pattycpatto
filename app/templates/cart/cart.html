@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Carrinho</h1>
+{% if items %}
+<table>
+  {% for i in items %}
+  <tr>
+    <td>{{ i.product.name }}</td>
+    <td>
+      <form method="post" action="{{ url_for('cart.update', product_id=i.product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="number" name="quantity" value="{{ i.quantity }}" min="0">
+        <button>Atualizar</button>
+      </form>
+    </td>
+    <td>{{ i.subtotal_cents|brl }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p><strong>Total: {{ total_cents|brl }}</strong></p>
+<a class="botao" href="{{ url_for('checkout.start') }}">Finalizar compra</a>
+{% else %}
+<p>Seu carrinho está vazio.</p>
+{% endif %}
+{% endblock %}

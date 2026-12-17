@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block content %}
+<h1>Criar conta</h1>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ render_field(form.name) }}
+  {{ render_field(form.email) }}
+  {{ render_field(form.password) }}
+  <button>Cadastrar</button>
+</form>
+{% endblock %}

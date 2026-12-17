@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cerâmica Pat{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a href="{{ url_for('shop.index') }}" class="marca">Cerâmica Pat</a>
+    <nav>
+      <a href="{{ url_for('cart.view') }}">Carrinho ({{ cart_count }})</a>
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}">Painel</a>{% endif %}
+        <a href="{{ url_for('auth.logout') }}">Sair</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Entrar</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for msg in get_flashed_messages() %}<p class="aviso">{{ msg }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

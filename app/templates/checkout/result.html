@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pedido #{{ order.id }}</h1>
+{% if order.status.value == 'paid' %}
+  <p>Pagamento confirmado! Obrigado pela compra.</p>
+{% elif order.status.value == 'pending' %}
+  <p>Aguardando confirmação do pagamento. Você receberá um e-mail quando for aprovado.</p>
+{% else %}
+  <p>Status: {{ order.status.value }}</p>
+{% endif %}
+<p>Total: {{ order.total_cents|brl }}</p>
+{% endblock %}

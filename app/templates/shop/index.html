@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="categorias">
+  <a href="{{ url_for('shop.index') }}">Todas</a>
+  {% for c in categories %}<a href="{{ url_for('shop.index', categoria=c.slug) }}">{{ c.name }}</a>{% endfor %}
+</nav>
+<section class="grade">
+  {% for p in products %}
+  <a class="card" href="{{ url_for('shop.product_detail', slug=p.slug) }}">
+    {% if p.image %}<img src="{{ url_for('static', filename='uploads/products/' ~ p.image) }}" alt="{{ p.name }}">{% endif %}
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.price_cents|brl }}</p>
+  </a>
+  {% else %}
+  <p>Nenhum produto cadastrado ainda.</p>
+  {% endfor %}
+</section>
+{% endblock %}

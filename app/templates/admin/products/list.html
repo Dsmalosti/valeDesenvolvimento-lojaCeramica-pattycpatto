@@ -1,0 +1,24 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Produtos</h1>
+<a class="botao" href="{{ url_for('admin.product_form') }}">Novo produto</a>
+<table>
+  <tr><th>Nome</th><th>Preço</th><th>Estoque</th><th>Ativo</th><th></th></tr>
+  {% for p in products %}
+  <tr>
+    <td><a href="{{ url_for('admin.product_form', product_id=p.id) }}">{{ p.name }}</a></td>
+    <td>{{ p.price_cents|brl }}</td>
+    <td>{{ p.stock }}</td>
+    <td>{{ 'sim' if p.is_active else 'não' }}</td>
+    <td>
+      {% if p.is_active %}
+      <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Desativar</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

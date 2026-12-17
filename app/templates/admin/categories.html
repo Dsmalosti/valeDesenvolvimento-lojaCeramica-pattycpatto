@@ -1,0 +1,11 @@
+{% extends "admin/base_admin.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block admin_content %}
+<h1>Categorias</h1>
+<ul>{% for c in categories %}<li>{{ c.name }}</li>{% endfor %}</ul>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ render_field(form.name) }}
+  <button>Adicionar</button>
+</form>
+{% endblock %}

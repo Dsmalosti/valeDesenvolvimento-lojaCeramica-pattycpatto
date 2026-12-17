@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin">
+  <aside>
+    <a href="{{ url_for('admin.dashboard') }}">Resumo</a>
+    <a href="{{ url_for('admin.products') }}">Produtos</a>
+    <a href="{{ url_for('admin.categories') }}">Categorias</a>
+    <a href="{{ url_for('admin.orders') }}">Pedidos</a>
+  </aside>
+  <section>{% block admin_content %}{% endblock %}</section>
+</div>
+{% endblock %}

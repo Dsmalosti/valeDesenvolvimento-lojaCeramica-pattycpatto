@@ -1,0 +1,11 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Painel</h1>
+<ul class="stats">
+  <li>Produtos ativos: {{ stats.products }}</li>
+  <li>Pedidos aguardando pagamento: {{ stats.pending }}</li>
+  <li>Pedidos pagos: {{ stats.paid }}</li>
+</ul>
+<h2>Pedidos recentes</h2>
+{% include "admin/_orders_table.html" with context %}
+{% endblock %}

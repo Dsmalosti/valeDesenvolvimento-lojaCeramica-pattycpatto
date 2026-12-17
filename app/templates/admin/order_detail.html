@@ -1,0 +1,18 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Pedido #{{ order.id }}</h1>
+<p>{{ order.customer_name }} · {{ order.customer_email }}</p>
+<p>{{ order.shipping_address }}</p>
+<table>
+  {% for i in order.items %}
+  <tr><td>{{ i.product_name }}</td><td>{{ i.quantity }}×</td><td>{{ i.unit_price_cents|brl }}</td></tr>
+  {% endfor %}
+</table>
+<p>Total: {{ order.total_cents|brl }}</p>
+<h2>Pagamentos</h2>
+<ul>{% for p in order.payments %}<li>{{ p.provider }} · {{ p.status.value }} · {{ p.external_id }}</li>{% endfor %}</ul>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ form.status() }} <button>Atualizar status</button>
+</form>
+{% endblock %}

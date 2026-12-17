@@ -1,0 +1,47 @@
+from flask import Flask
+
+from config import config_by_name
+from .extensions import db, migrate, login_manager, csrf
+
+
+def create_app(config_name: str = "development") -> Flask:
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_object(config_by_name.get(config_name, config_by_name["development"]))
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    from . import models  # noqa: F401  (registra os modelos no SQLAlchemy)
+
+    from .blueprints.shop import bp as shop_bp
+    from .blueprints.cart import bp as cart_bp
+    from .blueprints.checkout import bp as checkout_bp
+    from .blueprints.auth import bp as auth_bp
+    from .blueprints.admin import bp as admin_bp
+    from .blueprints.payments import bp as payments_bp
+
+    app.register_blueprint(shop_bp)
+    app.register_blueprint(cart_bp, url_prefix="/carrinho")
+    app.register_blueprint(checkout_bp, url_prefix="/checkout")
+    app.register_blueprint(auth_bp, url_prefix="/conta")
+    app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(payments_bp, url_prefix="/pagamentos")
+
+    # Webhooks vêm do gateway, não de formulário: sem CSRF.
+    csrf.exempt(payments_bp)
+
+    from .services.cart_service import CartService
+
+    @app.context_processor
+    def inject_cart():
+        return {"cart_count": CartService().count()}
+
+    from .utils.filters import brl
+    app.add_template_filter(brl, "brl")
+
+    from .cli import register_cli
+    register_cli(app)
+
+    return app
