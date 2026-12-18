@@ -138,3 +138,7 @@ pelo Claude Code local ou pelo GitHub Desktop. Plano B: `git bundle` com as bran
 - Arquivos gerados: pasta do projeto no Drive, subpasta `Claude Outputs`. Front fonte: pasta do front no Drive.
 - Código integrado: só no repositório do GitHub, por branch.
 - Ao fechar uma etapa: atualizar o log de branches e o roadmap. É assim que a próxima sessão continua.
+
+## Lições
+
+- 17/12/2026: na loja da Patricia o site ficou quase só bege e marrom, fugindo das cores que ela pediu na proposta (verde-água, azul petróleo, caramelo), e o contato no computador ficou com letra enorme e rótulo minúsculo → antes de montar e antes de entregar cada tela, reler a seção de identidade visual da proposta e conferir no print se cada cor pedida aparece de verdade (fundos, botões, rodapé, painel), não só como token no CSS; olhar todo bloco também em 1440 px. (pedido: cores da proposta no site)
