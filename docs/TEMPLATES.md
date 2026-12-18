@@ -45,6 +45,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | Rota | Endpoint | Template | Variáveis |
 |---|---|---|---|
 | `/admin/` | `admin.dashboard` | `admin/dashboard.html` | `stats`, `recent` (últimos pedidos), `low_stock` (estoque ≤ 2) |
+| `/admin/vendas` | `admin.metrics` | `admin/metrics.html` | `m` (`mes`, `nao_pagos`, `mais_vendidas`, `paradas`, `categorias`, `voltaram`; ver `docs/mudancas/back-08-metricas-painel.md`) |
 | `/admin/produtos` | `admin.products` | `admin/products/list.html` | `products` |
 | `/admin/produtos/novo` e `/admin/produtos/<id>` | `admin.product_form` | `admin/products/form.html` | `form` (`name`, `description`, `price`, `stock`, `category_id`, `fotos` (várias), `weight_g`, `height_cm`, `width_cm`, `length_cm`, `is_active`), `product` (galeria em `product.images`, a primeira é a capa) |
 | `POST /admin/produtos/<id>/fotos/<foto_id>/capa` | `admin.product_image_cover` | redireciona para a ficha | |

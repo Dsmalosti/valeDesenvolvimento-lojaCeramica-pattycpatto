@@ -18,6 +18,7 @@
     <nav aria-label="Painel">
       <a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>Hoje</a>
       <a href="{{ url_for('admin.orders') }}" {% if ep.startswith('admin.order') %}aria-current="page"{% endif %}>Pedidos</a>
+      <a href="{{ url_for('admin.metrics') }}" {% if ep == 'admin.metrics' %}aria-current="page"{% endif %}>Vendas</a>
       <a href="{{ url_for('admin.products') }}" {% if ep.startswith('admin.product') %}aria-current="page"{% endif %}>Peças</a>
       <a href="{{ url_for('admin.categories') }}" {% if ep == 'admin.categories' %}aria-current="page"{% endif %}>Categorias</a>
     </nav>

@@ -2,6 +2,7 @@ from flask import flash, redirect, render_template, url_for
 
 from ...extensions import db
 from ...models import Category, Order, OrderStatus, Product, ProductImage  # [back-03-fotos-e-medidas] + ProductImage
+from ...services.metrics_service import MetricsService  # [back-08-metricas-painel]
 from ...services.order_service import OrderService
 from ...services.product_service import ProductService, slugify
 from ...utils.decorators import admin_required
@@ -23,6 +24,13 @@ def dashboard():
     low_stock = (Product.query.filter_by(is_active=True).filter(Product.stock <= 2)
                  .order_by(Product.stock, Product.name).all())
     return render_template("admin/dashboard.html", stats=stats, recent=recent, low_stock=low_stock)
+
+
+# [back-08-metricas-painel] nova rota: tela "Vendas", só leitura (as contas ficam no MetricsService).
+@bp.route("/vendas")
+@admin_required
+def metrics():
+    return render_template("admin/metrics.html", m=MetricsService().resumo())
 
 
 # ---------- Produtos ----------

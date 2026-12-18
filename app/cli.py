@@ -1,5 +1,6 @@
 import os
 import shutil
+from datetime import datetime, timedelta, timezone  # [back-08-metricas-painel]
 
 import click
 from flask import current_app
@@ -120,11 +121,16 @@ def seed_demo_data(admin_email: str, admin_password: str) -> None:
         categorias[nome] = cat
     db.session.flush()
 
+    agora = datetime.now(timezone.utc)  # [back-08-metricas-painel]
     produtos = {}
-    for nome, cat, preco, estoque, foto, desc in PECAS_DEMO:
+    for ordem, (nome, cat, preco, estoque, foto, desc) in enumerate(PECAS_DEMO):  # [back-08] antes sem enumerate
         prod = Product.query.filter_by(slug=slugify(nome)).first() or Product(slug=slugify(nome))
         prod.name, prod.price_cents, prod.stock, prod.description = nome, preco, estoque, desc
         prod.category, prod.is_active = categorias[cat], True
+        # [back-08-metricas-painel] peça de exemplo "à venda há 75 dias" (antes: criada agora), para existirem
+        # peças paradas. Os minutos mantêm a ordem da vitrine (da mais nova para a mais antiga).
+        if prod.id is None:
+            prod.created_at = agora - timedelta(days=75) + timedelta(minutes=ordem)
         prod.image = _foto_demo(foto) or prod.image
         # [back-03-fotos-e-medidas] a foto também entra na galeria (antes só existia prod.image).
         if prod.image and not prod.images:
@@ -137,16 +143,24 @@ def seed_demo_data(admin_email: str, admin_password: str) -> None:
     db.session.flush()
 
     if Order.query.count() == 0:
+        # [back-08-metricas-painel] antes eram 3 pedidos, todos de hoje. O último campo é "há quantos dias".
         exemplos = [
             ("Marina Alves", "marina@exemplo.com", "Rua das Acácias, 120, ap. 32\nPinheiros, São Paulo, SP\n05422-010",
-             OrderStatus.PAID, [(produtos["Brinco Folha Turquesa"], 1), (produtos["Copo Rústico"], 2)]),
+             OrderStatus.PAID, [(produtos["Brinco Folha Turquesa"], 1), (produtos["Copo Rústico"], 2)], 0),
             ("Helena Souza", "helena@exemplo.com", "Av. Brasil, 845\nCentro, Campinas, SP\n13010-000",
-             OrderStatus.PENDING, [(produtos["Brinco Disco Mar"], 1)]),
+             OrderStatus.PENDING, [(produtos["Brinco Disco Mar"], 1)], 1),
             ("Luiza Martins", "luiza@exemplo.com", "Rua Ouro Preto, 51\nSanto Agostinho, Belo Horizonte, MG\n30170-040",
-             OrderStatus.SHIPPED, [(produtos["Prato Raso Borda Café"], 4), (produtos["Tigela Respingo Azul"], 4)]),
+             OrderStatus.SHIPPED, [(produtos["Prato Raso Borda Café"], 4), (produtos["Tigela Respingo Azul"], 4)], 3),
+            ("Marina Alves", "marina@exemplo.com", "Rua das Acácias, 120, ap. 32\nPinheiros, São Paulo, SP\n05422-010",
+             OrderStatus.DELIVERED, [(produtos["Brinco Folha Turquesa"], 2), (produtos["Conjunto Pimenta"], 1)], 33),
+            ("Beatriz Nunes", "beatriz@exemplo.com", "Rua do Sol, 77\nBoa Vista, Curitiba, PR\n82540-000",
+             OrderStatus.DELIVERED, [(produtos["Colar Três Gotas"], 1), (produtos["Brinco Folha Turquesa"], 1)], 40),
+            ("Renata Dias", "renata@exemplo.com", "Rua das Flores, 9\nCentro, Santos, SP\n11010-000",
+             OrderStatus.PENDING, [(produtos["Conjunto Azul-Noite"], 1)], 6),
         ]
-        for nome, email, endereco, status, itens in exemplos:
-            pedido = Order(customer_name=nome, customer_email=email, shipping_address=endereco, status=status)
+        for nome, email, endereco, status, itens, dias in exemplos:
+            pedido = Order(customer_name=nome, customer_email=email, shipping_address=endereco, status=status,
+                           created_at=agora - timedelta(days=dias))
             total = 0
             for prod, qtd in itens:
                 pedido.items.append(OrderItem(product=prod, product_name=prod.name,
