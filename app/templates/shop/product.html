@@ -1,19 +1,53 @@
 {% extends "base.html" %}
-{% block title %}{{ product.name }} · Cerâmica Pat{% endblock %}
+{% from "_macros.html" import foto_url, cartao_peca %}
+{% block title %}{{ product.name }} · {{ loja.nome }}{% endblock %}
+{% block descricao %}{{ product.description|truncate(150) }}{% endblock %}
 {% block content %}
 <article class="produto">
-  {% if product.image %}<img src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}" alt="{{ product.name }}">{% endif %}
-  <div>
-    <h1>{{ product.name }}</h1>
-    <p class="preco">{{ product.price_cents|brl }}</p>
-    <p>{{ product.description }}</p>
+  <div class="produto__fotos">
+    <figure><span class="carrega" aria-hidden="true"></span><img src="{{ foto_url(product) }}" alt="{{ product.name }}" width="1000" height="1250" data-revela></figure>
+    <figure><img src="{{ url_for('static', filename='img/demo/processo-maos.webp') }}" alt="Mãos modelando argila no ateliê" width="1067" height="1600" loading="lazy"></figure>
+  </div>
+  <div class="produto__info">
+    <p class="trilha"><a href="{{ url_for('shop.catalog') }}">Loja</a>{% if product.category %} / <a href="{{ url_for('shop.catalog', categoria=product.category.slug) }}">{{ product.category.name }}</a>{% endif %}</p>
+    <h1 data-entra>{{ product.name }}</h1>
+    <p class="produto__preco" data-entra style="--i:1">{{ product.price_cents|brl }}</p>
+    {% if product.stock > 2 %}<p class="disp">Disponível para envio</p>
+    {% elif product.stock > 0 %}<p class="disp disp--pouco">Só {{ product.stock }} {{ 'peça' if product.stock == 1 else 'peças' }} desta fornada</p>
+    {% else %}<p class="disp disp--fim">Esgotada nesta fornada</p>{% endif %}
+    <p class="produto__desc">{{ product.description }}</p>
+
     {% if product.stock > 0 %}
-    <form method="post" action="{{ url_for('cart.add', product_id=product.id) }}">
+    <form method="post" action="{{ url_for('cart.add', product_id=product.id) }}" class="compra" data-compra>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
-      <button>Adicionar ao carrinho</button>
+      <div class="qtd">
+        <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
+        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantidade" inputmode="numeric">
+        <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
+      </div>
+      <button class="botao bp"><span class="enche"></span><span class="tx">Pôr na sacola</span></button>
     </form>
-    {% else %}<p>Esgotado</p>{% endif %}
+    {% else %}
+    <a class="botao botao--claro botao--largo" href="https://wa.me/{{ loja.whatsapp }}?text={{ ('Olá, Patricia! Vai ter nova fornada de ' ~ product.name ~ '?')|urlencode }}">Avise-me pelo WhatsApp</a>
+    {% endif %}
+
+    <dl class="ficha">
+      <div><dt>Material</dt><dd>Cerâmica de alta temperatura</dd></div>
+      <div><dt>Feito</dt><dd>À mão, no ateliê</dd></div>
+      <div><dt>Cuidados</dt><dd>{{ 'Evite água e perfume direto' if product.category and product.category.slug == 'biojoias' else 'Lava-louças e micro-ondas' }}</dd></div>
+      <div><dt>Envio</dt><dd>Embalada peça a peça, para todo o Brasil</dd></div>
+    </dl>
+    <p class="duvida"><a class="link-seta" href="https://wa.me/{{ loja.whatsapp }}?text={{ ('Olá, Patricia! Tenho uma dúvida sobre ' ~ product.name)|urlencode }}">Dúvida sobre a peça? Fale no WhatsApp <span aria-hidden="true">→</span></a></p>
   </div>
 </article>
+
+{% if related %}
+<section class="secao" aria-labelledby="t-combina">
+  <div class="secao__cabeca"><h2 class="secao__titulo" id="t-combina">Combina com</h2></div>
+  <div class="grade" style="padding:0">
+    {% for p in related %}{{ cartao_peca(p, loop.index0) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+<div style="height: var(--respiro)"></div>
 {% endblock %}

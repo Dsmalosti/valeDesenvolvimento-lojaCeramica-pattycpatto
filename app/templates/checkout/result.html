@@ -1,12 +1,20 @@
 {% extends "base.html" %}
+{% from "_macros.html" import testes %}
+{% block title %}Pedido {{ order.id }} · {{ loja.nome }}{% endblock %}
 {% block content %}
-<h1>Pedido #{{ order.id }}</h1>
-{% if order.status.value == 'paid' %}
-  <p>Pagamento confirmado! Obrigado pela compra.</p>
-{% elif order.status.value == 'pending' %}
-  <p>Aguardando confirmação do pagamento. Você receberá um e-mail quando for aprovado.</p>
-{% else %}
-  <p>Status: {{ order.status.value }}</p>
-{% endif %}
-<p>Total: {{ order.total_cents|brl }}</p>
+<section class="resultado" aria-labelledby="titulo">
+  {{ testes(10) }}
+  {% if order.status.value == 'paid' %}
+    <h1 id="titulo">Pedido {{ order.id }} confirmado</h1>
+    <p>Obrigada pela compra, {{ order.customer_name.split(' ')[0] }}! A Patricia já recebeu o aviso e vai embalar suas peças com cuidado. Você recebe o código de rastreio por e-mail.</p>
+  {% elif order.status.value == 'pending' %}
+    <h1 id="titulo">Pedido {{ order.id }} aguardando pagamento</h1>
+    <p>Assim que o Mercado Pago confirmar, você recebe um e-mail. No Pix, isso leva poucos segundos.</p>
+  {% else %}
+    <h1 id="titulo">Pedido {{ order.id }}</h1>
+    <p>Situação: {{ order.status|status_pedido }}.</p>
+  {% endif %}
+  <p style="margin-top:16px"><b>Total: {{ order.total_cents|brl }}</b></p>
+  <a class="botao" href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a>
+</section>
 {% endblock %}

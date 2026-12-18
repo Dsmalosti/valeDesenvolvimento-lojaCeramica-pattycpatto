@@ -1,18 +1,158 @@
 {% extends "base.html" %}
+{% from "_macros.html" import foto_url, testes %}
 {% block content %}
-<nav class="categorias">
-  <a href="{{ url_for('shop.index') }}">Todas</a>
-  {% for c in categories %}<a href="{{ url_for('shop.index', categoria=c.slug) }}">{{ c.name }}</a>{% endfor %}
-</nav>
-<section class="grade">
-  {% for p in products %}
-  <a class="card" href="{{ url_for('shop.product_detail', slug=p.slug) }}">
-    {% if p.image %}<img src="{{ url_for('static', filename='uploads/products/' ~ p.image) }}" alt="{{ p.name }}">{% endif %}
-    <h3>{{ p.name }}</h3>
-    <p>{{ p.price_cents|brl }}</p>
-  </a>
-  {% else %}
-  <p>Nenhum produto cadastrado ainda.</p>
-  {% endfor %}
+{% set bio = products|selectattr('category')|selectattr('category.slug', 'equalto', 'biojoias')|list %}
+{% set uti = products|selectattr('category')|selectattr('category.slug', 'equalto', 'utilitarios')|list %}
+
+{# 1. Palco: cartão com a faixa de testes de esmalte ao lado da foto do ateliê #}
+<section class="palco" aria-labelledby="titulo">
+  <div class="palco__cartao">
+    {{ testes(16) }}
+    <div class="palco__texto">
+      <h1 id="titulo" data-entra>Cerâmica feita à mão, sem pressa</h1>
+      <p data-entra style="--i:1">Biojoias e peças de mesa que a Patricia modela, esmalta e queima no ateliê, uma a uma. Entrega para todo o Brasil.</p>
+      <div data-entra style="--i:2">
+        <span class="ima-zona"><a class="botao ima" href="{{ url_for('shop.catalog') }}"><span>Comprar agora</span></a></span>
+      </div>
+    </div>
+    <nav class="palco__links" aria-label="Atalhos">
+      <a href="{{ url_for('shop.catalog', categoria='biojoias') }}">Biojoias</a>
+      <a href="{{ url_for('shop.catalog', categoria='utilitarios') }}">Utilitários</a>
+      <a href="{{ url_for('shop.about') }}">Nossa história</a>
+    </nav>
+  </div>
+  <div class="palco__foto" data-troca>
+    <img class="ativa" src="{{ url_for('static', filename='img/demo/processo-maos.webp') }}" alt="Mãos enrolando um fio de argila sobre a bancada" width="1067" height="1600" fetchpriority="high">
+    <img src="{{ url_for('static', filename='img/demo/hero-mesa.webp') }}" alt="Mesa posta com pratos e tigelas de cerâmica" width="1600" height="1067" loading="lazy">
+    <img src="{{ url_for('static', filename='img/demo/processo-torno.webp') }}" alt="Mãos modelando um vaso no torno" width="1067" height="1600" loading="lazy">
+  </div>
+</section>
+
+{# 2. Vitrine: um destaque de cada linha, trocado pelas abas #}
+{% set vitrine = [bio[0] if bio else None, uti[0] if uti else None]|select|list %}
+{% if vitrine %}
+<section class="secao" aria-labelledby="t-vitrine">
+  <div class="prato">
+    <div class="prato__foto" data-entra>
+      <img id="vitrine-foto" src="{{ foto_url(vitrine[0]) }}" alt="{{ vitrine[0].name }}" width="1000" height="1000" loading="lazy">
+    </div>
+    <div class="prato__lado">
+      <div>
+        <h2 class="secao__titulo" id="t-vitrine" data-entra>Duas linhas, o mesmo forno</h2>
+        <div class="abas" data-abas data-entra style="--i:1" role="tablist" aria-label="Linhas da loja">
+          <span class="pilula" aria-hidden="true"></span>
+          {% for p in vitrine %}
+          <button type="button" role="tab" class="{{ 'on' if loop.first }}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-alvo="vitrine-{{ loop.index0 }}">{{ p.category.name }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% for p in vitrine %}
+      <div class="prato__info" id="vitrine-{{ loop.index0 }}" data-foto="{{ foto_url(p) }}" data-nome="{{ p.name }}" {% if not loop.first %}hidden{% endif %}>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <p class="preco">{{ p.price_cents|brl }}</p>
+        <div class="prato__acoes">
+          <form method="post" action="{{ url_for('cart.add', product_id=p.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="botao botao--cafe">Pôr na sacola</button>
+          </form>
+          <a class="botao botao--claro" href="{{ url_for('shop.product_detail', slug=p.slug) }}">Ver a peça</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 3. Saindo do forno: lista com a foto fixa que acompanha a linha ativa #}
+{% set lista = products[:7] %}
+{% if lista %}
+<section class="secao" aria-labelledby="t-forno">
+  <div class="lista-foto" data-lista>
+    <div class="lista-foto__foto">
+      {% for p in lista %}<img src="{{ foto_url(p) }}" alt="{{ p.name }}" width="800" height="1000" loading="lazy" class="{{ 'ativa' if loop.first }}">{% endfor %}
+    </div>
+    <div class="lista-foto__lista">
+      <h2 class="secao__titulo" id="t-forno" data-entra>Saindo do forno</h2>
+      {% for p in lista %}
+      <a class="linha-peca {{ 'ativa' if loop.first }}" href="{{ url_for('shop.product_detail', slug=p.slug) }}" data-i="{{ loop.index0 }}">
+        <span class="linha-peca__topo"><span class="linha-peca__nome">{{ p.name }}</span><span class="linha-peca__preco">{{ p.price_cents|brl }}</span></span>
+        <span class="linha-peca__desc"><p>{{ p.description|truncate(120) }}</p></span>
+      </a>
+      {% endfor %}
+      <a class="link-seta" href="{{ url_for('shop.catalog') }}">Ver todas as peças <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 4. Carta da Patricia #}
+<section class="carta" aria-labelledby="t-carta">
+  <div class="carta__corpo">
+    <h2 id="t-carta" data-entra>Quem faz cada peça</h2>
+    <p data-entra>Sou psicóloga de formação e, durante muitos anos, meu trabalho foi olhar para pessoas, relações e movimentos dentro de grandes empresas. Fora dali, sempre me alimentei do que traz vida de verdade: viajar pelo mundo, reunir a família e os amigos à mesa e aproveitar a companhia dos cachorros no dia a dia.</p>
+    <p data-entra>Quando a aposentadoria chegou, decidi me permitir começar de novo, sem pressa. Fiz um curso de cerâmica. Depois outro. E mais outro… Até que a curiosidade virou paixão e o ateliê virou o meu lugar favorito.</p>
+    <p data-entra>Logo percebi que esse encantamento também tinha raízes profundas: <mark>a cerâmica já fazia parte da história dos meus antepassados.</mark></p>
+    <p data-entra>Hoje, entre testes, esmaltes, temperaturas e o tempo que cada peça pede, sigo esse fio de memória criando objetos feitos para serem usados, sentidos e vividos no cotidiano, levando um pouco dessa história, calma e afeto para a sua casa.</p>
+    <div class="assinatura" data-entra>
+      <img src="{{ url_for('static', filename='img/demo/sobre-esmalte.webp') }}" alt="" width="64" height="64" loading="lazy">
+      <div><b>Patricia</b><small>ceramista, ateliê {{ loja.nome }}</small></div>
+    </div>
+  </div>
+</section>
+
+{# 5. O tempo de uma peça: a coisa viva da página #}
+<section class="tempo" aria-labelledby="t-tempo">
+  <div class="tempo__grade">
+    <div>
+      <h2 id="t-tempo" data-entra>O tempo de uma peça</h2>
+      <p class="tempo__intro" data-entra style="--i:1">Cada peça passa por duas queimas e muitos dias de espera antes de chegar à sua casa. Arraste para acompanhar.</p>
+    </div>
+    <div data-tempo>
+      <div class="tempo__etapa" aria-live="polite">
+        <p class="tempo__dia">Dia 1</p>
+        <p class="tempo__nome">Modelagem</p>
+        <p class="tempo__texto">A argila é modelada à mão ou no torno. Brincos e pingentes são cortados e moldados um a um.</p>
+      </div>
+      <div class="trilho"><div class="cheio"></div><div class="bol" role="slider" tabindex="0" aria-label="Etapa da peça" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Dia 1, Modelagem"><div class="balao">Modelagem</div></div></div>
+      <div class="tempo__marcas"><button type="button" data-ir="0">Argila</button><button type="button" data-ir="2">1ª queima</button><button type="button" data-ir="4">2ª queima</button><button type="button" data-ir="5">Pronta</button></div>
+    </div>
+  </div>
+</section>
+
+{# 6. Do ateliê: fila arrastável #}
+<section class="galeria" aria-labelledby="t-galeria">
+  <div class="galeria__cabeca">
+    <h2 class="secao__titulo" id="t-galeria" data-entra>Do ateliê</h2>
+    <a class="link-seta" href="https://instagram.com/{{ loja.instagram }}" rel="noopener">@{{ loja.instagram }} <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="galeria__fila" data-arrasta tabindex="0" aria-label="Fotos do ateliê, role para o lado">
+    {% set g = 'img/demo/' %}
+    <figure class="g-alta"><img src="{{ url_for('static', filename=g ~ 'processo-argila.webp') }}" alt="Fio de argila e peças cruas sobre a bancada" width="1067" height="1600" loading="lazy"></figure>
+    <div class="g-par">
+      <figure><img src="{{ url_for('static', filename=g ~ 'util-tigela.webp') }}" alt="Tigela de esmalte azul respingado" width="1000" height="1250" loading="lazy"></figure>
+      <figure><img src="{{ url_for('static', filename=g ~ 'joia-disco-mar.webp') }}" alt="Brincos em disco azul claro e azul-escuro" width="1200" height="1500" loading="lazy"></figure>
+    </div>
+    <figure class="g-larga"><img src="{{ url_for('static', filename=g ~ 'processo-esmalte.webp') }}" alt="Placas e pratos esmaltados esperando o forno" width="1600" height="1067" loading="lazy"></figure>
+    <div class="g-par">
+      <figure><img src="{{ url_for('static', filename=g ~ 'util-prato.webp') }}" alt="Prato raso de borda marrom" width="1000" height="667" loading="lazy"></figure>
+      <figure><img src="{{ url_for('static', filename=g ~ 'joia-folha-turquesa.webp') }}" alt="Brincos em folha de esmalte turquesa craquelado" width="1200" height="1500" loading="lazy"></figure>
+    </div>
+    <figure class="g-alta"><img src="{{ url_for('static', filename=g ~ 'processo-vaso.webp') }}" alt="Mãos dando forma a um vaso de argila" width="1067" height="1600" loading="lazy"></figure>
+    <figure class="g-larga"><img src="{{ url_for('static', filename=g ~ 'hero-torno.webp') }}" alt="Mãos no torno" width="1600" height="1068" loading="lazy"></figure>
+    <figure class="g-alta"><img src="{{ url_for('static', filename=g ~ 'util-conjunto.webp') }}" alt="Conjunto de tigelas, jarra e vaso com lavanda" width="1000" height="1494" loading="lazy"></figure>
+    <figure class="g-alta"><img src="{{ url_for('static', filename=g ~ 'joia-conjunto-pimenta.webp') }}" alt="Pingente e brincos em forma de pimenta vermelha" width="1200" height="1500" loading="lazy"></figure>
+  </div>
+</section>
+
+{# 7. Contato em linhas grandes #}
+<section class="contato" aria-labelledby="t-contato">
+  <h2 id="t-contato" data-entra>Fale com a Patricia</h2>
+  <a class="contato__linha" href="https://wa.me/{{ loja.whatsapp }}" rel="noopener">WhatsApp {{ loja.whatsapp_exibicao }}</a>
+  <a class="contato__linha" href="https://instagram.com/{{ loja.instagram }}" rel="noopener">@{{ loja.instagram }}</a>
+  <div class="contato__linha">{{ loja.horario|replace(', das', ',') }}</div>
+  <div class="contato__linha">{{ loja.cidade }}</div>
+  <a class="contato__linha contato__ola" href="https://wa.me/{{ loja.whatsapp }}?text={{ 'Olá, Patricia! Vim pelo site.'|urlencode }}" rel="noopener">Diga olá <span class="seta" aria-hidden="true">→</span></a>
 </section>
 {% endblock %}

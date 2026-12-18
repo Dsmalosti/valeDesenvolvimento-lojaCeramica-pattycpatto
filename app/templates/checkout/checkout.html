@@ -1,13 +1,27 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import render_field %}
+{% from "_macros.html" import foto_url %}
+{% block title %}Finalizar compra · {{ loja.nome }}{% endblock %}
 {% block content %}
-<h1>Finalizar compra</h1>
-<p>Total: <strong>{{ total_cents|brl }}</strong></p>
-<form method="post">
-  {{ form.hidden_tag() }}
-  {{ render_field(form.name) }}
-  {{ render_field(form.email) }}
-  {{ render_field(form.address) }}
-  <button>Ir para o pagamento</button>
-</form>
+<section class="pagina" aria-labelledby="titulo">
+  <h1 id="titulo" data-entra>Finalizar compra</h1>
+  <div class="sacola">
+    <form method="post" data-entra style="--i:1">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.name, autocomplete="name") }}
+      {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+      {{ render_field(form.address, placeholder="Rua, número, complemento, bairro, cidade, estado e CEP", autocomplete="street-address") }}
+      <button class="botao">Ir para o pagamento</button>
+      <p class="frete__nota" style="margin-top:12px">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
+    </form>
+    <aside class="resumo" aria-labelledby="t-resumo">
+      <h2 id="t-resumo">Seu pedido</h2>
+      {% for i in items %}
+      <div class="resumo__linha"><span>{{ i.quantity }}× {{ i.product.name }}</span><span>{{ i.subtotal_cents|brl }}</span></div>
+      {% endfor %}
+      <div class="resumo__linha resumo__total"><span>Total</span><span>{{ total_cents|brl }}</span></div>
+    </aside>
+  </div>
+</section>
+<div style="height: var(--respiro)"></div>
 {% endblock %}

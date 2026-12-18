@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cartao_peca %}
+{% set cat_atual = categories|selectattr('slug', 'equalto', current)|first if current else None %}
+{% block title %}{{ cat_atual.name if cat_atual else 'Loja' }} · {{ loja.nome }}{% endblock %}
+{% block content %}
+<section class="loja-cabeca" aria-labelledby="titulo">
+  <div>
+    <h1 id="titulo" data-entra>
+      {%- if busca %}Busca: “{{ busca }}”{% elif cat_atual %}{{ cat_atual.name }}{% else %}Todas as peças{% endif -%}
+    </h1>
+    <p data-entra style="--i:1">
+      {%- if cat_atual and cat_atual.slug == 'biojoias' %}Arte para vestir: brincos e pingentes de cerâmica, leves e únicos, feitos um a um.
+      {%- elif cat_atual and cat_atual.slug == 'utilitarios' %}Canecas, tigelas, pratos e vasos para a mesa de todo dia e para receber quem você gosta.
+      {%- else %}Cada peça é única: a cor do esmalte muda um pouco de uma queima para outra.{% endif -%}
+    </p>
+  </div>
+  <nav class="abas" data-abas data-navega aria-label="Filtrar por categoria" data-entra style="--i:2">
+    <span class="pilula" aria-hidden="true"></span>
+    <a href="{{ url_for('shop.catalog') }}" class="{{ 'on' if not current }}">Todas</a>
+    {% for c in categories %}
+    <a href="{{ url_for('shop.catalog', categoria=c.slug) }}" class="{{ 'on' if current == c.slug }}">{{ c.name }}</a>
+    {% endfor %}
+  </nav>
+</section>
+
+{% if products %}
+<div class="grade">
+  {% for p in products %}{{ cartao_peca(p, loop.index0) }}{% endfor %}
+</div>
+{% else %}
+<p class="vazio">Nenhuma peça encontrada{% if busca %} para “{{ busca }}”{% endif %}. <a href="{{ url_for('shop.catalog') }}">Ver todas as peças</a></p>
+{% endif %}
+<div style="height: var(--respiro)"></div>
+{% endblock %}

@@ -1,11 +1,50 @@
 {% extends "admin/base_admin.html" %}
+{% block title %}Hoje{% endblock %}
 {% block admin_content %}
-<h1>Painel</h1>
-<ul class="stats">
-  <li>Produtos ativos: {{ stats.products }}</li>
-  <li>Pedidos aguardando pagamento: {{ stats.pending }}</li>
-  <li>Pedidos pagos: {{ stats.paid }}</li>
-</ul>
-<h2>Pedidos recentes</h2>
-{% include "admin/_orders_table.html" with context %}
+<div class="cabeca">
+  <div><h1>Olá, {{ current_user.name.split(' ')[0] }}</h1><p>O que precisa de você hoje.</p></div>
+  <a class="botao" href="{{ url_for('admin.product_form') }}">+ Nova peça</a>
+</div>
+
+<div class="hoje">
+  <section class="bloco bloco--foco">
+    <h2>Pedidos pagos para preparar</h2>
+    <p class="grande">{{ stats.paid }}</p>
+    {% if stats.paid %}<a href="{{ url_for('admin.orders') }}">Ver e embalar →</a>{% else %}<span>Nada esperando envio.</span>{% endif %}
+  </section>
+  <section class="bloco">
+    <h2>Aguardando pagamento</h2>
+    <p class="grande">{{ stats.pending }}</p>
+    <span class="discreto">Viram "pagos" sozinhos quando o Mercado Pago confirma.</span>
+  </section>
+  <section class="bloco">
+    <h2>Peças à venda</h2>
+    <p class="grande">{{ stats.products }}</p>
+    <a href="{{ url_for('admin.products') }}">Gerenciar peças →</a>
+  </section>
+</div>
+
+<div class="duas">
+  <section>
+    <h2 class="secao-tit">Últimos pedidos</h2>
+    {% include "admin/_orders_table.html" with context %}
+  </section>
+  <section>
+    <h2 class="secao-tit">Acabando no estoque</h2>
+    <div class="tabela-caixa">
+      {% if low_stock %}
+      <table>
+        <tbody>
+        {% for p in low_stock %}
+        <tr data-href="{{ url_for('admin.product_form', product_id=p.id) }}">
+          <td><a class="nome-link" href="{{ url_for('admin.product_form', product_id=p.id) }}">{{ p.name }}</a></td>
+          <td class="num estoque-baixo">{{ p.stock }} {{ 'peça' if p.stock == 1 else 'peças' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="vazio">Estoque em dia.</p>{% endif %}
+    </div>
+  </section>
+</div>
 {% endblock %}
