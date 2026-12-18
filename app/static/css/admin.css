@@ -114,6 +114,23 @@ tbody tr:hover { background: var(--papel); }
 .foto-campo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .foto-campo .dica { position: absolute; inset: auto 10px 10px 10px; padding: 10px; border-radius: var(--raio); background: var(--branco); font-size: 13px; text-align: center; font-weight: 500; }
 .foto-campo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+/* Galeria de fotos da peça: miniaturas em pé, a última casa é a de adicionar */
+.galeria-adm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.galeria-adm__foto { margin: 0; display: grid; gap: 6px; align-content: start; }
+.galeria-adm__foto img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--raio); background: var(--papel); }
+.galeria-adm__foto figcaption { display: grid; gap: 4px; justify-items: start; }
+.galeria-adm__foto .segura { width: 100%; min-height: 40px; }
+.galeria-adm__foto--nova img { outline: 2px solid var(--agua); outline-offset: -2px; }
+.selo { display: inline-block; padding: 6px 10px; border-radius: 99px; background: var(--agua-claro); font-size: 13px; font-weight: 600; }
+.foto-campo--mais { aspect-ratio: 4/5; display: grid; place-items: center; }
+.foto-campo--mais .dica { position: static; background: none; font-size: 14px; }
+.aviso-fotos { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--raio); background: var(--ambar-claro); font-size: 14px; }
+/* Peso e medidas */
+.medidas { border: 0; padding: 0; margin: 18px 0 0; }
+.medidas legend { font-weight: 600; padding: 0; }
+.medidas .discreto { margin: 2px 0 10px; }
+.medidas__campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .medidas__campos { grid-template-columns: 1fr 1fr; } }
 .barra-salvar { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; padding: 14px 0 4px; background: linear-gradient(transparent, var(--papel) 30%); }
 
 /* Botão de ligar que estica (transição 1) */
@@ -192,3 +209,4 @@ tbody tr:hover { background: var(--papel); }
   .topo-movel button, .lateral a, .bloco a, td a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@media (pointer: coarse) { .galeria-adm__foto .segura, .galeria-adm__foto .texto-acao { min-height: 44px; } }

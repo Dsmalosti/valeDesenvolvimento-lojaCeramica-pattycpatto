@@ -24,16 +24,48 @@
         {{ render_field(form.stock, inputmode="numeric") }}
       </div>
       {{ render_field(form.category_id) }}
+
+      {# Peso e medidas da caixa pronta: a SuperFrete usa para calcular o frete #}
+      <fieldset class="medidas">
+        <legend>Peso e medidas da peça embalada</legend>
+        <p class="discreto">Pese e meça a caixa já pronta para o envio. É com isso que o frete é calculado.</p>
+        <div class="medidas__campos">
+          {{ render_field(form.weight_g, inputmode="numeric", placeholder="Ex.: 80") }}
+          {{ render_field(form.height_cm, inputmode="numeric", placeholder="Ex.: 4") }}
+          {{ render_field(form.width_cm, inputmode="numeric", placeholder="Ex.: 11") }}
+          {{ render_field(form.length_cm, inputmode="numeric", placeholder="Ex.: 16") }}
+        </div>
+      </fieldset>
     </section>
-    <section class="bloco">
-      <span class="campo"><span>Foto da peça</span></span>
-      <label class="foto-campo" data-foto>
-        {% if product and product.image %}<img src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}" alt="Foto atual da peça">{% endif %}
-        <span class="dica">{{ 'Trocar foto' if product and product.image else 'Arraste a foto aqui ou toque para escolher' }}</span>
-        {{ form.image(accept="image/png,image/jpeg,image/webp") }}
-      </label>
-      {% for e in form.image.errors %}<small class="erro">{{ e }}</small>{% endfor %}
-      <p class="discreto" style="margin-top:8px">Foto em pé (4:5), com luz natural. Até 5 MB.</p>
+    {# Galeria: a primeira foto é a capa. Os botões de capa e de remover pertencem aos
+       formulários pequenos do fim da página (atributo form=), porque formulário dentro de formulário não vale. #}
+    {% set fotos = product.images if product else [] %}
+    <section class="bloco" id="galeria">
+      <span class="campo"><span>Fotos da peça</span></span>
+      <div class="galeria-adm" data-fotos data-max="8" data-tem="{{ fotos|length or (1 if product and product.image else 0) }}">
+        {% for foto in fotos %}
+        <figure class="galeria-adm__foto">
+          <img src="{{ url_for('static', filename='uploads/products/' ~ foto.filename) }}" alt="Foto {{ loop.index }} da peça" loading="lazy">
+          <figcaption>
+            {% if loop.first %}<span class="selo">Capa</span>
+            {% else %}<button class="texto-acao" form="capa-{{ foto.id }}">Usar como capa</button>{% endif %}
+            <button class="segura" form="remover-{{ foto.id }}" title="Segure para remover esta foto"><span>Segure para remover</span></button>
+          </figcaption>
+        </figure>
+        {% else %}{% if product and product.image %}
+        <figure class="galeria-adm__foto">
+          <img src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}" alt="Foto atual da peça">
+          <figcaption><span class="selo">Capa</span></figcaption>
+        </figure>
+        {% endif %}{% endfor %}
+        <label class="foto-campo foto-campo--mais" data-foto>
+          <span class="dica">{{ '+ Mais fotos' if fotos or (product and product.image) else '+ Escolher fotos' }}</span>
+          {{ form.fotos(accept="image/png,image/jpeg,image/webp") }}
+        </label>
+      </div>
+      <p class="aviso-fotos" data-aviso-fotos hidden></p>
+      {% for e in form.fotos.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+      <p class="discreto" style="margin-top:8px">A primeira foto é a capa na loja. Até 8 fotos, em pé (4:5), com luz natural. As fotos novas entram quando você salvar.</p>
       <label class="chave" style="margin-top:12px">
         <span><b>À venda na loja</b><small>Desligada, a peça some da loja mas não é apagada.</small></span>
         {{ form.is_active() }}<span class="tg" aria-hidden="true"><span class="k"></span></span>
@@ -45,4 +77,12 @@
     <button class="botao">Salvar peça</button>
   </div>
 </form>
+{% for foto in fotos %}
+<form id="capa-{{ foto.id }}" method="post" action="{{ url_for('admin.product_image_cover', product_id=product.id, foto_id=foto.id) }}" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+<form id="remover-{{ foto.id }}" method="post" action="{{ url_for('admin.product_image_delete', product_id=product.id, foto_id=foto.id) }}" data-segura="Remover esta foto da peça?" data-feito="Removida ✓" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+{% endfor %}
 {% endblock %}

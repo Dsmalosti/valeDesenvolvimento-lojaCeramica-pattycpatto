@@ -1,7 +1,7 @@
 from flask import flash, redirect, render_template, url_for
 
 from ...extensions import db
-from ...models import Category, Order, OrderStatus, Product
+from ...models import Category, Order, OrderStatus, Product, ProductImage  # [back-03-fotos-e-medidas] + ProductImage
 from ...services.order_service import OrderService
 from ...services.product_service import ProductService, slugify
 from ...utils.decorators import admin_required
@@ -44,12 +44,38 @@ def product_form(product_id=None):
         form.price.data = product.price
     if form.validate_on_submit():
         try:
-            ProductService().save(product, form.data, form.image.data)
+            ProductService().save(product, form.data, form.fotos.data)  # [back-03-fotos-e-medidas] antes: form.image.data
             flash("Produto salvo.")
             return redirect(url_for("admin.products"))
         except ValueError as exc:
             flash(str(exc))
     return render_template("admin/products/form.html", form=form, product=product)
+
+
+# [back-03-fotos-e-medidas] novas rotas: escolher a capa e tirar uma foto da galeria.
+# A foto é buscada junto com a peça: id de foto de outra peça dá 404.
+def _foto_da_peca(product_id: int, foto_id: int):
+    product = db.get_or_404(Product, product_id)
+    foto = ProductImage.query.filter_by(id=foto_id, product_id=product.id).first_or_404()
+    return product, foto
+
+
+@bp.route("/produtos/<int:product_id>/fotos/<int:foto_id>/capa", methods=["POST"])
+@admin_required
+def product_image_cover(product_id, foto_id):
+    product, foto = _foto_da_peca(product_id, foto_id)
+    ProductService().set_cover(product, foto)
+    flash("Capa trocada.")
+    return redirect(url_for("admin.product_form", product_id=product.id) + "#galeria")
+
+
+@bp.route("/produtos/<int:product_id>/fotos/<int:foto_id>/remover", methods=["POST"])
+@admin_required
+def product_image_delete(product_id, foto_id):
+    product, foto = _foto_da_peca(product_id, foto_id)
+    ProductService().remove_image(product, foto)
+    flash("Foto removida.")
+    return redirect(url_for("admin.product_form", product_id=product.id) + "#galeria")
 
 
 @bp.route("/produtos/<int:product_id>/desativar", methods=["POST"])
