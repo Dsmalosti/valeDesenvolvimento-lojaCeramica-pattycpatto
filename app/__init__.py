@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, send_from_directory  # [back-06-demo-vercel] + send_from_directory
 
 from config import config_by_name
 from .extensions import db, migrate, login_manager, csrf
@@ -15,7 +15,14 @@ def create_app(config_name: str = "development") -> Flask:
         # A chave padrão está no repositório público: com ela, qualquer um forjaria o login do painel.
         if app.config["SECRET_KEY"] in ("", "dev-inseguro", "troque-esta-chave"):
             raise RuntimeError("Defina SECRET_KEY no ambiente para publicar a demonstração.")
-        os.makedirs(app.instance_path, exist_ok=True)
+        # [back-06-demo-vercel] antes criava sempre instance/; na Vercel essa pasta é só leitura.
+        os.makedirs(app.config["DEMO_PASTA"] or app.instance_path, exist_ok=True)
+
+        if app.config["DEMO_PASTA"]:
+            # Mesmo endereço que os templates já usam, mas lendo as fotos da pasta temporária.
+            @app.route("/static/uploads/products/<path:nome>")
+            def foto_demo(nome):
+                return send_from_directory(app.config["UPLOAD_FOLDER"], nome, max_age=3600)
 
         @app.after_request
         def fora_do_google(resp):

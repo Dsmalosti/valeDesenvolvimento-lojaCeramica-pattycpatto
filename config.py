@@ -54,7 +54,13 @@ class ProductionConfig(Config):
 class DemoConfig(ProductionConfig):
     DEMO = True
     PAYMENT_PROVIDER = "fake"
-    SQLALCHEMY_DATABASE_URI = "sqlite:///" + os.path.join(BASE_DIR, "instance", "demo.db").replace("\\", "/")
+    # [back-06-demo-vercel] antes o banco ficava sempre em instance/ e as fotos em static/uploads.
+    # A Vercel só deixa gravar na pasta temporária: o index.py informa qual é em DEMO_PASTA.
+    DEMO_PASTA = os.getenv("DEMO_PASTA", "")
+    SQLALCHEMY_DATABASE_URI = "sqlite:///" + os.path.join(
+        DEMO_PASTA or os.path.join(BASE_DIR, "instance"), "demo.db").replace("\\", "/")
+    if DEMO_PASTA:
+        UPLOAD_FOLDER = os.path.join(DEMO_PASTA, "fotos")
 
 
 config_by_name = {

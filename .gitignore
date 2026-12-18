@@ -8,3 +8,6 @@ instance/
 app/static/uploads/*
 !app/static/uploads/.gitkeep
 .pytest_cache/
+# [back-06-demo-vercel] criados pelo comando da Vercel
+.vercel
+.env.local

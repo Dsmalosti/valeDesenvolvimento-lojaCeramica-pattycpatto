@@ -1,0 +1,14 @@
+# [back-06-demo-vercel] Só sobe para a Vercel o que o site usa. O resto fica de fora,
+# inclusive .env, banco local, uploads e prints.
+/*
+!/app
+!/config.py
+!/index.py
+!/vercel.json
+!/requirements.txt
+!/.python-version
+app/static/uploads
+__pycache__
+*.pyc
+*.db
+.env*
