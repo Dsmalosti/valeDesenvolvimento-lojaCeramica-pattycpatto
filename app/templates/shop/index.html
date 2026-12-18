@@ -149,10 +149,11 @@
 {# 7. Contato em linhas grandes #}
 <section class="contato" aria-labelledby="t-contato">
   <h2 id="t-contato" data-entra>Fale com a Patricia</h2>
-  <a class="contato__linha" href="https://wa.me/{{ loja.whatsapp }}" rel="noopener">WhatsApp {{ loja.whatsapp_exibicao }}</a>
-  <a class="contato__linha" href="https://instagram.com/{{ loja.instagram }}" rel="noopener">@{{ loja.instagram }}</a>
-  <div class="contato__linha">{{ loja.horario|replace(', das', ',') }}</div>
-  <div class="contato__linha">{{ loja.cidade }}</div>
+  {# Cada linha: rótulo pequeno (o que é) + o dado em serifa grande. #}
+  <a class="contato__linha" href="https://wa.me/{{ loja.whatsapp }}" rel="noopener"><small>WhatsApp</small><span>{{ loja.whatsapp_exibicao }}</span></a>
+  <a class="contato__linha" href="https://instagram.com/{{ loja.instagram }}" rel="noopener"><small>Instagram</small><span>@{{ loja.instagram }}</span></a>
+  <div class="contato__linha"><small>Atendimento</small><span>{{ loja.horario|replace(', das', ',') }}</span></div>
+  <div class="contato__linha"><small>Ateliê</small><span>{{ loja.cidade }}</span></div>
   <a class="contato__linha contato__ola" href="https://wa.me/{{ loja.whatsapp }}?text={{ 'Olá, Patricia! Vim pelo site.'|urlencode }}" rel="noopener">Diga olá <span class="seta" aria-hidden="true">→</span></a>
 </section>
 {% endblock %}

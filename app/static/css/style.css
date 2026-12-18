@@ -257,11 +257,11 @@ p { margin: 0; }
 /* Contato em linhas grandes */
 .contato { margin-top: var(--respiro); }
 .contato h2 { padding: 0 var(--margem) 32px; font-size: var(--t-2); }
-.contato__linha { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 132px; padding: 0 var(--margem) 20px; font: 400 clamp(2.2rem, 5.6vw, 5rem)/1 var(--serif); letter-spacing: -0.02em; text-decoration: none; }
-.contato__linha:nth-child(odd) { background: var(--papel-2); }
-.contato__linha small { font: 500 var(--t-4)/1.3 var(--sans); letter-spacing: 0; color: var(--cafe-suave); text-align: right; }
+/* Cada linha: rótulo em texto pequeno à esquerda, dado em serifa grande. Todas no mesmo tom, separadas por 2px. */
+.contato__linha { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; align-items: baseline; gap: 16px; padding: 32px var(--margem) 26px; margin-top: 2px; background: var(--papel-2); font: 400 clamp(2rem, 4.6vw, 4.25rem)/1.05 var(--serif); letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; transition: background-color .2s; }
+.contato__linha small { font: 500 var(--t-5)/1.3 var(--sans); letter-spacing: 0; color: var(--cafe-suave); }
 a.contato__linha:hover { background: var(--agua-claro); }
-.contato__ola { background: var(--petroleo) !important; color: var(--branco); }
+.contato__ola { display: flex; justify-content: space-between; align-items: center; background: var(--petroleo) !important; color: var(--branco); }
 .contato__ola .seta { display: inline-grid; place-items: center; width: .9em; height: .9em; border-radius: 99px; background: var(--branco); color: var(--petroleo); font-size: .8em; transition: transform .35s var(--mola); }
 .contato__ola:hover .seta { transform: translateX(8px) rotate(-12deg); }
 
@@ -461,8 +461,8 @@ a.contato__linha:hover { background: var(--agua-claro); }
   .item { grid-template-columns: 84px 1fr; }
   .item img { width: 84px; }
   .item__fim { grid-column: 2; justify-items: start; text-align: left; }
-  .contato__linha { min-height: 84px; font-size: 9vw; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; }
-  .contato__ola { flex-direction: row !important; align-items: flex-end !important; justify-content: space-between !important; }
+  .contato h2 { padding-bottom: 20px; }
+  .contato__linha { grid-template-columns: 1fr; gap: 4px; padding: 18px var(--margem) 16px; font-size: 1.75rem; }
   .galeria__fila { height: 62svh; gap: 8px; }
   .g-alta { width: 72vw; aspect-ratio: auto; }
   .g-larga { width: 88vw; aspect-ratio: auto; }
