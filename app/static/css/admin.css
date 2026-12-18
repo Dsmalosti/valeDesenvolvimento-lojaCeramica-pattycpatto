@@ -159,6 +159,33 @@ tbody tr:hover { background: var(--papel); }
   .foto-campo { max-width: 320px; }
   .esconde-movel { display: none; }
 }
+/* Celular estreito: cada pedido vira um cartão de duas linhas (número, cliente e total em cima; situação embaixo).
+   O cabeçalho some da tela mas continua para leitor de tela. */
+@media (max-width: 560px) {
+  .tabela-pedidos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabela-pedidos tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num nome total" ". situacao situacao"; gap: 6px 12px; align-items: baseline; padding: 14px; border-bottom: 1px solid var(--linha); }
+  .tabela-pedidos tbody tr:last-child { border-bottom: 0; }
+  .tabela-pedidos td { padding: 0; border: 0; }
+  .tabela-pedidos td:nth-child(1) { grid-area: num; }
+  .tabela-pedidos td:nth-child(2) { grid-area: nome; font-weight: 500; }
+  .tabela-pedidos td:nth-child(3) { grid-area: situacao; }
+  .tabela-pedidos td:nth-child(5) { grid-area: total; }
+}
+/* Celular estreito: cada peça vira um cartão (foto à esquerda; nome; preço e estoque; situação e o botão de desativar). */
+@media (max-width: 560px) {
+  .tabela-pecas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabela-pecas tbody tr { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: "foto nome nome" "foto preco estoque" "foto loja acao"; gap: 6px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--linha); }
+  .tabela-pecas tbody tr:last-child { border-bottom: 0; }
+  .tabela-pecas td { padding: 0; border: 0; text-align: left; }
+  .tabela-pecas td:nth-child(1) { grid-area: foto; align-self: start; width: auto !important; }
+  .tabela-pecas td:nth-child(2) { grid-area: nome; }
+  .tabela-pecas td:nth-child(4) { grid-area: preco; }
+  .tabela-pecas td:nth-child(5) { grid-area: estoque; text-align: right; }
+  .tabela-pecas td:nth-child(5)::before { content: "Estoque: "; font-weight: 400; color: var(--cafe-suave); }
+  .tabela-pecas td:nth-child(6) { grid-area: loja; color: var(--cafe-suave); font-size: 13px; }
+  .tabela-pecas td:nth-child(6)::before { content: "Na loja: "; }
+  .tabela-pecas td:nth-child(7) { grid-area: acao; text-align: right; }
+}
 @media (hover: none) { tbody tr[data-href], .foto-campo { cursor: pointer; } }
 /* Toque: alvos de pelo menos 44 px para o dedo da Patricia. */
 @media (pointer: coarse) {
