@@ -10,6 +10,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 ## Falta (precisa de OK do Adauto/Diogo por mexer no banco ou em dependência)
 
 - [x] back-03-fotos-e-medidas: peça com até 8 fotos (capa escolhida no painel), peso e medidas da peça embalada; migrations do Flask-Migrate iniciadas.
+- [x] front-04-cores-e-logo: cores da proposta aplicadas (antes o site era quase só bege e marrom), logo provisório recortado do Instagram, contato em cartões.
 - [ ] Frete por CEP com SuperFrete (PAC e SEDEX) na sacola e no checkout.
 - [ ] Mercado Pago real (cartão e Pix) com webhook conferido e idempotente.
 - [ ] E-mail de confirmação do pedido.
