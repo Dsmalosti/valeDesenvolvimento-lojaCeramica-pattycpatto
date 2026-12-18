@@ -1,0 +1,115 @@
+{# [back-08-metricas-painel] Tela "Vendas". Os números vêm de MetricsService.resumo(), na variável m. #}
+{% extends "admin/base_admin.html" %}
+{% block title %}Vendas{% endblock %}
+{% block admin_content %}
+<div class="cabeca">
+  <div><h1>Vendas</h1><p>Só entram pedidos pagos, pela data em que foram feitos.</p></div>
+</div>
+
+<div class="hoje">
+  <section class="bloco bloco--foco">
+    <h2>Vendido em {{ m.mes.nome }}</h2>
+    <p class="grande grande--valor">{{ m.mes.total_cents|brl }}</p>
+    <span>Em {{ m.mes.anterior_nome }}, até o dia {{ m.mes.dia }}: {{ m.mes.anterior_cents|brl }}</span>
+  </section>
+  <section class="bloco">
+    <h2>Valor médio por pedido</h2>
+    <p class="grande grande--valor">{{ m.mes.medio_cents|brl if m.mes.medio_cents is not none else '—' }}</p>
+    <span class="discreto">{% if m.mes.pedidos %}{{ m.mes.pedidos }} {{ 'pedido pago' if m.mes.pedidos == 1 else 'pedidos pagos' }} em {{ m.mes.nome }}{% else %}Nenhum pedido pago em {{ m.mes.nome }}{% endif %}</span>
+  </section>
+  <section class="bloco">
+    <h2>Pedidos não pagos</h2>
+    <p class="grande grande--valor">{{ m.nao_pagos.total_cents|brl }}</p>
+    {% set n = m.nao_pagos.pedidos|length %}
+    {% if n %}<a href="#nao-pagos">{{ n }} {{ 'cliente' if n == 1 else 'clientes' }} para chamar ↓</a>
+    {% else %}<span class="discreto">Ninguém nos últimos {{ m.dias_nao_pago }} dias</span>{% endif %}
+  </section>
+</div>
+
+<div class="vendas">
+  <section>
+    <h2 class="secao-tit">Mais vendidas</h2>
+    <p class="secao-sub">Últimos {{ m.dias_ranking }} dias. Boas para fazer de novo.</p>
+    <div class="tabela-caixa">
+      {% if m.mais_vendidas %}
+      <table><tbody>
+        {% for i in m.mais_vendidas %}
+        <tr data-href="{{ url_for('admin.product_form', product_id=i.peca.id) }}">
+          <td><a class="nome-link" href="{{ url_for('admin.product_form', product_id=i.peca.id) }}">{{ i.peca.name }}</a>
+            {% if i.peca.stock <= 0 %}<span class="linha-nota estoque-baixo">Esgotada</span>{% endif %}</td>
+          <td class="num">{{ i.qtd }} {{ 'vendida' if i.qtd == 1 else 'vendidas' }}<span class="linha-nota">{{ i.total_cents|brl }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}<p class="vazio">As peças aparecem aqui depois da primeira venda.</p>{% endif %}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="secao-tit">Peças paradas</h2>
+    <p class="secao-sub">Mais de {{ m.dias_parada }} dias sem vender. Vale divulgar ou trocar a foto.</p>
+    <div class="tabela-caixa">
+      {% if m.paradas %}
+      <table><tbody>
+        {% for i in m.paradas[:5] %}
+        <tr data-href="{{ url_for('admin.product_form', product_id=i.peca.id) }}">
+          <td><a class="nome-link" href="{{ url_for('admin.product_form', product_id=i.peca.id) }}">{{ i.peca.name }}</a></td>
+          <td class="num">{{ i.dias }} dias<span class="linha-nota">{{ 'desde a última venda' if i.ja_vendeu else 'à venda, sem vender' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% if m.paradas|length > 5 %}<p class="rodape-lista">E mais {{ m.paradas|length - 5 }}.</p>{% endif %}
+      {% else %}<p class="vazio">Nenhuma peça parada.</p>{% endif %}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="secao-tit">Vendas por categoria</h2>
+    <p class="secao-sub">Últimos {{ m.dias_ranking }} dias.</p>
+    <div class="bloco">
+      {% if m.categorias %}
+      <ul class="partes">
+        {% for c in m.categorias %}
+        <li><span class="partes__nome">{{ c.nome }}</span><span class="num">{{ c.total_cents|brl }}</span>
+          <span class="partes__barra" aria-hidden="true"><span style="width: {{ c.parte }}%"></span></span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="vazio">Aparece depois da primeira venda.</p>{% endif %}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="secao-tit">Clientes que voltaram</h2>
+    <p class="secao-sub">Compraram duas vezes ou mais. Merecem um mimo.</p>
+    <div class="tabela-caixa">
+      {% if m.voltaram %}
+      <table><tbody>
+        {% for c in m.voltaram %}
+        <tr><td><b>{{ c.nome }}</b><a class="linha-nota email" href="mailto:{{ c.email }}">{{ c.email }}</a></td>
+          <td class="num">{{ c.pedidos }} compras<span class="linha-nota">{{ c.total_cents|brl }}</span></td></tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}<p class="vazio">Ninguém comprou duas vezes ainda.</p>{% endif %}
+    </div>
+  </section>
+</div>
+
+{% if m.nao_pagos.pedidos %}
+<section class="nao-pagos" id="nao-pagos">
+  <h2 class="secao-tit">Fecharam o pedido e não pagaram</h2>
+  <p class="secao-sub">Últimos {{ m.dias_nao_pago }} dias. Quem comprou depois já saiu da lista.</p>
+  <div class="tabela-caixa">
+    <table><tbody>
+      {% for o in m.nao_pagos.pedidos[:10] %}
+      <tr data-href="{{ url_for('admin.order_detail', order_id=o.id) }}">
+        <td><a class="nome-link" href="{{ url_for('admin.order_detail', order_id=o.id) }}">{{ o.customer_name }}</a>
+          <a class="linha-nota email" href="mailto:{{ o.customer_email }}">{{ o.customer_email }}</a></td>
+        <td class="num">{{ o.total_cents|brl }}<span class="linha-nota">pedido #{{ o.id }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody></table>
+    {% if m.nao_pagos.pedidos|length > 10 %}<p class="rodape-lista">E mais {{ m.nao_pagos.pedidos|length - 10 }}.</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
