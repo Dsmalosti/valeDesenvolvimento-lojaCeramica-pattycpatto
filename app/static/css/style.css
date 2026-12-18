@@ -212,6 +212,16 @@ p { margin: 0; }
 .linha-peca.ativa { color: var(--cafe); padding-left: 16px; background: var(--caramelo-claro); padding-right: 16px; }
 .linha-peca.ativa .linha-peca__desc { grid-template-rows: 1fr; }
 .linha-peca.ativa .linha-peca__desc > p { padding-top: 10px; }
+/* Toque: a peça ativa muda com a rolagem. A descrição fica sempre aberta, para a linha não mudar de
+   altura na troca (antes a lista "pulava" e cada peça durava de 32 a 120 px de rolagem).
+   Para deixar mais lento ou mais rápido, mexa só em --ritmo (altura mínima de cada linha). */
+@media (hover: none) {
+  .lista-foto { --ritmo: 180px; }
+  .lista-foto__foto img { transition-duration: .7s; }
+  .linha-peca { min-height: var(--ritmo); padding: 28px 16px; transition: color .5s, background-color .5s; }
+  .linha-peca__desc { grid-template-rows: 1fr; transition: none; }
+  .linha-peca__desc > p { padding-top: 10px; }
+}
 .lista-foto__lista .link-seta { margin-top: 36px; }
 
 /* Carta da Patricia */
