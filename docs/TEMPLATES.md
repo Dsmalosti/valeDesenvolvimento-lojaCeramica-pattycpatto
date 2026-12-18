@@ -29,7 +29,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 |---|---|---|---|
 | `/` | `shop.index` | `shop/index.html` | `products` (ativas, das mais novas para as mais antigas), `categories` |
 | `/loja`, com `?categoria=<slug>` e `?q=<busca>` | `shop.catalog` | `shop/catalog.html` | `products`, `categories`, `current` (categoria ou `None`), `busca` |
-| `/produto/<slug>` | `shop.product_detail` | `shop/product.html` | `product`, `related` (até 3 da mesma categoria) |
+| `/produto/<slug>` | `shop.product_detail` | `shop/product.html` | `product` (fotos em `product.photos`, a capa primeiro; `product.image` continua sendo a capa), `related` (até 3 da mesma categoria) |
 | `/sobre` | `shop.about` | `shop/about.html` | (nenhuma) |
 | `/carrinho/` | `cart.view` | `cart/cart.html` | `items`, `total_cents` |
 | `POST /carrinho/adicionar/<id>` | `cart.add` | redireciona para a sacola | |
@@ -46,7 +46,9 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 |---|---|---|---|
 | `/admin/` | `admin.dashboard` | `admin/dashboard.html` | `stats`, `recent` (últimos pedidos), `low_stock` (estoque ≤ 2) |
 | `/admin/produtos` | `admin.products` | `admin/products/list.html` | `products` |
-| `/admin/produtos/novo` e `/admin/produtos/<id>` | `admin.product_form` | `admin/products/form.html` | `form` (`name`, `description`, `price`, `stock`, `category_id`, `image`, `is_active`), `product` |
+| `/admin/produtos/novo` e `/admin/produtos/<id>` | `admin.product_form` | `admin/products/form.html` | `form` (`name`, `description`, `price`, `stock`, `category_id`, `fotos` (várias), `weight_g`, `height_cm`, `width_cm`, `length_cm`, `is_active`), `product` (galeria em `product.images`, a primeira é a capa) |
+| `POST /admin/produtos/<id>/fotos/<foto_id>/capa` | `admin.product_image_cover` | redireciona para a ficha | |
+| `POST /admin/produtos/<id>/fotos/<foto_id>/remover` | `admin.product_image_delete` | redireciona para a ficha | |
 | `POST /admin/produtos/<id>/desativar` | `admin.product_delete` (só desativa) | redireciona | |
 | `/admin/categorias` | `admin.categories` | `admin/categories.html` | `form` (`name`), `categories` |
 | `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |

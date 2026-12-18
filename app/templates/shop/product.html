@@ -5,8 +5,15 @@
 {% block content %}
 <article class="produto">
   <div class="produto__fotos">
-    <figure><span class="carrega" aria-hidden="true"></span><img class="{{ estudio(product)|trim }}" src="{{ foto_url(product) }}" alt="{{ product.name }}" width="1000" height="1250" data-revela></figure>
-    <figure><img src="{{ url_for('static', filename='img/demo/processo-maos.webp') }}" alt="Mãos modelando argila no ateliê" width="1067" height="1600" loading="lazy"></figure>
+    {# Todas as fotos da peça, a capa primeiro. No celular viram uma faixa que se arrasta para o lado. #}
+    {% set fotos = product.photos %}
+    {% for f in fotos %}
+    <figure>{% if loop.first %}<span class="carrega" aria-hidden="true"></span>{% endif %}<img class="{{ estudio(product)|trim }}" src="{{ url_for('static', filename='uploads/products/' ~ f) }}" alt="{{ product.name }}{% if not loop.first %}, foto {{ loop.index }} de {{ fotos|length }}{% endif %}" width="1000" height="1250" {% if loop.first %}data-revela{% else %}loading="lazy"{% endif %}></figure>
+    {% else %}
+    <figure><span class="carrega" aria-hidden="true"></span><img src="{{ foto_url(product) }}" alt="{{ product.name }}" width="1000" height="1250" data-revela></figure>
+    {% endfor %}
+    {# Com uma foto só, a segunda é o ateliê (como antes), para a coluna não ficar vazia #}
+    {% if fotos|length < 2 %}<figure><img src="{{ url_for('static', filename='img/demo/processo-maos.webp') }}" alt="Mãos modelando argila no ateliê" width="1067" height="1600" loading="lazy"></figure>{% endif %}
   </div>
   <div class="produto__info">
     <p class="trilha"><a href="{{ url_for('shop.catalog') }}">Loja</a>{% if product.category %} / <a href="{{ url_for('shop.catalog', categoria=product.category.slug) }}">{{ product.category.name }}</a>{% endif %}</p>

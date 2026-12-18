@@ -5,7 +5,7 @@ import click
 from flask import current_app
 
 from .extensions import db
-from .models import Category, Order, OrderItem, OrderStatus, Product, User
+from .models import Category, Order, OrderItem, OrderStatus, Product, ProductImage, User  # [back-03-fotos-e-medidas] + ProductImage
 
 
 def register_cli(app):
@@ -86,6 +86,10 @@ PECAS_DEMO = [
      "Pingente e brincos em forma de pimenta, em vermelho brilhante. Leves, para usar com roupa clara."),
 ]
 
+# [back-03-fotos-e-medidas] peso (g), altura, largura e comprimento (cm) da caixa, por categoria. Provisório.
+MEDIDAS_DEMO = {"Biojoias": (80, 4, 11, 16), "Utilitários": (700, 12, 18, 22)}
+
+
 def _foto_demo(stem: str) -> str | None:
     """Copia static/img/demo/<stem>.webp para a pasta de uploads e devolve o nome."""
     origem_dir = os.path.join(current_app.static_folder, "img", "demo")
@@ -122,6 +126,12 @@ def seed_demo_data(admin_email: str, admin_password: str) -> None:
         prod.name, prod.price_cents, prod.stock, prod.description = nome, preco, estoque, desc
         prod.category, prod.is_active = categorias[cat], True
         prod.image = _foto_demo(foto) or prod.image
+        # [back-03-fotos-e-medidas] a foto também entra na galeria (antes só existia prod.image).
+        if prod.image and not prod.images:
+            prod.images.append(ProductImage(filename=prod.image, position=0))
+        # [back-03-fotos-e-medidas] peso e medidas de exemplo, da peça embalada (a Patricia confirma).
+        if prod.weight_g is None:
+            prod.weight_g, prod.height_cm, prod.width_cm, prod.length_cm = MEDIDAS_DEMO[cat]
         db.session.add(prod)
         produtos[nome] = prod
     db.session.flush()
