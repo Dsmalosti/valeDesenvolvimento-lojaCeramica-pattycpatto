@@ -19,6 +19,18 @@ class Config:
     MERCADOPAGO_WEBHOOK_SECRET = os.getenv("MERCADOPAGO_WEBHOOK_SECRET", "")
     BASE_URL = os.getenv("BASE_URL", "http://localhost:5000")
 
+    # [back-01-base-vitrine] Dados da loja usados no topo, rodapé e botão de WhatsApp.
+    # Antes não existia: o nome "Cerâmica Pat" estava escrito direto no base.html.
+    LOJA = {
+        "nome": "Patty C Patto",
+        "subtitulo": "Cerâmica Artesanal",
+        "instagram": "ceramicapattycpatto",
+        "whatsapp": os.getenv("LOJA_WHATSAPP", "5511987827888"),
+        "whatsapp_exibicao": "(11) 98782-7888",
+        "horario": "Segunda a sexta, das 9h às 18h",
+        "cidade": "São Paulo, SP",
+    }
+
 
 class DevelopmentConfig(Config):
     DEBUG = True

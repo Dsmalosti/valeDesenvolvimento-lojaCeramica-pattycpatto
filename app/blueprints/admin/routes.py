@@ -5,6 +5,7 @@ from ...models import Category, Order, OrderStatus, Product
 from ...services.order_service import OrderService
 from ...services.product_service import ProductService, slugify
 from ...utils.decorators import admin_required
+from ...utils.filters import status_pedido  # [back-01-base-vitrine]
 from . import bp
 from .forms import CategoryForm, OrderStatusForm, ProductForm
 
@@ -18,7 +19,10 @@ def dashboard():
         "paid": Order.query.filter_by(status=OrderStatus.PAID).count(),
     }
     recent = Order.query.order_by(Order.created_at.desc()).limit(10).all()
-    return render_template("admin/dashboard.html", stats=stats, recent=recent)
+    # [back-01-base-vitrine] novo: peças ativas acabando (estoque 0 a 2), para o painel inicial.
+    low_stock = (Product.query.filter_by(is_active=True).filter(Product.stock <= 2)
+                 .order_by(Product.stock, Product.name).all())
+    return render_template("admin/dashboard.html", stats=stats, recent=recent, low_stock=low_stock)
 
 
 # ---------- Produtos ----------
@@ -82,7 +86,8 @@ def orders():
 def order_detail(order_id):
     order = db.get_or_404(Order, order_id)
     form = OrderStatusForm(status=order.status.value)
-    form.status.choices = [(s.value, s.value) for s in OrderStatus]
+    # [back-01-base-vitrine] antes o rótulo era o valor em inglês (s.value).
+    form.status.choices = [(s.value, status_pedido(s)) for s in OrderStatus]
     if form.validate_on_submit():
         OrderService().update_status(order, OrderStatus(form.status.data))
         flash("Status atualizado.")
