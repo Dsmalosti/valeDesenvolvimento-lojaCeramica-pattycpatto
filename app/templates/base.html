@@ -54,6 +54,8 @@
     <div class="testes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </nav>
 
+  {% if config.DEMO %}<p class="faixa-demo">Site de demonstração: os pedidos e pagamentos não são reais. Não use seus dados verdadeiros.</p>{% endif %}
+
   {% with msgs = get_flashed_messages() %}
   {% if msgs %}<div class="avisos" role="status">{% for msg in msgs %}<p class="aviso">{{ msg }}</p>{% endfor %}</div>{% endif %}
   {% endwith %}
