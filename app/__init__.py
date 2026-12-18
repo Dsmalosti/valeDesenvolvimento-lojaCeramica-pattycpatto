@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 
 from config import config_by_name
@@ -7,6 +9,18 @@ from .extensions import db, migrate, login_manager, csrf
 def create_app(config_name: str = "development") -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_by_name.get(config_name, config_by_name["development"]))
+
+    # [back-05-deploy-render] novo: só na demonstração publicada.
+    if app.config.get("DEMO"):
+        # A chave padrão está no repositório público: com ela, qualquer um forjaria o login do painel.
+        if app.config["SECRET_KEY"] in ("", "dev-inseguro", "troque-esta-chave"):
+            raise RuntimeError("Defina SECRET_KEY no ambiente para publicar a demonstração.")
+        os.makedirs(app.instance_path, exist_ok=True)
+
+        @app.after_request
+        def fora_do_google(resp):
+            resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+            return resp
 
     db.init_app(app)
     migrate.init_app(app, db)

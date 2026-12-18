@@ -19,7 +19,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [ ] Política de privacidade e trocas; aviso de cookies.
-- [ ] Deploy (Render + Postgres), domínio, HTTPS, backup.
+- [x] back-05-deploy-render: receita da demonstração grátis no Render (`docs/DEPLOY-RENDER.md`); falta publicar.
+- [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
 
 ## Decisões do Adauto / da Patricia
 

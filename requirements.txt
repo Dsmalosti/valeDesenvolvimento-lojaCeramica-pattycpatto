@@ -7,3 +7,4 @@ email-validator>=2.0
 python-dotenv>=1.0
 mercadopago==3.7.0
 pytest>=8.0
+gunicorn==27.0.1; sys_platform != "win32"

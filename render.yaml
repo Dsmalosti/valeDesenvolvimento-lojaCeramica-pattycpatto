@@ -1,0 +1,25 @@
+# [back-05-deploy-render] Site de demonstração no Render (plano grátis).
+# O Render lê este arquivo em New > Blueprint. Passo a passo: docs/DEPLOY-RENDER.md
+services:
+  - type: web
+    name: pattycpatto-demo
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    # Banco e peças de exemplo são recriados a cada início: o disco grátis não guarda nada.
+    # Um processo só, porque o banco é SQLite.
+    startCommand: flask db upgrade && flask seed-demo && gunicorn run:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /
+    envVars:
+      - key: FLASK_APP
+        value: run.py
+      - key: FLASK_ENV
+        value: demo
+      - key: SECRET_KEY
+        generateValue: true
+      # sync: false = o Render pergunta o valor na tela; nunca escreva a senha aqui.
+      - key: DEMO_ADMIN_EMAIL
+        sync: false
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false

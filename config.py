@@ -48,8 +48,18 @@ class ProductionConfig(Config):
     REMEMBER_COOKIE_SECURE = True
 
 
+# [back-05-deploy-render] novo: site de demonstração publicado (Render grátis).
+# Cookies seguros como em produção, mas com pagamento simulado e SQLite descartável:
+# a cada reinício do servidor o banco nasce de novo com as peças de exemplo.
+class DemoConfig(ProductionConfig):
+    DEMO = True
+    PAYMENT_PROVIDER = "fake"
+    SQLALCHEMY_DATABASE_URI = "sqlite:///" + os.path.join(BASE_DIR, "instance", "demo.db").replace("\\", "/")
+
+
 config_by_name = {
     "development": DevelopmentConfig,
     "testing": TestingConfig,
     "production": ProductionConfig,
+    "demo": DemoConfig,  # [back-05-deploy-render]
 }
