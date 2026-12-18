@@ -21,6 +21,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Política de privacidade e trocas; aviso de cookies.
 - [x] back-05-deploy-render: receita da demonstração grátis no Render (`docs/DEPLOY-RENDER.md`); falta publicar.
 - [x] back-06-demo-vercel: demonstração no ar em https://pattycpatto-demo.vercel.app (Render sem espaço; ver `docs/DEPLOY-VERCEL.md`).
+- [x] front-07-ritmo-saindo-do-forno: troca de peças mais lenta e constante no celular.
+- [ ] Métricas no painel da Patricia (escolher as ideias antes de programar).
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
 
 ## Decisões do Adauto / da Patricia
