@@ -5,6 +5,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 ## Feito
 
 - [x] back-01-base-vitrine: identidade, home, loja com filtro, produto, Nossa história, sacola, checkout visual, login/cadastro, painel (hoje, peças, pedidos, categorias), dados de demonstração.
+- [x] front-02-ajustes-celular: ajustes achados nos prints para a Patricia (balão do slider, tabelas do painel no celular, preço com vírgula).
 
 ## Falta (precisa de OK do Adauto/Diogo por mexer no banco ou em dependência)
 

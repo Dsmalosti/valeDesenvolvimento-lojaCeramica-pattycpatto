@@ -19,7 +19,8 @@
         <small class="ajuda">Escreva como se estivesse explicando a peça para uma cliente no ateliê.</small>
       </label>
       <div class="lado-a-lado">
-        {{ render_field(form.price, inputmode="decimal", placeholder="89,00") }}
+        {# type="text": campo de número não aceita vírgula; o admin.js troca a vírgula por ponto ao salvar #}
+        {{ render_field(form.price, type="text", inputmode="decimal", placeholder="89,00", autocomplete="off") }}
         {{ render_field(form.stock, inputmode="numeric") }}
       </div>
       {{ render_field(form.category_id) }}

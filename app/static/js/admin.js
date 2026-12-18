@@ -71,8 +71,13 @@
     caixa.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; mostrar(input.files[0]); } });
   });
 
-  /* Preço com vírgula: "89,90" vira "89.90" antes de enviar */
-  $$('input[name=price]').forEach(campo => campo.form && campo.form.addEventListener('submit', () => {
-    if (campo.value.includes(',')) campo.value = campo.value.replace(/\./g, '').replace(',', '.');
-  }));
+  /* Preço com vírgula: o servidor manda "85.00"; a Patricia vê "85,00".
+     Ao enviar, "89,90" volta a ser "89.90" (o formato que o servidor entende). */
+  $$('input[name=price]').forEach(campo => {
+    // Só em campo de texto: campo de número apagaria o valor com vírgula.
+    if (campo.type === 'text' && /^\d+\.\d{1,2}$/.test(campo.value)) campo.value = campo.value.replace('.', ',');
+    if (campo.form) campo.form.addEventListener('submit', () => {
+      if (campo.value.includes(',')) campo.value = campo.value.replace(/\./g, '').replace(',', '.');
+    });
+  });
 })();

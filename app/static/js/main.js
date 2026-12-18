@@ -148,6 +148,7 @@
     const mostrar = (np, forcar) => {
       p = Math.min(1, Math.max(0, np));
       bol.style.left = cheio.style.width = p * 100 + '%';
+      if (calmo) requestAnimationFrame(posicionar);   // sem animação, a mola não roda: posiciona aqui
       const i = Math.round(p * (ETAPAS.length - 1));
       if (i === idx && !forcar) return;
       idx = i;
@@ -156,6 +157,12 @@
       bol.setAttribute('aria-valuenow', i + 1); bol.setAttribute('aria-valuetext', `${d}, ${n}`);
       etapa.classList.add('trocando');
       setTimeout(() => { dia.textContent = d; nome.textContent = n; texto.textContent = t; etapa.classList.remove('trocando'); }, calmo ? 0 : 180);
+    };
+    /* Segura o balão dentro do trilho (nas pontas ele sairia da tela). Roda com e sem animação. */
+    const posicionar = () => {
+      const w = balao.offsetWidth, tw = trilho.clientWidth, x = p * tw;
+      const desloca = Math.max(0, w / 2 - x - 8) - Math.max(0, x + w / 2 - tw - 8);
+      balao.style.transform = `translateX(calc(-50% + ${desloca}px)) rotate(${ang}deg)`;
     };
     const arrastar = e => {
       const r = trilho.getBoundingClientRect(), agora = performance.now();
@@ -173,12 +180,11 @@
       e.preventDefault();
     });
     $$('[data-ir]', caixa).forEach(b => b.addEventListener('click', () => mostrar(+b.dataset.ir / (ETAPAS.length - 1))));
+    if (calmo) addEventListener('resize', posicionar);
     if (!calmo) (function mola() {
       const alvo = Math.max(-26, Math.min(26, -vel * 18));
       vel *= .85; angVel += (alvo - ang) * .18; angVel *= .72; ang += angVel;
-      const w = balao.offsetWidth, tw = trilho.clientWidth, x = p * tw;
-      const desloca = Math.max(0, w / 2 - x - 8) - Math.max(0, x + w / 2 - tw - 8);
-      balao.style.transform = `translateX(calc(-50% + ${desloca}px)) rotate(${ang}deg)`;
+      posicionar();
       requestAnimationFrame(mola);
     })();
     mostrar(0, true);
