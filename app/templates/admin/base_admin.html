@@ -12,7 +12,7 @@
 <div class="topo-movel"><b>{{ loja.nome }}</b><button type="button" data-abre-lateral aria-controls="lateral" aria-expanded="false">Menu</button></div>
 <div class="painel">
   <aside class="lateral" id="lateral">
-    <a class="marca" href="{{ url_for('admin.dashboard') }}">{{ loja.nome }}</a>
+    <a class="marca" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/logo-patty.webp') }}" alt="" width="40" height="40">{{ loja.nome }}</a>
     <span class="sub">Painel da loja</span>
     <div class="testes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <nav aria-label="Painel">

@@ -16,7 +16,7 @@
   {% set ep = request.endpoint or '' %}
   <header class="topo" id="topo">
     <a href="{{ url_for('shop.index') }}" class="marca" aria-label="{{ loja.nome }}, página inicial">
-      <b>{{ loja.nome }}</b><small>{{ loja.subtitulo }}</small>
+      <img src="{{ url_for('static', filename='img/logo-patty.webp') }}" alt="" width="52" height="52"><b>{{ loja.nome }}</b><small>{{ loja.subtitulo }}</small>
     </a>
     <nav class="links" aria-label="Principal">
       <a href="{{ url_for('shop.catalog') }}" {% if ep == 'shop.catalog' and not current %}aria-current="page"{% endif %}>Loja</a>
