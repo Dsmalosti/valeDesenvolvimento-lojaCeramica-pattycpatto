@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import foto_url, testes %}
+{% from "_macros.html" import foto_url, estudio, testes %}
 {% block content %}
 {% set bio = products|selectattr('category')|selectattr('category.slug', 'equalto', 'biojoias')|list %}
 {% set uti = products|selectattr('category')|selectattr('category.slug', 'equalto', 'utilitarios')|list %}
@@ -34,7 +34,7 @@
 <section class="secao" aria-labelledby="t-vitrine">
   <div class="prato">
     <div class="prato__foto" data-entra>
-      <img id="vitrine-foto" src="{{ foto_url(vitrine[0]) }}" alt="{{ vitrine[0].name }}" width="1000" height="1000" loading="lazy">
+      <img id="vitrine-foto" class="{{ estudio(vitrine[0])|trim }}" src="{{ foto_url(vitrine[0]) }}" alt="{{ vitrine[0].name }}" width="1000" height="1000" loading="lazy">
     </div>
     <div class="prato__lado">
       <div>
@@ -47,7 +47,7 @@
         </div>
       </div>
       {% for p in vitrine %}
-      <div class="prato__info" id="vitrine-{{ loop.index0 }}" data-foto="{{ foto_url(p) }}" data-nome="{{ p.name }}" {% if not loop.first %}hidden{% endif %}>
+      <div class="prato__info" id="vitrine-{{ loop.index0 }}" data-foto="{{ foto_url(p) }}" data-nome="{{ p.name }}" data-estudio="{{ 1 if estudio(p) else 0 }}" {% if not loop.first %}hidden{% endif %}>
         <h3>{{ p.name }}</h3>
         <p>{{ p.description }}</p>
         <p class="preco">{{ p.price_cents|brl }}</p>
@@ -71,7 +71,7 @@
 <section class="secao" aria-labelledby="t-forno">
   <div class="lista-foto" data-lista>
     <div class="lista-foto__foto">
-      {% for p in lista %}<img src="{{ foto_url(p) }}" alt="{{ p.name }}" width="800" height="1000" loading="lazy" class="{{ 'ativa' if loop.first }}">{% endfor %}
+      {% for p in lista %}<img src="{{ foto_url(p) }}" alt="{{ p.name }}" width="800" height="1000" loading="lazy" class="{{ 'ativa' if loop.first }}{{ estudio(p) }}">{% endfor %}
     </div>
     <div class="lista-foto__lista">
       <h2 class="secao__titulo" id="t-forno" data-entra>Saindo do forno</h2>

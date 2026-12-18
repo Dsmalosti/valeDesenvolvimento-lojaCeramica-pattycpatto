@@ -160,4 +160,8 @@ tbody tr:hover { background: var(--papel); }
   .esconde-movel { display: none; }
 }
 @media (hover: none) { tbody tr[data-href], .foto-campo { cursor: pointer; } }
+/* Toque: alvos de pelo menos 44 px para o dedo da Patricia. */
+@media (pointer: coarse) {
+  .topo-movel button, .lateral a, .bloco a, td a { min-height: 44px; display: inline-flex; align-items: center; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

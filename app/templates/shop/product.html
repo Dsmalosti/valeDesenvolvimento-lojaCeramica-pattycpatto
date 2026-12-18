@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "_macros.html" import foto_url, cartao_peca %}
+{% from "_macros.html" import foto_url, estudio, cartao_peca %}
 {% block title %}{{ product.name }} · {{ loja.nome }}{% endblock %}
 {% block descricao %}{{ product.description|truncate(150) }}{% endblock %}
 {% block content %}
 <article class="produto">
   <div class="produto__fotos">
-    <figure><span class="carrega" aria-hidden="true"></span><img src="{{ foto_url(product) }}" alt="{{ product.name }}" width="1000" height="1250" data-revela></figure>
+    <figure><span class="carrega" aria-hidden="true"></span><img class="{{ estudio(product)|trim }}" src="{{ foto_url(product) }}" alt="{{ product.name }}" width="1000" height="1250" data-revela></figure>
     <figure><img src="{{ url_for('static', filename='img/demo/processo-maos.webp') }}" alt="Mãos modelando argila no ateliê" width="1067" height="1600" loading="lazy"></figure>
   </div>
   <div class="produto__info">

@@ -4,12 +4,18 @@
 {%- else -%}{{ url_for('static', filename='img/demo/textura-argila.webp') }}{%- endif -%}
 {%- endmacro %}
 
+{# Foto de estúdio (peça sobre fundo claro, como as biojoias): o fundo se funde ao papel do site.
+   Devolve a classe com espaço na frente, ou nada. #}
+{% macro estudio(p) -%}
+{%- if p and p.category and p.category.slug == 'biojoias' %} foto-estudio{% endif -%}
+{%- endmacro %}
+
 {# Cartão de peça na grade da loja, com o brilho de carregamento que revela a foto. #}
 {% macro cartao_peca(p, i=0) -%}
 <a class="peca" href="{{ url_for('shop.product_detail', slug=p.slug) }}" data-entra style="--i: {{ i % 4 }}">
   <div class="peca__foto">
     <span class="carrega" aria-hidden="true"></span>
-    <img src="{{ foto_url(p) }}" alt="{{ p.name }}" loading="lazy" width="800" height="1000" data-revela>
+    <img class="{{ estudio(p)|trim }}" src="{{ foto_url(p) }}" alt="{{ p.name }}" loading="lazy" width="800" height="1000" data-revela>
     {% if p.stock <= 0 %}<span class="peca__esgotado">Esgotada</span>{% endif %}
   </div>
   <h2 class="peca__nome">{{ p.name }}</h2>

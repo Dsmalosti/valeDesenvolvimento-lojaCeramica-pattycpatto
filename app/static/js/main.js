@@ -112,7 +112,7 @@
     $$('.prato__info').forEach(x => { x.hidden = x !== alvo; });
     if (foto) {
       foto.classList.add('saindo');
-      setTimeout(() => { foto.src = alvo.dataset.foto; foto.alt = alvo.dataset.nome; foto.onload = () => foto.classList.remove('saindo'); }, 200);
+      setTimeout(() => { foto.src = alvo.dataset.foto; foto.alt = alvo.dataset.nome; foto.classList.toggle('foto-estudio', alvo.dataset.estudio === '1'); foto.onload = () => foto.classList.remove('saindo'); }, 200);
     }
     $$('[data-entra]', alvo).forEach(x => x.classList.add('dentro'));
   }

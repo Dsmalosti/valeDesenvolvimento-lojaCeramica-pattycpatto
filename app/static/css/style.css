@@ -171,7 +171,7 @@ p { margin: 0; }
 
 /* Vitrine em prato quadrado */
 .prato { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 80svh; }
-.prato__foto { position: relative; aspect-ratio: 1; background: var(--agua-claro); border-radius: var(--raio); overflow: hidden; }
+.prato__foto { position: relative; aspect-ratio: 1; background: var(--papel-2); border-radius: var(--raio); overflow: hidden; }
 .prato__foto img { width: 100%; height: 100%; object-fit: cover; transition: opacity .35s, transform .6s var(--suave); }
 .prato__foto img.saindo { opacity: 0; transform: scale(1.03); }
 .prato__lado { display: flex; flex-direction: column; justify-content: space-between; padding: 8px 0 0 clamp(16px, 4vw, 64px); }
@@ -191,7 +191,7 @@ p { margin: 0; }
 
 /* Lista com foto fixa */
 .lista-foto { display: grid; grid-template-columns: 5fr 1fr 6fr; }
-.lista-foto__foto { grid-column: 1; position: sticky; top: 14vh; align-self: start; aspect-ratio: 4/5; border-radius: var(--raio); overflow: hidden; background: var(--agua-claro); }
+.lista-foto__foto { grid-column: 1; position: sticky; top: 14vh; align-self: start; aspect-ratio: 4/5; border-radius: var(--raio); overflow: hidden; background: var(--papel-2); }
 .lista-foto__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
 .lista-foto__foto img.ativa { opacity: 1; }
 .lista-foto__lista { grid-column: 3; }
@@ -274,6 +274,11 @@ a.contato__linha:hover { background: var(--agua-claro); }
 .rodape__menu { display: flex; flex-direction: column; gap: 14px; margin-bottom: 56px; }
 .rodape__menu a { font: 400 clamp(2rem, 3.2vw, 3rem)/1.05 var(--serif); text-decoration: none; transition: transform .3s var(--suave), opacity .3s; width: fit-content; }
 .rodape__menu:hover a { opacity: .55; }
+/* Toque: todo link e botão pequeno ganha pelo menos 44 px de altura (alvo do dedo). */
+@media (pointer: coarse) {
+  .palco__links a, .link-seta, .abas button, .tempo__marcas button, .rodape a { min-height: 44px; display: inline-flex; align-items: center; }
+  .rodape__menu { gap: 2px; }
+}
 .rodape__menu a:hover { opacity: 1; transform: translateX(12px); }
 .rodape__blocos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: .9375rem; margin-top: auto; }
 .rodape__blocos b { display: block; margin-bottom: 6px; }
@@ -297,6 +302,8 @@ a.contato__linha:hover { background: var(--agua-claro); }
 .peca__foto { position: relative; aspect-ratio: 4/5; border-radius: var(--raio); overflow: hidden; background: var(--papel-2); }
 .peca__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--suave); }
 .peca:hover .peca__foto img { transform: scale(1.04); }
+/* Foto de estúdio (fundo claro): multiplica sobre o papel, então o fundo da foto some no fundo do cartão. */
+.foto-estudio { mix-blend-mode: multiply; }
 .peca__nome { font: 400 var(--t-3)/1.15 var(--serif); margin-top: 16px; }
 .peca__linha { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--cafe-suave); }
 .peca__linha b { color: var(--cafe); font-weight: 600; font-variant-numeric: tabular-nums; }
