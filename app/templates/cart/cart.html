@@ -1,25 +1,56 @@
 {% extends "base.html" %}
+{% from "_macros.html" import foto_url %}
+{% block title %}Sacola · {{ loja.nome }}{% endblock %}
 {% block content %}
-<h1>Carrinho</h1>
-{% if items %}
-<table>
-  {% for i in items %}
-  <tr>
-    <td>{{ i.product.name }}</td>
-    <td>
-      <form method="post" action="{{ url_for('cart.update', product_id=i.product.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="number" name="quantity" value="{{ i.quantity }}" min="0">
-        <button>Atualizar</button>
-      </form>
-    </td>
-    <td>{{ i.subtotal_cents|brl }}</td>
-  </tr>
-  {% endfor %}
-</table>
-<p><strong>Total: {{ total_cents|brl }}</strong></p>
-<a class="botao" href="{{ url_for('checkout.start') }}">Finalizar compra</a>
-{% else %}
-<p>Seu carrinho está vazio.</p>
-{% endif %}
+<section class="pagina" aria-labelledby="titulo">
+  <h1 id="titulo" data-entra>Sua sacola</h1>
+  {% if items %}
+  <div class="sacola">
+    <div>
+      {% for i in items %}
+      <div class="item" data-entra style="--i: {{ loop.index0 }}">
+        <img src="{{ foto_url(i.product) }}" alt="{{ i.product.name }}" width="112" height="140" loading="lazy">
+        <div>
+          <h2><a href="{{ url_for('shop.product_detail', slug=i.product.slug) }}" style="text-decoration:none">{{ i.product.name }}</a></h2>
+          <p>{{ i.product.price_cents|brl }} cada</p>
+        </div>
+        <div class="item__fim">
+          <form method="post" action="{{ url_for('cart.update', product_id=i.product.id) }}" class="qtd" data-auto>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="button" data-qtd="-1" aria-label="Diminuir quantidade de {{ i.product.name }}">−</button>
+            <input type="number" name="quantity" value="{{ i.quantity }}" min="0" max="{{ i.product.stock }}" aria-label="Quantidade de {{ i.product.name }}" inputmode="numeric">
+            <button type="button" data-qtd="1" aria-label="Aumentar quantidade de {{ i.product.name }}">+</button>
+          </form>
+          <b>{{ i.subtotal_cents|brl }}</b>
+          <form method="post" action="{{ url_for('cart.update', product_id=i.product.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="quantity" value="0">
+            <button class="remover">Remover</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="resumo" aria-labelledby="t-resumo">
+      <h2 id="t-resumo">Resumo</h2>
+      <div class="resumo__linha"><span>Peças</span><span>{{ total_cents|brl }}</span></div>
+      <div class="frete" data-frete>
+        <label class="campo" style="margin:0"><span>Calcular frete</span></label>
+        <div class="frete__campo">
+          <input name="cep" placeholder="00000-000" inputmode="numeric" maxlength="9" aria-label="CEP para calcular o frete" autocomplete="postal-code">
+          <button class="botao botao--claro" type="button">Calcular</button>
+        </div>
+        <div class="frete__opcoes" hidden></div>
+        <p class="frete__nota">PAC e SEDEX com desconto da SuperFrete.</p>
+      </div>
+      <div class="resumo__linha resumo__total"><span>Total</span><span data-total="{{ total_cents }}">{{ total_cents|brl }}</span></div>
+      <a class="botao botao--largo" href="{{ url_for('checkout.start') }}">Finalizar compra</a>
+      <p class="frete__nota" style="margin-top:12px">Pagamento por Pix ou cartão no Mercado Pago. Seus dados de cartão não passam pelo site.</p>
+    </aside>
+  </div>
+  {% else %}
+  <p class="vazio" style="padding-left:0">Sua sacola está vazia. Que tal começar pelas <a href="{{ url_for('shop.catalog', categoria='biojoias') }}">biojoias</a> ou pelas <a href="{{ url_for('shop.catalog', categoria='utilitarios') }}">peças de mesa</a>?</p>
+  {% endif %}
+</section>
+<div style="height: var(--respiro)"></div>
 {% endblock %}

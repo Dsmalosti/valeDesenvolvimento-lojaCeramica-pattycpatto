@@ -1,16 +1,47 @@
 {% extends "admin/base_admin.html" %}
 {% from "_form_macros.html" import render_field %}
+{% block title %}{{ product.name if product else 'Nova peça' }}{% endblock %}
 {% block admin_content %}
-<h1>{{ 'Editar' if product else 'Novo' }} produto</h1>
+<div class="cabeca">
+  <div><h1>{{ product.name if product else 'Nova peça' }}</h1><p>{{ 'Alterações aparecem na loja assim que você salvar.' if product else 'Preencha e salve: a peça já entra na loja.' }}</p></div>
+  <div style="display:flex;gap:8px">
+    {% if product and product.is_active %}<a class="botao botao--claro" href="{{ url_for('shop.product_detail', slug=product.slug) }}" target="_blank" rel="noopener">Ver na loja ↗</a>{% endif %}
+    <a class="botao botao--claro" href="{{ url_for('admin.products') }}">← Peças</a>
+  </div>
+</div>
 <form method="post" enctype="multipart/form-data">
   {{ form.hidden_tag() }}
-  {{ render_field(form.name) }}
-  {{ render_field(form.description) }}
-  {{ render_field(form.price) }}
-  {{ render_field(form.stock) }}
-  {{ render_field(form.category_id) }}
-  {{ render_field(form.image) }}
-  {{ render_field(form.is_active) }}
-  <button>Salvar</button>
+  <div class="form-peca">
+    <section class="bloco">
+      {{ render_field(form.name, placeholder="Ex.: Brinco Gota de Argila") }}
+      <label class="campo"><span>{{ form.description.label.text }}</span>
+        {{ form.description(placeholder="Conte como a peça é: tamanho, cor do esmalte, como usar e cuidar.") }}
+        <small class="ajuda">Escreva como se estivesse explicando a peça para uma cliente no ateliê.</small>
+      </label>
+      <div class="lado-a-lado">
+        {{ render_field(form.price, inputmode="decimal", placeholder="89,00") }}
+        {{ render_field(form.stock, inputmode="numeric") }}
+      </div>
+      {{ render_field(form.category_id) }}
+    </section>
+    <section class="bloco">
+      <span class="campo"><span>Foto da peça</span></span>
+      <label class="foto-campo" data-foto>
+        {% if product and product.image %}<img src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}" alt="Foto atual da peça">{% endif %}
+        <span class="dica">{{ 'Trocar foto' if product and product.image else 'Arraste a foto aqui ou toque para escolher' }}</span>
+        {{ form.image(accept="image/png,image/jpeg,image/webp") }}
+      </label>
+      {% for e in form.image.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+      <p class="discreto" style="margin-top:8px">Foto em pé (4:5), com luz natural. Até 5 MB.</p>
+      <label class="chave" style="margin-top:12px">
+        <span><b>À venda na loja</b><small>Desligada, a peça some da loja mas não é apagada.</small></span>
+        {{ form.is_active() }}<span class="tg" aria-hidden="true"><span class="k"></span></span>
+      </label>
+    </section>
+  </div>
+  <div class="barra-salvar">
+    <a class="botao botao--claro" href="{{ url_for('admin.products') }}">Cancelar</a>
+    <button class="botao">Salvar peça</button>
+  </div>
 </form>
 {% endblock %}

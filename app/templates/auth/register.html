@@ -1,12 +1,21 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import render_field %}
+{% block title %}Criar conta · {{ loja.nome }}{% endblock %}
+{% block rodape %}{% endblock %}
 {% block content %}
-<h1>Criar conta</h1>
-<form method="post">
-  {{ form.hidden_tag() }}
-  {{ render_field(form.name) }}
-  {{ render_field(form.email) }}
-  {{ render_field(form.password) }}
-  <button>Cadastrar</button>
-</form>
+<section class="forms-conta" aria-labelledby="titulo">
+  <div class="forms-conta__foto"><img src="{{ url_for('static', filename='img/demo/joia-conjunto-pimenta.webp') }}" alt="Pingente e brincos de cerâmica em forma de pimenta" width="1200" height="1500"></div>
+  <div class="forms-conta__corpo">
+    <h1 id="titulo" data-entra>Criar sua conta</h1>
+    <p data-entra style="--i:1">Com a conta, você guarda seu endereço e acompanha cada pedido.</p>
+    <form method="post" data-entra style="--i:2">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.name, autocomplete="name") }}
+      {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+      {{ render_field(form.password, autocomplete="new-password", minlength=8) }}
+      <button class="botao botao--largo">Criar conta</button>
+    </form>
+    <p class="troca">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+  </div>
+</section>
 {% endblock %}

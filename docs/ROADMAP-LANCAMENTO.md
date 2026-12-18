@@ -1,0 +1,28 @@
+# Roadmap até o lançamento: Patty C Patto
+
+Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch (`front-NN-*` ou `back-NN-*`).
+
+## Feito
+
+- [x] back-01-base-vitrine: identidade, home, loja com filtro, produto, Nossa história, sacola, checkout visual, login/cadastro, painel (hoje, peças, pedidos, categorias), dados de demonstração.
+
+## Falta (precisa de OK do Adauto/Diogo por mexer no banco ou em dependência)
+
+- [ ] Peça com várias fotos, peso e dimensões (modelo + migration) — necessário para o frete.
+- [ ] Frete por CEP com SuperFrete (PAC e SEDEX) na sacola e no checkout.
+- [ ] Mercado Pago real (cartão e Pix) com webhook conferido e idempotente.
+- [ ] E-mail de confirmação do pedido.
+- [ ] Área da cliente: meus pedidos, endereço, status e código de rastreio.
+- [ ] Código de rastreio no pedido (painel) + aviso à cliente.
+- [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.
+- [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
+- [ ] Política de privacidade e trocas; aviso de cookies.
+- [ ] Deploy (Render + Postgres), domínio, HTTPS, backup.
+
+## Decisões do Adauto / da Patricia
+
+- [ ] Logo em arquivo (o link do Gemini pede login).
+- [ ] Horário de atendimento e cidade/estado do rodapé.
+- [ ] Nomes, preços e estoque reais das peças; fotos dos utilitários.
+- [ ] Etapas e prazos reais do "tempo de uma peça" (hoje: exemplo de 15 dias).
+- [ ] Conta Mercado Pago e conta SuperFrete da Patricia.

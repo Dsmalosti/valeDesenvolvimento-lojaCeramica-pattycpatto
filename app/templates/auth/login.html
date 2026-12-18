@@ -1,12 +1,20 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import render_field %}
+{% block title %}Entrar · {{ loja.nome }}{% endblock %}
+{% block rodape %}{% endblock %}
 {% block content %}
-<h1>Entrar</h1>
-<form method="post">
-  {{ form.hidden_tag() }}
-  {{ render_field(form.email) }}
-  {{ render_field(form.password) }}
-  <button>Entrar</button>
-</form>
-<p><a href="{{ url_for('auth.register') }}">Criar conta</a></p>
+<section class="forms-conta" aria-labelledby="titulo">
+  <div class="forms-conta__foto"><img src="{{ url_for('static', filename='img/demo/hero-mesa.webp') }}" alt="Mesa posta com peças de cerâmica" width="1600" height="1067"></div>
+  <div class="forms-conta__corpo">
+    <h1 id="titulo" data-entra>Entrar na sua conta</h1>
+    <p data-entra style="--i:1">Acompanhe seus pedidos e o código de rastreio.</p>
+    <form method="post" data-entra style="--i:2">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+      {{ render_field(form.password, autocomplete="current-password") }}
+      <button class="botao botao--largo">Entrar</button>
+    </form>
+    <p class="troca">Primeira compra? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>
+  </div>
+</section>
 {% endblock %}

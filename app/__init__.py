@@ -36,10 +36,12 @@ def create_app(config_name: str = "development") -> Flask:
 
     @app.context_processor
     def inject_cart():
-        return {"cart_count": CartService().count()}
+        # [back-01-base-vitrine] antes devolvia só cart_count; agora também os dados da loja.
+        return {"cart_count": CartService().count(), "loja": app.config["LOJA"]}
 
-    from .utils.filters import brl
+    from .utils.filters import brl, status_pedido
     app.add_template_filter(brl, "brl")
+    app.add_template_filter(status_pedido, "status_pedido")  # [back-01-base-vitrine] novo
 
     from .cli import register_cli
     register_cli(app)

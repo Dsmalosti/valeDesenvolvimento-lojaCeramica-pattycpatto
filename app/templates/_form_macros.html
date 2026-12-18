@@ -1,5 +1,6 @@
 {% macro render_field(field) %}
-<label>{{ field.label.text }}
+<label class="campo">
+  <span>{{ field.label.text }}</span>
   {{ field(**kwargs) }}
   {% for e in field.errors %}<small class="erro">{{ e }}</small>{% endfor %}
 </label>

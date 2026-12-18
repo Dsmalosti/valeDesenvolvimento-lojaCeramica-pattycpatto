@@ -1,11 +1,26 @@
 {% extends "admin/base_admin.html" %}
 {% from "_form_macros.html" import render_field %}
+{% block title %}Categorias{% endblock %}
 {% block admin_content %}
-<h1>Categorias</h1>
-<ul>{% for c in categories %}<li>{{ c.name }}</li>{% endfor %}</ul>
-<form method="post">
-  {{ form.hidden_tag() }}
-  {{ render_field(form.name) }}
-  <button>Adicionar</button>
-</form>
+<div class="cabeca"><div><h1>Categorias</h1><p>Aparecem como abas na loja.</p></div></div>
+<div class="cats">
+  <div class="tabela-caixa">
+    {% if categories %}
+    <table>
+      <thead><tr><th>Categoria</th><th class="num">Peças</th><th>Endereço na loja</th></tr></thead>
+      <tbody>
+      {% for c in categories %}
+      <tr><td><b>{{ c.name }}</b></td><td class="num">{{ c.products|selectattr('is_active')|list|length }}</td><td class="discreto">/loja?categoria={{ c.slug }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vazio">Nenhuma categoria ainda.</p>{% endif %}
+  </div>
+  <form method="post" class="bloco">
+    {{ form.hidden_tag() }}
+    <h2 class="secao-tit">Nova categoria</h2>
+    {{ render_field(form.name, placeholder="Ex.: Decoração") }}
+    <button class="botao">Adicionar</button>
+  </form>
+</div>
 {% endblock %}

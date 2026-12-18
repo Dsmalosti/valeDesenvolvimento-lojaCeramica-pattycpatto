@@ -1,5 +1,12 @@
 {% extends "admin/base_admin.html" %}
+{% block title %}Pedidos{% endblock %}
 {% block admin_content %}
-<h1>Pedidos</h1>
+<div class="cabeca"><div><h1>Pedidos</h1><p>Clique num pedido para ver o endereço e mudar a situação.</p></div></div>
+<div class="filtro" data-filtro role="group" aria-label="Filtrar pedidos">
+  <button type="button" class="on" data-f="">Todos</button>
+  <button type="button" data-f="paid">A preparar</button>
+  <button type="button" data-f="pending">Aguardando pagamento</button>
+  <button type="button" data-f="shipped">Enviados</button>
+</div>
 {% include "admin/_orders_table.html" with context %}
 {% endblock %}

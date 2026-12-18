@@ -1,0 +1,53 @@
+# Contrato entre backend e front (templates)
+
+Regra de ouro para não dar conflito no Git:
+
+- **Front (templates e visual):** só mexe em `app/templates/` e `app/static/`.
+- **Backend:** só mexe em `app/*.py`, `app/blueprints/`, `app/services/`, `config.py`, `migrations/`.
+
+Se o front precisar de uma variável nova numa página, pede ao backend e esta lista é atualizada no mesmo PR.
+
+## Disponível em qualquer template
+
+| Uso | O que faz |
+|---|---|
+| `{{ valor_em_centavos \| brl }}` | `8900` vira `R$ 89,00` |
+| `{{ pedido.status \| status_pedido }}` | `paid` vira `Pago, a preparar` (lista em `app/utils/filters.py`) |
+| `loja` | Dados da loja (`config.py` > `LOJA`): `.nome`, `.subtitulo`, `.instagram`, `.whatsapp` (só números, para `wa.me`), `.whatsapp_exibicao`, `.horario`, `.cidade` |
+| `cart_count` | Quantidade de itens na sacola (0 se vazia) |
+| `current_user` | Usuário logado: `.is_authenticated`, `.name`, `.email`, `.is_admin` |
+| `{{ csrf_token() }}` | Obrigatório em todo `<form method="post">`, num `<input type="hidden" name="csrf_token">` |
+
+Macros em `_macros.html`: `foto_url(produto)` (foto enviada ou a textura padrão), `cartao_peca(produto)`, `testes(n)` (faixa de plaquinhas de esmalte).
+Campos de formulário: `_form_macros.html`.
+
+Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` e o `admin/base_admin.html` já mostram.
+
+## Páginas da loja
+
+| Rota | Endpoint | Template | Variáveis |
+|---|---|---|---|
+| `/` | `shop.index` | `shop/index.html` | `products` (ativas, das mais novas para as mais antigas), `categories` |
+| `/loja`, com `?categoria=<slug>` e `?q=<busca>` | `shop.catalog` | `shop/catalog.html` | `products`, `categories`, `current` (categoria ou `None`), `busca` |
+| `/produto/<slug>` | `shop.product_detail` | `shop/product.html` | `product`, `related` (até 3 da mesma categoria) |
+| `/sobre` | `shop.about` | `shop/about.html` | (nenhuma) |
+| `/carrinho/` | `cart.view` | `cart/cart.html` | `items`, `total_cents` |
+| `POST /carrinho/adicionar/<id>` | `cart.add` | redireciona para a sacola | |
+| `POST /carrinho/atualizar/<id>` | `cart.update` | redireciona para a sacola | campo `quantity` |
+| `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `address`), `items`, `total_cents` |
+| `/checkout/pedido/<id>` | `checkout.result` | `checkout/result.html` | `order` |
+| `/conta/entrar` | `auth.login` | `auth/login.html` | `form` (`email`, `password`) |
+| `/conta/cadastro` | `auth.register` | `auth/register.html` | `form` (`name`, `email`, `password`) |
+| `/conta/sair` | `auth.logout` | redireciona | (ainda GET; deve virar POST) |
+
+## Painel (`/admin`, só admin)
+
+| Rota | Endpoint | Template | Variáveis |
+|---|---|---|---|
+| `/admin/` | `admin.dashboard` | `admin/dashboard.html` | `stats`, `recent` (últimos pedidos), `low_stock` (estoque ≤ 2) |
+| `/admin/produtos` | `admin.products` | `admin/products/list.html` | `products` |
+| `/admin/produtos/novo` e `/admin/produtos/<id>` | `admin.product_form` | `admin/products/form.html` | `form` (`name`, `description`, `price`, `stock`, `category_id`, `image`, `is_active`), `product` |
+| `POST /admin/produtos/<id>/desativar` | `admin.product_delete` (só desativa) | redireciona | |
+| `/admin/categorias` | `admin.categories` | `admin/categories.html` | `form` (`name`), `categories` |
+| `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |
+| `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`) |

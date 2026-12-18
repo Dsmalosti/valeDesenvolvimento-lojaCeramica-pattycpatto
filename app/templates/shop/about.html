@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import testes %}
+{% block title %}Nossa história · {{ loja.nome }}{% endblock %}
+{% block content %}
+<section class="sobre-topo" aria-labelledby="titulo">
+  <div class="sobre-topo__texto">
+    <h1 id="titulo" data-entra>Começar de novo, sem pressa</h1>
+    <p data-entra style="--i:1">A {{ loja.nome }} nasceu quando a Patricia, psicóloga de formação, se aposentou e se permitiu aprender uma coisa nova. Um curso de cerâmica virou outro, e mais outro, até o ateliê virar o lugar favorito dela.</p>
+  </div>
+  <figure data-entra style="--i:2"><img src="{{ url_for('static', filename='img/demo/processo-vaso.webp') }}" alt="Mãos dando forma a um vaso de argila" width="1067" height="1600"></figure>
+</section>
+
+<section class="carta" aria-labelledby="t-carta">
+  <div class="carta__corpo">
+    <h2 id="t-carta" data-entra>Nas palavras dela</h2>
+    <p data-entra>Sou psicóloga de formação e, durante muitos anos, meu trabalho foi olhar para pessoas, relações e movimentos dentro de grandes empresas. Fora dali, sempre me alimentei do que traz vida de verdade: viajar pelo mundo, reunir a família e os amigos à mesa e aproveitar a companhia dos cachorros no dia a dia.</p>
+    <p data-entra>Quando a aposentadoria chegou, decidi me permitir começar de novo, sem pressa. Fiz um curso de cerâmica. Depois outro. E mais outro… Até que a curiosidade virou paixão e o ateliê virou o meu lugar favorito.</p>
+    <p data-entra>Logo percebi que esse encantamento também tinha raízes profundas: <mark>a cerâmica já fazia parte da história dos meus antepassados.</mark></p>
+    <p data-entra>Hoje, entre testes, esmaltes, temperaturas e o tempo que cada peça pede, sigo esse fio de memória criando objetos feitos para serem usados, sentidos e vividos no cotidiano, levando um pouco dessa história, calma e afeto para a sua casa.</p>
+    <div class="assinatura" data-entra>
+      <img src="{{ url_for('static', filename='img/demo/sobre-esmalte.webp') }}" alt="" width="64" height="64" loading="lazy">
+      <div><b>Patricia</b><small>ceramista, ateliê {{ loja.nome }}</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="t-valores">
+  <div class="secao__cabeca"><h2 class="secao__titulo" id="t-valores" data-entra>O que vai em cada peça</h2></div>
+  <div class="valores">
+    <div data-entra><h3>Memória</h3><p>A cerâmica já estava na família antes dela. Cada peça continua esse fio.</p></div>
+    <div data-entra style="--i:1"><h3>Tempo</h3><p>Secagem lenta, duas queimas e muitos testes de esmalte. Nada sai do forno com pressa.</p></div>
+    <div data-entra style="--i:2"><h3>Uso</h3><p>Peças para usar todo dia: na mesa, no corpo, na casa. Não para ficar guardadas.</p></div>
+  </div>
+  <p style="margin-top:48px"><a class="botao" href="{{ url_for('shop.catalog') }}">Conhecer as peças</a></p>
+</section>
+<div style="height: var(--respiro)"></div>
+{% endblock %}

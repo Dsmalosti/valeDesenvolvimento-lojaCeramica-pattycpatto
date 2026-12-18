@@ -1,1 +1,249 @@
-// Scripts da loja
+/* Patty C Patto — interações do site.
+   Tudo aqui é melhoria: sem JavaScript, links e formulários continuam funcionando. */
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+
+  /* Entrada das partes de cada seção, uma vez, ao aparecer */
+  const io = new IntersectionObserver(entradas => entradas.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('dentro'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  $$('[data-entra]').forEach(el => io.observe(el));
+
+  /* Topo muda de tom ao rolar */
+  const topo = $('#topo');
+  if (topo) addEventListener('scroll', () => topo.classList.toggle('rolou', scrollY > 12), { passive: true });
+
+  /* Busca que abre suave (transição 8) */
+  const busca = $('.busca');
+  if (busca) {
+    const campo = $('input', busca), lupa = $('button', busca);
+    lupa.addEventListener('click', e => {
+      e.stopPropagation();
+      if (busca.classList.contains('aberta') && campo.value.trim()) return busca.submit();
+      busca.classList.add('aberta'); campo.tabIndex = 0;
+      setTimeout(() => campo.focus({ preventScroll: true }), 300);
+    });
+    busca.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => { if (!campo.value) { busca.classList.remove('aberta'); campo.tabIndex = -1; } });
+    campo.addEventListener('keydown', e => { if (e.key === 'Escape') { campo.value = ''; busca.classList.remove('aberta'); lupa.focus(); } });
+  }
+
+  /* Menu do celular que nasce do botão (transição 7) */
+  const menuBtn = $('.menu-botao'), menu = $('#menu-movel');
+  if (menuBtn && menu) {
+    const fechar = () => { menu.classList.remove('aberto'); menuBtn.setAttribute('aria-expanded', 'false'); };
+    menuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (menu.classList.contains('aberto')) return fechar();
+      const r = menuBtn.getBoundingClientRect(), m = menu.getBoundingClientRect();
+      menu.style.transition = 'none';
+      menu.style.top = (r.bottom + 8) + 'px';
+      menu.style.transformOrigin = `${r.left + r.width / 2 - m.left}px -8px`;
+      menu.offsetWidth;
+      menu.style.transition = '';
+      menu.classList.add('aberto'); menuBtn.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  }
+
+  /* Botão ímã (transição 3) */
+  if (!calmo && matchMedia('(hover: hover)').matches) $$('.ima-zona').forEach(zona => {
+    const ima = $('.ima', zona), rot = $('span', ima);
+    zona.addEventListener('pointermove', e => {
+      const r = zona.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      ima.classList.add('perto');
+      ima.style.transform = `translate(${dx * .22}px, ${dy * .22}px)`;
+      rot.style.transform = `translate(${dx * .12}px, ${dy * .12}px)`;
+    });
+    zona.addEventListener('pointerleave', () => { ima.classList.remove('perto'); ima.style.transform = rot.style.transform = ''; });
+  });
+
+  /* Foto do palco: troca devagar, como a luz mudando na sala */
+  $$('[data-troca]').forEach(palco => {
+    const fotos = $$('img', palco);
+    if (fotos.length < 2 || calmo) return;
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      fotos[i].classList.remove('ativa');
+      i = (i + 1) % fotos.length;
+      fotos[i].classList.add('ativa');
+    }, 6000);
+  });
+
+  /* Abas com pílula que escorrega (transição 4) */
+  $$('[data-abas]').forEach(abas => {
+    const pil = $('.pilula', abas), itens = $$('a, button', abas);
+    let atual = Math.max(0, itens.findIndex(x => x.classList.contains('on')));
+    const mover = (i, animar) => {
+      const b = itens[i];
+      if (animar) {
+        const rap = '.28s cubic-bezier(.3,.7,.2,1)', atr = '.28s cubic-bezier(.3,.7,.2,1) .09s';
+        pil.style.transition = i > atual ? `right ${rap}, left ${atr}` : `left ${rap}, right ${atr}`;
+      } else pil.style.transition = 'none';
+      pil.style.left = b.offsetLeft + 'px';
+      pil.style.right = (abas.clientWidth - b.offsetLeft - b.offsetWidth) + 'px';
+      itens.forEach((x, j) => { x.classList.toggle('on', j === i); if (x.getAttribute('role') === 'tab') x.setAttribute('aria-selected', j === i); });
+      atual = i;
+    };
+    itens.forEach((b, i) => b.addEventListener('click', e => {
+      if (abas.hasAttribute('data-navega')) {           // na Loja: anima e depois navega
+        if (i === atual || e.metaKey || e.ctrlKey) return;
+        e.preventDefault(); mover(i, true);
+        setTimeout(() => { location.href = b.href; }, calmo ? 0 : 320);
+        return;
+      }
+      if (i === atual) return;
+      mover(i, true);
+      trocarVitrine(b.dataset.alvo);
+    }));
+    requestAnimationFrame(() => mover(atual, false));
+    addEventListener('resize', () => mover(atual, false));
+  });
+
+  function trocarVitrine(id) {
+    const alvo = document.getElementById(id); if (!alvo) return;
+    const foto = $('#vitrine-foto');
+    $$('.prato__info').forEach(x => { x.hidden = x !== alvo; });
+    if (foto) {
+      foto.classList.add('saindo');
+      setTimeout(() => { foto.src = alvo.dataset.foto; foto.alt = alvo.dataset.nome; foto.classList.toggle('foto-estudio', alvo.dataset.estudio === '1'); foto.onload = () => foto.classList.remove('saindo'); }, 200);
+    }
+    $$('[data-entra]', alvo).forEach(x => x.classList.add('dentro'));
+  }
+
+  /* Lista "Saindo do forno": a linha ativa troca a foto fixa */
+  $$('[data-lista]').forEach(bloco => {
+    const fotos = $$('.lista-foto__foto img', bloco), linhas = $$('.linha-peca', bloco);
+    const ativar = i => {
+      linhas.forEach((l, j) => l.classList.toggle('ativa', j === i));
+      fotos.forEach((f, j) => f.classList.toggle('ativa', j === i));
+    };
+    linhas.forEach((l, i) => { l.addEventListener('pointerenter', () => ativar(i)); l.addEventListener('focus', () => ativar(i)); });
+    if (matchMedia('(hover: none)').matches) {
+      const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) ativar(+e.target.dataset.i); }),
+        { rootMargin: '-55% 0px -40% 0px' });
+      linhas.forEach(l => obs.observe(l));
+    }
+  });
+
+  /* O tempo de uma peça: controle com balão que balança (transição 9) */
+  const ETAPAS = [
+    ['Dia 1', 'Modelagem', 'A argila é modelada à mão ou no torno. Brincos e pingentes são cortados e moldados um a um.'],
+    ['Dias 2 a 10', 'Secagem lenta', 'A peça seca à sombra, devagar, para não trincar. Aqui, a pressa quebra a peça.'],
+    ['Dia 11', 'Primeira queima', 'No forno, a cerca de 900 °C, a argila vira cerâmica. É o que os ceramistas chamam de biscoito.'],
+    ['Dia 12', 'Esmaltação', 'Entram os testes, os esmaltes e a mão da Patricia: cada cor é aplicada peça por peça.'],
+    ['Dia 13', 'Segunda queima', 'A cerca de 1.200 °C, o esmalte derrete e vira vidro. Nenhuma peça sai igual à outra.'],
+    ['Dia 15', 'Pronta para você', 'Depois de esfriar dentro do forno, a peça é conferida, embalada e segue para a sua casa.'],
+  ];
+  $$('[data-tempo]').forEach(caixa => {
+    const trilho = $('.trilho', caixa), bol = $('.bol', caixa), cheio = $('.cheio', caixa), balao = $('.balao', caixa);
+    const etapa = $('.tempo__etapa', caixa), [dia, nome, texto] = $$('p', etapa);
+    let arrastando = false, ultX = 0, ultT = 0, vel = 0, ang = 0, angVel = 0, idx = 0, p = 0;
+    const mostrar = (np, forcar) => {
+      p = Math.min(1, Math.max(0, np));
+      bol.style.left = cheio.style.width = p * 100 + '%';
+      const i = Math.round(p * (ETAPAS.length - 1));
+      if (i === idx && !forcar) return;
+      idx = i;
+      const [d, n, t] = ETAPAS[i];
+      balao.textContent = n;
+      bol.setAttribute('aria-valuenow', i + 1); bol.setAttribute('aria-valuetext', `${d}, ${n}`);
+      etapa.classList.add('trocando');
+      setTimeout(() => { dia.textContent = d; nome.textContent = n; texto.textContent = t; etapa.classList.remove('trocando'); }, calmo ? 0 : 180);
+    };
+    const arrastar = e => {
+      const r = trilho.getBoundingClientRect(), agora = performance.now();
+      vel = (e.clientX - ultX) / Math.max(1, agora - ultT); ultX = e.clientX; ultT = agora;
+      mostrar((e.clientX - r.left) / r.width);
+    };
+    trilho.addEventListener('pointerdown', e => { arrastando = true; trilho.setPointerCapture(e.pointerId); ultX = e.clientX; ultT = performance.now(); arrastar(e); });
+    trilho.addEventListener('pointermove', e => { if (arrastando) arrastar(e); });
+    const soltar = () => { if (!arrastando) return; arrastando = false; mostrar(idx / (ETAPAS.length - 1)); };
+    trilho.addEventListener('pointerup', soltar); trilho.addEventListener('pointercancel', soltar);
+    bol.addEventListener('keydown', e => {
+      const passo = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (e.key === 'Home') mostrar(0); else if (e.key === 'End') mostrar(1);
+      else if (passo) mostrar((idx + passo) / (ETAPAS.length - 1)); else return;
+      e.preventDefault();
+    });
+    $$('[data-ir]', caixa).forEach(b => b.addEventListener('click', () => mostrar(+b.dataset.ir / (ETAPAS.length - 1))));
+    if (!calmo) (function mola() {
+      const alvo = Math.max(-26, Math.min(26, -vel * 18));
+      vel *= .85; angVel += (alvo - ang) * .18; angVel *= .72; ang += angVel;
+      const w = balao.offsetWidth, tw = trilho.clientWidth, x = p * tw;
+      const desloca = Math.max(0, w / 2 - x - 8) - Math.max(0, x + w / 2 - tw - 8);
+      balao.style.transform = `translateX(calc(-50% + ${desloca}px)) rotate(${ang}deg)`;
+      requestAnimationFrame(mola);
+    })();
+    mostrar(0, true);
+  });
+
+  /* Galeria: arrastar com o mouse */
+  $$('[data-arrasta]').forEach(fila => {
+    let x0 = 0, s0 = 0, ativo = false;
+    fila.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; ativo = true; x0 = e.clientX; s0 = fila.scrollLeft; fila.classList.add('arrastando'); });
+    addEventListener('pointermove', e => { if (ativo) fila.scrollLeft = s0 - (e.clientX - x0); });
+    addEventListener('pointerup', () => { ativo = false; fila.classList.remove('arrastando'); });
+  });
+
+  /* Carregamento que vira conteúdo (transição 5) */
+  $$('img[data-revela]').forEach(img => {
+    const caixa = img.parentElement;
+    const pronto = () => setTimeout(() => caixa.classList.add('carregou'), calmo ? 0 : 250);
+    if (img.complete && img.naturalWidth) pronto(); else { img.addEventListener('load', pronto); img.addEventListener('error', pronto); }
+  });
+
+  /* Quantidade − e + */
+  $$('.qtd').forEach(q => {
+    const campo = $('input[type=number]', q);
+    $$('[data-qtd]', q).forEach(b => b.addEventListener('click', () => {
+      const min = +campo.min || 0, max = +campo.max || 99;
+      campo.value = Math.min(max, Math.max(min, (+campo.value || 0) + +b.dataset.qtd));
+      if (q.hasAttribute('data-auto')) q.submit();
+    }));
+    if (q.hasAttribute('data-auto')) campo.addEventListener('change', () => q.submit());
+  });
+
+  /* Botão que vira barra de progresso (transição 6): anima e depois envia o formulário */
+  $$('form[data-compra]').forEach(form => {
+    const bp = $('.bp', form), enche = $('.enche', bp), tx = $('.tx', bp);
+    let enviado = false;
+    form.addEventListener('submit', async e => {
+      if (enviado || calmo) return;
+      e.preventDefault(); enviado = true;
+      bp.classList.add('barra');
+      await esperar(420);
+      await enche.animate([{ width: '0%' }, { width: '70%', offset: .6 }, { width: '100%' }], { duration: 900, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      bp.classList.replace('barra', 'ok'); tx.textContent = 'Na sacola ✓';
+      enche.getAnimations().forEach(a => a.cancel());
+      await esperar(450);
+      form.submit();
+    });
+  });
+
+  /* Frete na sacola: demonstração até a SuperFrete ser ligada no backend */
+  $$('[data-frete]').forEach(caixa => {
+    const cep = $('input', caixa), btn = $('button', caixa), opcoes = $('.frete__opcoes', caixa);
+    const totalEl = $('[data-total]'), pecas = totalEl ? +totalEl.dataset.total : 0;
+    const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    cep.addEventListener('input', () => { const d = cep.value.replace(/\D/g, '').slice(0, 8); cep.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; });
+    btn.addEventListener('click', () => {
+      const d = cep.value.replace(/\D/g, '');
+      if (d.length !== 8) { cep.focus(); cep.setCustomValidity('Digite os 8 números do CEP'); cep.reportValidity(); cep.setCustomValidity(''); return; }
+      const base = 1890 + (+d[0]) * 160;
+      const ops = [['PAC', base, 6 + (+d[0] % 4)], ['SEDEX', Math.round(base * 1.65), 2 + (+d[0] % 2)]];
+      opcoes.innerHTML = ops.map(([n, v, dias], i) =>
+        `<label><span><input type="radio" name="frete" value="${v}" ${i ? '' : 'checked'}> ${n} · até ${dias} dias úteis</span><b>${brl(v)}</b></label>`).join('')
+        + '<p class="frete__nota">Valores de demonstração. Na versão final, vêm da SuperFrete.</p>';
+      opcoes.hidden = false;
+      const atualizar = () => { const v = +($('input:checked', opcoes) || {}).value || 0; if (totalEl) totalEl.textContent = brl(pecas + v); };
+      $$('input', opcoes).forEach(r => r.addEventListener('change', atualizar)); atualizar();
+    });
+  });
+})();
