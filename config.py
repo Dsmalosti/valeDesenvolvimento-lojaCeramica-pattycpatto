@@ -26,6 +26,8 @@ class Config:
     SUPERFRETE_CONTATO = os.getenv("SUPERFRETE_CONTATO", "")  # e-mail técnico que a SuperFrete exige em cada consulta
     SUPERFRETE_SERVICOS = os.getenv("SUPERFRETE_SERVICOS", "1,2")  # 1 PAC, 2 SEDEX, 17 Mini Envios
     LOJA_CEP = os.getenv("LOJA_CEP", "")  # de onde os pacotes saem
+    # [back-19-data-de-entrega] novo: dias úteis que a Patricia leva para embalar e postar. Entra na data prevista de chegada.
+    DIAS_PARA_POSTAR = int(os.getenv("DIAS_PARA_POSTAR") or 3)
 
     # [back-01-base-vitrine] Dados da loja usados no topo, rodapé e botão de WhatsApp.
     # Antes não existia: o nome "Cerâmica Pat" estava escrito direto no base.html.

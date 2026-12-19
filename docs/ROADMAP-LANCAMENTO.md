@@ -33,6 +33,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] back-16-endereco-e-previa: endereço por campos com busca pelo CEP, e foto das peças no checkout. **O que falta está detalhado em `docs/PLANO-LANCAMENTO.md`.**
 - [x] back-17-frete-e-dados-de-entrega: frete no pedido, CPF e celular. Falta só o token da SuperFrete e o CEP da Patricia para os valores reais.
 - [x] back-18-compra-aprovada: animação de compra aprovada e espera automática do pagamento.
+- [x] back-19-data-de-entrega: frete só no fechamento, com o dia previsto de chegada. Falta a Patricia confirmar os dias para postar.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.

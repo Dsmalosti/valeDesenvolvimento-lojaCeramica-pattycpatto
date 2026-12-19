@@ -18,7 +18,7 @@
         <tr><td>{{ i.product_name }}{% if i.product.weight_g %}<span class="linha-nota">{{ i.product.weight_g }} g · {{ i.product.height_cm or '?' }} × {{ i.product.width_cm or '?' }} × {{ i.product.length_cm or '?' }} cm</span>{% else %}<span class="linha-nota estoque-baixo">sem peso e medidas</span>{% endif %}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.unit_price_cents|brl }}</td><td class="num">{{ (i.unit_price_cents * i.quantity)|brl }}</td></tr>
         {% endfor %}
         {# [back-17] novo: o frete que a cliente pagou #}
-        {% if order.shipping_service %}<tr><td colspan="3">Entrega {{ order.shipping_service }}<span class="linha-nota">prazo informado: até {{ order.shipping_days }} dias úteis</span></td><td class="num">{{ order.shipping_cents|brl }}</td></tr>{% endif %}
+        {% if order.shipping_service %}<tr><td colspan="3">Entrega {{ order.shipping_service }}<span class="linha-nota">{# [back-19] antes: só a quantidade de dias úteis #}Poste até {{ 0|chegada(order.created_at) }}. A cliente espera receber até {{ order.shipping_days|chegada(order.created_at) }}.</span></td><td class="num">{{ order.shipping_cents|brl }}</td></tr>{% endif %}
         <tr><td colspan="3"><b>Total</b></td><td class="num"><b>{{ order.total_cents|brl }}</b></td></tr>
         </tbody>
       </table>
