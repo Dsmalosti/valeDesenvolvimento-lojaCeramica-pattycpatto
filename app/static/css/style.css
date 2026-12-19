@@ -324,6 +324,15 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .loja-cabeca p { margin-top: 16px; max-width: 46ch; font-size: 1.125rem; }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 40px 12px; padding: 0 var(--margem); }
 .peca { text-decoration: none; display: block; }
+/* Celular: sempre duas peças por linha (antes cabia só uma). Nome e preço menores para caber na metade da tela;
+   a categoria sai do cartão, porque já está nas abas. */
+@media (max-width: 620px) {
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
+  .grade .peca__nome { font-size: 1.1875rem; margin-top: 10px; overflow-wrap: anywhere; }
+  .grade .peca__linha { margin-top: 4px; }
+  .grade .peca__linha span { display: none; }
+  .grade .peca__esgotado { left: 8px; top: 8px; padding: 4px 8px; }
+}
 .peca__foto { position: relative; aspect-ratio: 4/5; border-radius: var(--raio); overflow: hidden; background: var(--papel-2); }
 .peca__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--suave); }
 .peca:hover .peca__foto img { transform: scale(1.04); }
