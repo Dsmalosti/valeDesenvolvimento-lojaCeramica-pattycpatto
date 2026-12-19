@@ -78,7 +78,7 @@ def test_sacola_e_pedido_cobram_o_preco_da_promocao(client):
     promocao()
     client.post(f"/carrinho/adicionar/{vaso().id}", data={"quantity": 2})
     assert "R$ 142,40" in client.get("/carrinho/").get_data(as_text=True)
-    client.post("/checkout/", data={"name": "Ana", "email": "ana@example.com", "address": "Rua das Flores, 10, Centro, Santos"})
+    client.post("/checkout/", data={"name": "Ana", "email": "ana@example.com", "cep": "11010-000", "street": "Rua A", "number": "1", "district": "Centro", "city": "Santos", "state": "SP"})
     pedido = Order.query.one()
     assert pedido.total_cents == 14240 and pedido.items[0].unit_price_cents == 7120
     assert pedido.payments[0].amount_cents == 14240
