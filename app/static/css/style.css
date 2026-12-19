@@ -332,7 +332,7 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
   .grade .peca__nome { font-size: 1.1875rem; margin-top: 10px; overflow-wrap: anywhere; }
   .grade .peca__linha { margin-top: 4px; }
-  .grade .peca__linha span { display: none; }
+  .grade .peca__linha > span { display: none; } /* só a categoria: o preço em promoção também usa span */
   .grade .peca__esgotado { left: 8px; top: 8px; padding: 4px 8px; }
 }
 .peca__foto { position: relative; aspect-ratio: 4/5; border-radius: var(--raio); overflow: hidden; background: var(--papel-2); }
@@ -529,3 +529,15 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .marca img { max-width: none; }
 @media (max-width: 560px) { .topo { gap: 8px; } .topo .acoes { gap: 4px; } }
 @media (max-width: 380px) { .topo .acoes { gap: 0; } .marca small { display: none; } .marca b { grid-row: 1 / 3; align-self: center; } }
+
+/* [back-12-promocoes] Promoções: preço riscado, selo na foto e a página /promocoes */
+.preco-de { color: var(--cafe-suave); font-size: .8em; font-weight: 400; text-decoration-thickness: 1px; white-space: nowrap; }
+.preco-por { white-space: nowrap; }
+.peca__linha b { text-align: right; }
+.peca__esgotado.peca__promo { background: var(--caramelo); }
+.produto__promo { margin: 12px 0 10px; font-size: .9375rem; }
+.promo + .promo { margin-top: 72px; }
+.promo__cabeca { padding: 0 var(--margem) 24px; }
+.promo__cabeca h2 { font-size: var(--t-2); }
+.promo__cabeca p { margin-top: 8px; color: var(--cafe-suave); }
+@media (max-width: 620px) { .grade .peca__linha b { text-align: left; } }

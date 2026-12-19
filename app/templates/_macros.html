@@ -10,16 +10,23 @@
 {%- if p and p.category and p.category.slug == 'biojoias' %} foto-estudio{% endif -%}
 {%- endmacro %}
 
+{# [back-12-promocoes] Preço da peça; em promoção, o preço cheio aparece riscado antes. #}
+{% macro preco(p) -%}
+{%- if p.promo %}<s class="preco-de"><span class="vh">De </span>{{ p.price_cents|brl }}</s><span class="vh"> por </span> <span class="preco-por">{{ p.final_cents|brl }}</span>
+{%- else %}{{ p.price_cents|brl }}{% endif -%}
+{%- endmacro %}
+
 {# Cartão de peça na grade da loja, com o brilho de carregamento que revela a foto. #}
 {% macro cartao_peca(p, i=0) -%}
 <a class="peca" href="{{ url_for('shop.product_detail', slug=p.slug) }}" data-entra style="--i: {{ i % 4 }}">
   <div class="peca__foto">
     <span class="carrega" aria-hidden="true"></span>
     <img class="{{ estudio(p)|trim }}" src="{{ foto_url(p) }}" alt="{{ p.name }}" loading="lazy" width="800" height="1000" data-revela>
-    {% if p.stock <= 0 %}<span class="peca__esgotado">Esgotada</span>{% endif %}
+    {% if p.stock <= 0 %}<span class="peca__esgotado">Esgotada</span>
+    {% elif p.promo %}<span class="peca__esgotado peca__promo"><span class="vh">Desconto de </span><span aria-hidden="true">−</span>{{ p.promo.percent }}%</span>{% endif %}
   </div>
   <h2 class="peca__nome">{{ p.name }}</h2>
-  <div class="peca__linha"><span>{{ p.category.name if p.category else 'Cerâmica' }}</span><b>{{ p.price_cents|brl }}</b></div>
+  <div class="peca__linha"><span>{{ p.category.name if p.category else 'Cerâmica' }}</span><b>{{ preco(p) }}</b></div>
 </a>
 {%- endmacro %}
 

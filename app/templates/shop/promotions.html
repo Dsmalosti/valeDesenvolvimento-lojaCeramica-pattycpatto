@@ -1,0 +1,26 @@
+{# [back-12-promocoes] Peças em promoção hoje, um bloco por promoção. #}
+{% extends "base.html" %}
+{% from "_macros.html" import cartao_peca %}
+{% block title %}Promoções · {{ loja.nome }}{% endblock %}
+{% block descricao %}Peças de cerâmica feitas à mão por Patricia com desconto por tempo limitado.{% endblock %}
+{% block content %}
+<section class="loja-cabeca" aria-labelledby="titulo">
+  <div>
+    <h1 id="titulo" data-entra>Promoções</h1>
+    <p data-entra style="--i:1">{{ 'O desconto já aparece no preço de cada peça.' if grupos else 'Quando a Patricia abrir uma promoção, as peças aparecem aqui.' }}</p>
+  </div>
+  {% include "shop/_abas.html" %}
+</section>
+{% for g in grupos %}
+<section class="promo" aria-labelledby="promo-{{ g.promo.id }}">
+  <div class="promo__cabeca">
+    <h2 id="promo-{{ g.promo.id }}">{{ g.promo.name }}</h2>
+    <p>{{ g.promo.percent }}% de desconto até {{ g.promo.ends_on.strftime('%d/%m') }}</p>
+  </div>
+  <div class="grade">{% for p in g.products %}{{ cartao_peca(p, loop.index0) }}{% endfor %}</div>
+</section>
+{% else %}
+<p class="vazio">Nenhuma promoção no momento. <a href="{{ url_for('shop.catalog') }}">Ver todas as peças</a></p>
+{% endfor %}
+<div style="height: var(--respiro)"></div>
+{% endblock %}

@@ -6,10 +6,8 @@ from sqlalchemy import func
 
 from ..extensions import db
 from ..models import Category, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Product
+from ..utils.datas import FUSO  # [back-12-promocoes] antes era definido aqui; agora as promoções também usam
 
-# O banco guarda a hora em UTC. O mês da Patricia vira à meia-noite de São Paulo (UTC-3;
-# o Brasil não tem horário de verão desde 2019).
-FUSO = timedelta(hours=-3)
 
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
          "agosto", "setembro", "outubro", "novembro", "dezembro"]

@@ -2,6 +2,7 @@ from flask import redirect, render_template, request, url_for  # [back-10-catego
 
 from ...services.category_service import CategoryService  # [back-10-categorias] antes: Category direto
 from ...services.product_service import ProductService
+from ...services.promotion_service import PromotionService  # [back-12-promocoes]
 from . import bp
 
 
@@ -29,6 +30,13 @@ def catalog():
     return render_template("shop/catalog.html", products=products,
                            categories=categories,
                            current=category, busca=busca)
+
+
+# [back-12-promocoes] nova página: as peças em promoção hoje, separadas por promoção.
+@bp.route("/promocoes")
+def promotions():
+    return render_template("shop/promotions.html", grupos=PromotionService().vitrine(),
+                           categories=CategoryService().list_all())
 
 
 @bp.route("/produto/<slug>")

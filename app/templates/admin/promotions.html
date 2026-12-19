@@ -1,0 +1,26 @@
+{# [back-12-promocoes] Lista de promoções: no ar, agendadas e encerradas. #}
+{% extends "admin/base_admin.html" %}
+{% block title %}Promoções{% endblock %}
+{% block admin_content %}
+<div class="cabeca">
+  <div><h1>Promoções</h1><p>Começam e terminam sozinhas, nos dias que você escolher.</p></div>
+  <a class="botao" href="{{ url_for('admin.promotion_form') }}">+ Nova promoção</a>
+</div>
+<div class="tabela-caixa">
+  {% if promotions %}
+  <table class="tabela-promos">
+    <thead><tr><th>Promoção</th><th>Situação</th><th class="num">Desconto</th><th class="num">Peças</th></tr></thead>
+    <tbody>
+    {% for p in promotions %}
+    <tr data-href="{{ url_for('admin.promotion_form', promotion_id=p.id) }}">
+      <td><a class="nome-link" href="{{ url_for('admin.promotion_form', promotion_id=p.id) }}">{{ p.name }}</a><span class="linha-nota">{{ p.starts_on.strftime('%d/%m/%Y') }} a {{ p.ends_on.strftime('%d/%m/%Y') }}</span></td>
+      <td><span class="status {{ {'no-ar': 'status--shipped', 'agendada': 'status--paid'}.get(p.status, 'status--pending') }}">{{ {'no-ar': 'No ar', 'agendada': 'Agendada'}.get(p.status, 'Encerrada') }}</span></td>
+      <td class="num">{{ p.percent }}%</td>
+      <td class="num">{{ p.products|length }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="vazio">Nenhuma promoção ainda. <a href="{{ url_for('admin.promotion_form') }}">Crie a primeira</a>.</p>{% endif %}
+</div>
+{% endblock %}

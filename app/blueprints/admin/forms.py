@@ -1,7 +1,8 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, MultipleFileField  # [back-03-fotos-e-medidas] antes: FileField (uma foto só)
-from wtforms import BooleanField, DecimalField, IntegerField, SelectField, StringField, TextAreaField
-from wtforms.validators import DataRequired, Length, NumberRange, Optional  # [back-10-categorias] + Length
+from wtforms import (BooleanField, DateField, DecimalField, IntegerField, SelectField,  # [back-12-promocoes] + DateField
+                     SelectMultipleField, StringField, TextAreaField)  # [back-12-promocoes] + SelectMultipleField
+from wtforms.validators import DataRequired, Length, NumberRange, Optional, ValidationError  # [back-10-categorias] + Length  [back-12-promocoes] + ValidationError
 
 
 class ProductForm(FlaskForm):
@@ -31,6 +32,19 @@ class CategoryForm(FlaskForm):
 # [back-10-categorias] novo: excluir uma categoria, escolhendo para onde vão as peças dela.
 class CategoryDeleteForm(FlaskForm):
     destino = SelectField("As peças dela vão para", coerce=int)
+
+
+# [back-12-promocoes] novo: criar e editar uma promoção.
+class PromotionForm(FlaskForm):
+    name = StringField("Nome da promoção", validators=[DataRequired("Dê um nome à promoção."), Length(max=80, message="Use até 80 letras.")])
+    percent = IntegerField("Desconto (%)", validators=[DataRequired("Informe o desconto, de 1 a 90."), NumberRange(min=1, max=90, message="O desconto vai de 1 a 90%%.")])  # %% vira %: o WTForms formata a mensagem
+    starts_on = DateField("Começa em", validators=[DataRequired("Escolha o dia em que começa.")])
+    ends_on = DateField("Vale até", validators=[DataRequired("Escolha o último dia.")])
+    product_ids = SelectMultipleField("Peças", coerce=int, validators=[DataRequired("Marque pelo menos uma peça.")])
+
+    def validate_ends_on(self, field):
+        if self.starts_on.data and field.data < self.starts_on.data:
+            raise ValidationError("O último dia não pode ser antes do começo.")
 
 
 class OrderStatusForm(FlaskForm):

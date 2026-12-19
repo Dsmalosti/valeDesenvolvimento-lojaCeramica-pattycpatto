@@ -40,6 +40,25 @@ class Product(db.Model):
     # [back-03-fotos-e-medidas] novo: galeria de fotos, na ordem em que aparecem na loja.
     images = db.relationship("ProductImage", back_populates="product", order_by="ProductImage.position",
                              cascade="all, delete-orphan")
+    # [back-12-promocoes] novo. "selectin" busca as promoções da lista inteira de uma vez, em vez de uma
+    # consulta por peça.
+    promotions = db.relationship("Promotion", secondary="promotion_products", back_populates="products",
+                                 lazy="selectin")
+
+    # [back-12-promocoes] novo: a promoção que vale hoje. Em duas ao mesmo tempo, vale o maior desconto
+    # (não somam).
+    @property
+    def promo(self):
+        no_ar = [p for p in self.promotions if p.status == "no-ar"]
+        return max(no_ar, key=lambda p: (p.percent, p.id), default=None)
+
+    # [back-12-promocoes] novo: o preço que a cliente paga. price_cents continua sendo o preço cheio.
+    @property
+    def final_cents(self) -> int:
+        promo = self.promo
+        if promo is None:
+            return self.price_cents
+        return (self.price_cents * (100 - promo.percent) + 50) // 100  # arredonda para o centavo mais perto
 
     @property
     def price(self) -> float:

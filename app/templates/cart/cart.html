@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import foto_url %}
+{% from "_macros.html" import foto_url, preco %}
 {% block title %}Sacola · {{ loja.nome }}{% endblock %}
 {% block content %}
 <section class="pagina" aria-labelledby="titulo">
@@ -12,7 +12,7 @@
         <img src="{{ foto_url(i.product) }}" alt="{{ i.product.name }}" width="112" height="140" loading="lazy">
         <div>
           <h2><a href="{{ url_for('shop.product_detail', slug=i.product.slug) }}" style="text-decoration:none">{{ i.product.name }}</a></h2>
-          <p>{{ i.product.price_cents|brl }} cada</p>
+          <p>{{ preco(i.product) }} cada</p>
         </div>
         <div class="item__fim">
           <form method="post" action="{{ url_for('cart.update', product_id=i.product.id) }}" class="qtd" data-auto>

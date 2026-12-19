@@ -38,7 +38,7 @@ class CartService:
             product = db.session.get(Product, int(pid))
             if product and product.is_active:
                 result.append({"product": product, "quantity": qty,
-                               "subtotal_cents": product.price_cents * qty})
+                               "subtotal_cents": product.final_cents * qty})  # [back-12-promocoes] antes: price_cents (preço cheio)
         return result
 
     def total_cents(self) -> int:

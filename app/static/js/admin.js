@@ -122,4 +122,32 @@
       if (campo.value.includes(',')) campo.value = campo.value.replace(/\./g, '').replace(',', '.');
     });
   });
+
+  /* [back-12-promocoes] Promoção: atalhos para marcar peças e o preço com desconto na hora.
+     A conta é a mesma do servidor (Product.final_cents), que é quem vale. */
+  $$('form[data-promo]').forEach(form => {
+    const desconto = $('[name=percent]', form), caixas = $$('[name=product_ids]', form), conta = $('[data-conta]', form);
+    const inicio = $('[name=starts_on]', form), fim = $('[name=ends_on]', form);
+    const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const atualizar = () => {
+      const pct = Number(desconto.value), vale = Number.isInteger(pct) && pct >= 1 && pct <= 90;
+      caixas.forEach(cb => {
+        const cheio = Number(cb.dataset.preco), valor = $('[data-valor]', cb.closest('label'));
+        if (!cb.checked || !vale) { valor.textContent = brl(cheio); return; }
+        const s = document.createElement('s'); s.textContent = brl(cheio);
+        valor.replaceChildren(s, ' ' + brl(Math.floor((cheio * (100 - pct) + 50) / 100)));
+      });
+      const n = caixas.filter(cb => cb.checked).length;
+      conta.textContent = n ? `(${n} ${n === 1 ? 'marcada' : 'marcadas'})` : '';
+      fim.min = inicio.value;
+    };
+    $('[data-atalhos]', form).hidden = !caixas.length;
+    $$('[data-marca]', form).forEach(b => b.addEventListener('click', () => {
+      const m = b.dataset.marca;
+      caixas.forEach(cb => { if (!m) cb.checked = false; else if (m === 'todas' || cb.dataset.cat === m) cb.checked = true; });
+      atualizar();
+    }));
+    form.addEventListener('input', atualizar);
+    atualizar();
+  });
 })();

@@ -1,15 +1,17 @@
 from flask import flash, redirect, render_template, url_for
 
 from ...extensions import db
-from ...models import Category, Order, OrderStatus, Product, ProductImage  # [back-03-fotos-e-medidas] + ProductImage
+from ...models import Category, Order, OrderStatus, Product, ProductImage, Promotion  # [back-03-fotos-e-medidas] + ProductImage  [back-12-promocoes] + Promotion
 from ...services.category_service import CategoryService  # [back-10-categorias]
 from ...services.metrics_service import MetricsService  # [back-08-metricas-painel]
 from ...services.order_service import OrderService
 from ...services.product_service import ProductService  # [back-10-categorias] slugify saiu: agora é usado no CategoryService
+from ...services.promotion_service import PromotionService  # [back-12-promocoes]
 from ...utils.decorators import admin_required
+from ...utils.datas import hoje  # [back-12-promocoes]
 from ...utils.filters import status_pedido  # [back-01-base-vitrine]
 from . import bp
-from .forms import CategoryDeleteForm, CategoryForm, OrderStatusForm, ProductForm  # [back-10-categorias] + CategoryDeleteForm
+from .forms import CategoryDeleteForm, CategoryForm, OrderStatusForm, ProductForm, PromotionForm  # [back-10-categorias] + CategoryDeleteForm  [back-12-promocoes] + PromotionForm
 
 
 @bp.route("/")
@@ -151,6 +153,49 @@ def category_delete(category_id):
     onde = f"foram para {destino.name}" if destino else "ficaram sem categoria"
     flash(f"Categoria {nome} excluída." + (f" As peças dela {onde}." if movidas else ""))
     return redirect(url_for("admin.categories"))
+
+
+# ---------- Promoções ----------
+# [back-12-promocoes] novas rotas: listar, criar, editar e excluir.
+@bp.route("/promocoes")
+@admin_required
+def promotions():
+    return render_template("admin/promotions.html", promotions=PromotionService().list_all())
+
+
+@bp.route("/promocoes/nova", methods=["GET", "POST"])
+@bp.route("/promocoes/<int:promotion_id>", methods=["GET", "POST"])
+@admin_required
+def promotion_form(promotion_id=None):
+    promo = db.get_or_404(Promotion, promotion_id) if promotion_id else None
+    ja_marcadas = [p.id for p in promo.products] if promo else []
+    # Peças à venda, mais as desativadas que já estavam na promoção (senão sairiam dela sem aviso).
+    pecas = (Product.query.filter(db.or_(Product.is_active.is_(True), Product.id.in_(ja_marcadas)))
+             .order_by(Product.name).all())
+    form = PromotionForm(obj=promo)
+    form.product_ids.choices = [(p.id, p.name) for p in pecas]
+    if not form.is_submitted():
+        form.product_ids.data = ja_marcadas
+        if promo is None:
+            form.starts_on.data = hoje()
+    if form.validate_on_submit():
+        salva = PromotionService().save(promo, form.data)
+        flash({"no-ar": f"{salva.name} está no ar. Os preços da loja já mudaram.",
+               "agendada": f"{salva.name} está agendada. Começa sozinha em {salva.starts_on:%d/%m/%Y}.",
+               "encerrada": f"{salva.name} foi salva, mas o último dia já passou: ela não aparece na loja."}[salva.status])
+        return redirect(url_for("admin.promotions"))
+    return render_template("admin/promotion_form.html", form=form, promo=promo, products=pecas,
+                           categories=CategoryService().list_all())
+
+
+@bp.route("/promocoes/<int:promotion_id>/excluir", methods=["POST"])
+@admin_required
+def promotion_delete(promotion_id):
+    promo = db.get_or_404(Promotion, promotion_id)
+    nome = promo.name
+    PromotionService().delete(promo)
+    flash(f"Promoção {nome} excluída. As peças voltaram ao preço normal.")
+    return redirect(url_for("admin.promotions"))
 
 
 # ---------- Pedidos ----------

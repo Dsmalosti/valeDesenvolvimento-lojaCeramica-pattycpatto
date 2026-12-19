@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import foto_url, estudio, testes %}
+{% from "_macros.html" import foto_url, estudio, testes, preco %}
 {% block content %}
 
 {# 1. Palco: cartão com a faixa de testes de esmalte ao lado da foto do ateliê #}
@@ -50,7 +50,7 @@
       <div class="prato__info" id="vitrine-{{ loop.index0 }}" data-foto="{{ foto_url(p) }}" data-nome="{{ p.name }}" data-estudio="{{ 1 if estudio(p) else 0 }}" {% if not loop.first %}hidden{% endif %}>
         <h3>{{ p.name }}</h3>
         <p>{{ p.description }}</p>
-        <p class="preco">{{ p.price_cents|brl }}</p>
+        <p class="preco">{{ preco(p) }}</p>
         <div class="prato__acoes">
           <form method="post" action="{{ url_for('cart.add', product_id=p.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -77,7 +77,7 @@
       <h2 class="secao__titulo" id="t-forno" data-entra>Saindo do forno</h2>
       {% for p in lista %}
       <a class="linha-peca {{ 'ativa' if loop.first }}" href="{{ url_for('shop.product_detail', slug=p.slug) }}" data-i="{{ loop.index0 }}">
-        <span class="linha-peca__topo"><span class="linha-peca__nome">{{ p.name }}</span><span class="linha-peca__preco">{{ p.price_cents|brl }}</span></span>
+        <span class="linha-peca__topo"><span class="linha-peca__nome">{{ p.name }}</span><span class="linha-peca__preco">{{ preco(p) }}</span></span>
         <span class="linha-peca__desc"><p>{{ p.description|truncate(120) }}</p></span>
       </a>
       {% endfor %}
