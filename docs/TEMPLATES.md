@@ -37,7 +37,8 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/carrinho/` | `cart.view` | `cart/cart.html` | `items`, `total_cents` |
 | `POST /carrinho/adicionar/<id>` | `cart.add` | redireciona para a sacola | |
 | `POST /carrinho/atualizar/<id>` | `cart.update` | redireciona para a sacola | campo `quantity` |
-| `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `cep`, `street`, `number`, `complement`, `district`, `city`, `state`), `items`, `total_cents` |
+| `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `cpf`, `phone`, `shipping`, `cep`, `street`, `number`, `complement`, `district`, `city`, `state`), `items`, `total_cents` (só as peças), `opcoes` (entregas: `id`, `name`, `cents`, `days`), `escolhida`, `erro_frete`, `frete_demo` |
+| `POST /checkout/frete` | `checkout.shipping_options` | `checkout/_frete.html` (só o pedaço) | campos `cep` e `escolhida`; recebe `opcoes`, `erro_frete`, `frete_demo` |
 | `/checkout/pedido/<id>` | `checkout.result` | `checkout/result.html` | `order` |
 | `/conta/entrar` | `auth.login` | `auth/login.html` | `form` (`email`, `password`) |
 | `/conta/cadastro` | `auth.register` | `auth/register.html` | `form` (`name`, `email`, `password`) |

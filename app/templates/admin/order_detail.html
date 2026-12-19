@@ -15,8 +15,10 @@
         <thead><tr><th>Peça</th><th class="num">Qtd.</th><th class="num">Preço</th><th class="num">Subtotal</th></tr></thead>
         <tbody>
         {% for i in order.items %}
-        <tr><td>{{ i.product_name }}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.unit_price_cents|brl }}</td><td class="num">{{ (i.unit_price_cents * i.quantity)|brl }}</td></tr>
+        <tr><td>{{ i.product_name }}{% if i.product.weight_g %}<span class="linha-nota">{{ i.product.weight_g }} g · {{ i.product.height_cm or '?' }} × {{ i.product.width_cm or '?' }} × {{ i.product.length_cm or '?' }} cm</span>{% else %}<span class="linha-nota estoque-baixo">sem peso e medidas</span>{% endif %}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.unit_price_cents|brl }}</td><td class="num">{{ (i.unit_price_cents * i.quantity)|brl }}</td></tr>
         {% endfor %}
+        {# [back-17] novo: o frete que a cliente pagou #}
+        {% if order.shipping_service %}<tr><td colspan="3">Entrega {{ order.shipping_service }}<span class="linha-nota">prazo informado: até {{ order.shipping_days }} dias úteis</span></td><td class="num">{{ order.shipping_cents|brl }}</td></tr>{% endif %}
         <tr><td colspan="3"><b>Total</b></td><td class="num"><b>{{ order.total_cents|brl }}</b></td></tr>
         </tbody>
       </table>
@@ -30,7 +32,9 @@
   <div>
     <section class="bloco">
       <h2 class="secao-tit">Enviar para</h2>
-      <p><b>{{ order.customer_name }}</b><br><a href="mailto:{{ order.customer_email }}">{{ order.customer_email }}</a></p>
+      <p><b>{{ order.customer_name }}</b><br><a href="mailto:{{ order.customer_email }}">{{ order.customer_email }}</a>
+        {% if order.customer_phone %}<br><a href="https://wa.me/55{{ order.customer_phone }}" target="_blank" rel="noopener">{{ order.customer_phone|telefone }}</a>{% endif %}
+        {% if order.customer_cpf %}<br>CPF {{ order.customer_cpf|cpf }}{% endif %}</p>
       <p class="endereco" style="margin-top:8px">{{ order.shipping_address }}</p>
     </section>
     <section class="bloco">

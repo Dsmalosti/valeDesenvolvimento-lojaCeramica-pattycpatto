@@ -31,6 +31,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] front-14-foto-patricia: na Nossa história, a foto grande e o avatar da assinatura passam a ser a foto da Patricia (antes: banco de imagens e plaquinha de esmalte). Na branch `claude/project-thread-te15jf`.
 - [x] front-15-retrato-patricia: Nossa história abre no estilo da Home, com a foto da Patricia tratada e novo fundo; rosto dela na assinatura da Home. **Falta o OK da Patricia para o fundo montado.**
 - [x] back-16-endereco-e-previa: endereço por campos com busca pelo CEP, e foto das peças no checkout. **O que falta está detalhado em `docs/PLANO-LANCAMENTO.md`.**
+- [x] back-17-frete-e-dados-de-entrega: frete no pedido, CPF e celular. Falta só o token da SuperFrete e o CEP da Patricia para os valores reais.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
