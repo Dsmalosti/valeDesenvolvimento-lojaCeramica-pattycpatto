@@ -405,6 +405,15 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .resumo h2 { font-size: 1.75rem; margin-bottom: 20px; }
 .resumo__linha { display: flex; justify-content: space-between; padding: 8px 0; font-variant-numeric: tabular-nums; }
 .resumo__total { font: 600 1.25rem/1.2 var(--sans); padding-top: 16px; margin-top: 8px; border-top: 2px solid var(--papel-2); }
+/* [back-16] peça do pedido com foto; a linha inteira abre a peça */
+.resumo__peca { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 8px; margin: 0 -8px 4px; border-radius: var(--raio); text-decoration: none; font-variant-numeric: tabular-nums; transition: background-color .2s; }
+.resumo__peca:hover { background: var(--papel); }
+.resumo__peca img { width: 64px; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--raio); background: var(--papel-2); }
+.resumo__nome { min-width: 0; overflow-wrap: anywhere; }
+.resumo__nome b { display: block; font-weight: 500; }
+.resumo__nome small { display: block; margin-top: 2px; font-size: var(--t-5); color: var(--cafe-suave); }
+.resumo__mudar { margin-top: 8px; }
+.resumo__mudar a { display: inline-block; padding: 12px 0; }
 .frete { margin: 16px 0; }
 .frete__campo { display: flex; gap: 8px; }
 .frete__campo input { flex: 1; }
@@ -423,6 +432,26 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 }
 .campo textarea { min-height: 120px; resize: vertical; }
 .campo input:focus, .campo textarea:focus, .campo select:focus, .frete__campo input:focus { outline: 0; border-color: var(--petroleo); }
+/* [back-16] o navegador pintava de azul o campo que ele preenche sozinho: mantém as cores do site */
+.campo input:-webkit-autofill, .campo select:-webkit-autofill { -webkit-text-fill-color: var(--cafe); box-shadow: inset 0 0 0 60px var(--branco); }
+.campo input[aria-invalid="true"], .campo select[aria-invalid="true"] { border-color: #9b2c2c; }
+/* [back-16] endereço em campos: 6 colunas no computador, 2 no celular */
+.endereco__titulo { font-size: 1.75rem; margin: 36px 0 18px; }
+.endereco { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 12px; align-items: start; }
+.endereco > div { grid-column: span 3; min-width: 0; }
+.endereco > .endereco__cep, .endereco > .endereco__rua { grid-column: 1 / -1; }
+.endereco > .endereco__bairro, .endereco > .endereco__cidade { grid-column: span 2; }
+.endereco > .endereco__uf { grid-column: span 2; }
+.endereco__cep { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 0 16px; align-items: end; }
+.endereco__aviso { margin: 0 0 18px; min-height: 52px; display: flex; align-items: center; font-size: .9375rem; color: var(--cafe-suave); }
+.endereco__aviso.ruim { color: #9b2c2c; }
+@media (max-width: 620px) {
+  .endereco > .endereco__bairro { grid-column: 1 / -1; }
+  .endereco > .endereco__cidade { grid-column: span 4; }
+  .endereco__cep { grid-template-columns: 1fr; }
+  .endereco__aviso { margin: -8px 0 18px; min-height: 0; }
+  form[data-endereco] .botao { width: 100%; }
+}
 .erro { display: block; color: #9b2c2c; font-size: .9375rem; margin-top: 6px; }
 .forms-conta { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100svh - 76px); }
 .forms-conta__foto { position: relative; overflow: hidden; background: var(--agua-claro); }

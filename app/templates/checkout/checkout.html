@@ -6,20 +6,39 @@
 <section class="pagina" aria-labelledby="titulo">
   <h1 id="titulo" data-entra>Finalizar compra</h1>
   <div class="sacola">
-    <form method="post" data-entra style="--i:1">
+    <form method="post" data-entra style="--i:1" data-endereco>
       {{ form.hidden_tag() }}
       {{ render_field(form.name, autocomplete="name") }}
       {{ render_field(form.email, autocomplete="email", inputmode="email") }}
-      {{ render_field(form.address, placeholder="Rua, número, complemento, bairro, cidade, estado e CEP", autocomplete="street-address") }}
+      {# [back-16] antes: uma caixa de texto só para o endereço inteiro. O CEP preenche o resto (main.js). #}
+      <h2 class="endereco__titulo">Endereço de entrega</h2>
+      <div class="endereco">
+        <div class="endereco__cep">
+          {{ render_field(form.cep, placeholder="00000-000", autocomplete="postal-code", inputmode="numeric", maxlength="9") }}
+          <p class="endereco__aviso" role="status" data-aviso>Comece pelo CEP: a gente preenche o resto.</p>
+        </div>
+        <div class="endereco__rua">{{ render_field(form.street, autocomplete="address-line1") }}</div>
+        <div>{{ render_field(form.number, placeholder="Ex.: 120 ou s/n") }}</div>
+        <div>{{ render_field(form.complement, placeholder="Opcional", autocomplete="address-line2") }}</div>
+        <div class="endereco__bairro">{{ render_field(form.district, autocomplete="address-level3") }}</div>
+        <div class="endereco__cidade">{{ render_field(form.city, autocomplete="address-level2") }}</div>
+        <div class="endereco__uf">{{ render_field(form.state, autocomplete="address-level1") }}</div>
+      </div>
       <button class="botao">Ir para o pagamento</button>
       <p class="frete__nota" style="margin-top:12px">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
     </form>
     <aside class="resumo" aria-labelledby="t-resumo">
       <h2 id="t-resumo">Seu pedido</h2>
       {% for i in items %}
-      <div class="resumo__linha"><span>{{ i.quantity }}× {{ i.product.name }}</span><span>{{ i.subtotal_cents|brl }}</span></div>
+      {# [back-16] antes: só o nome e o preço. Agora a linha mostra a foto e abre a peça na loja. #}
+      <a class="resumo__peca" href="{{ url_for('shop.product_detail', slug=i.product.slug) }}">
+        <img src="{{ foto_url(i.product) }}" alt="" width="64" height="80">
+        <span class="resumo__nome"><b>{{ i.product.name }}</b><small>{{ i.quantity }} {{ 'unidade' if i.quantity == 1 else 'unidades' }} · ver a peça</small></span>
+        <span>{{ i.subtotal_cents|brl }}</span>
+      </a>
       {% endfor %}
       <div class="resumo__linha resumo__total"><span>Total</span><span>{{ total_cents|brl }}</span></div>
+      <p class="resumo__mudar"><a href="{{ url_for('cart.view') }}">Mudar a sacola</a></p>
     </aside>
   </div>
 </section>

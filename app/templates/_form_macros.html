@@ -1,7 +1,8 @@
 {% macro render_field(field) %}
 <label class="campo">
   <span>{{ field.label.text }}</span>
-  {{ field(**kwargs) }}
+  {# [back-16] aria-invalid: borda vermelha e aviso para leitor de tela quando o campo tem erro #}
+  {% if field.errors %}{{ field(aria_invalid='true', **kwargs) }}{% else %}{{ field(**kwargs) }}{% endif %}
   {% for e in field.errors %}<small class="erro">{{ e }}</small>{% endfor %}
 </label>
 {% endmacro %}
