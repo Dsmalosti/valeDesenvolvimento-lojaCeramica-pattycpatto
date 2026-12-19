@@ -15,7 +15,7 @@ Serve para mostrar o site ao Diogo e à Patricia com um link fixo. **Não é a l
 
 - Dorme depois de 15 minutos sem visita e leva cerca de 1 minuto para acordar. Abra o link antes de mostrar para a Patricia.
 - Nada fica guardado: a cada reinício ou nova publicação, peças, fotos e pedidos voltam aos de exemplo. **Não cadastrar peça de verdade aqui.**
-- Pagamento simulado, faixa de aviso no topo e site fora do Google.
+- Pagamento simulado e site fora do Google (sem faixa de aviso desde a back-11).
 
 ## Se der erro
 

@@ -56,8 +56,6 @@
     <div class="testes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </nav>
 
-  {% if config.DEMO %}<p class="faixa-demo">Site de demonstração: os pedidos e pagamentos não são reais. Não use seus dados verdadeiros.</p>{% endif %}
-
   {% with msgs = get_flashed_messages() %}
   {% if msgs %}<div class="avisos" role="status">{% for msg in msgs %}<p class="aviso">{{ msg }}</p>{% endfor %}</div>{% endif %}
   {% endwith %}
@@ -82,7 +80,7 @@
         <div><b>Atendimento</b>{{ loja.horario }}<br>{{ loja.cidade }}<br><a href="https://wa.me/{{ loja.whatsapp }}">WhatsApp {{ loja.whatsapp_exibicao }}</a></div>
         <div><b>Instagram</b><a href="https://instagram.com/{{ loja.instagram }}" rel="noopener">@{{ loja.instagram }}</a><br>Peças novas saem do forno por lá primeiro.</div>
       </div>
-      <p class="rodape__legal">© {{ loja.nome }} · {{ loja.subtitulo }}. Fotos de demonstração: Unsplash (créditos em static/img/demo).</p>
+      <p class="rodape__legal">© {{ loja.nome }} · {{ loja.subtitulo }}. Algumas fotos: Unsplash (créditos em static/img/demo).</p>
     </div>
   </footer>
   {% endblock %}
