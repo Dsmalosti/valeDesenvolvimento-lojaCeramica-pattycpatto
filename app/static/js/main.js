@@ -16,6 +16,14 @@
   const topo = $('#topo');
   if (topo) addEventListener('scroll', () => topo.classList.toggle('rolou', scrollY > 12), { passive: true });
 
+  /* Logo e nome: na Home sobem até o topo, sem recarregar; nas outras páginas o link leva para a Home */
+  const marca = $('[data-marca]');
+  if (marca) marca.addEventListener('click', e => {
+    if (location.pathname !== marca.pathname || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' });
+  });
+
   /* Busca que abre suave (transição 8) */
   const busca = $('.busca');
   if (busca) {
