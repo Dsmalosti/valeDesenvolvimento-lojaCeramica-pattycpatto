@@ -34,15 +34,18 @@
     <aside class="resumo" aria-labelledby="t-resumo">
       <h2 id="t-resumo">Resumo</h2>
       <div class="resumo__linha"><span>Peças</span><span>{{ total_cents|brl }}</span></div>
-      <div class="frete" data-frete>
+      <div class="frete" data-frete data-url="{{ url_for('checkout.shipping_options') }}" data-token="{{ csrf_token() }}">
         <label class="campo" style="margin:0"><span>Calcular frete</span></label>
         <div class="frete__campo">
           <input name="cep" placeholder="00000-000" inputmode="numeric" maxlength="9" aria-label="CEP para calcular o frete" autocomplete="postal-code">
           <button class="botao botao--claro" type="button">Calcular</button>
         </div>
-        <div class="frete__opcoes" hidden></div>
-        <p class="frete__nota">PAC e SEDEX com desconto da SuperFrete.</p>
+        {# [back-17] antes: valores inventados no main.js; agora vêm do servidor #}
+        <p class="frete__nota" role="status" data-frete-aviso></p>
+        <div class="frete__opcoes" data-opcoes role="group" aria-label="Opções de entrega"></div>
+        <p class="frete__nota">Entrega pelos Correios. Você confirma no próximo passo.</p>
       </div>
+      <div class="resumo__linha" data-linha-frete hidden><span>Entrega</span><span></span></div>
       <div class="resumo__linha resumo__total"><span>Total</span><span data-total="{{ total_cents }}">{{ total_cents|brl }}</span></div>
       <a class="botao botao--largo" href="{{ url_for('checkout.start') }}">Finalizar compra</a>
       <p class="frete__nota" style="margin-top:12px">Pagamento por Pix ou cartão no Mercado Pago. Seus dados de cartão não passam pelo site.</p>

@@ -14,7 +14,7 @@
     <h1 id="titulo">Pedido {{ order.id }}</h1>
     <p>Situação: {{ order.status|status_pedido }}.</p>
   {% endif %}
-  <p style="margin-top:16px"><b>Total: {{ order.total_cents|brl }}</b></p>
+  <p style="margin-top:16px"><b>Total: {{ order.total_cents|brl }}</b>{% if order.shipping_service %}, com entrega {{ order.shipping_service }}{% endif %}</p>
   <a class="botao" href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a>
 </section>
 {% endblock %}

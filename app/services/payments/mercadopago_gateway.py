@@ -38,6 +38,12 @@ class MercadoPagoGateway(PaymentGateway):
             "auto_return": "approved",
             "notification_url": base + url_for("payments.webhook"),
         }
+        # [back-17-frete-e-dados-de-entrega] novo: o frete vai como um item, para a soma bater com o total do pedido.
+        if order.shipping_cents:
+            preference["items"].append({
+                "id": "frete", "title": f"Entrega {order.shipping_service}", "quantity": 1,
+                "currency_id": "BRL", "unit_price": order.shipping_cents / 100,
+            })
         result = self.sdk.preference().create(preference)
         resp = result["response"]
         if result["status"] not in (200, 201):

@@ -41,7 +41,8 @@ class MetricsService:
 
     def _soma(self, inicio: datetime, fim: datetime) -> tuple[int, int]:
         """(quantos pedidos, total em centavos) vendidos no período."""
-        qtd, total = (db.session.query(func.count(Order.id), func.coalesce(func.sum(Order.total_cents), 0))
+        # [back-17-frete-e-dados-de-entrega] antes somava total_cents. O frete paga a etiqueta, não é venda: fica de fora.
+        qtd, total = (db.session.query(func.count(Order.id), func.coalesce(func.sum(Order.total_cents - Order.shipping_cents), 0))
                       .filter(self._e_venda(), Order.created_at >= inicio, Order.created_at <= fim).one())
         return int(qtd), int(total)
 
@@ -119,7 +120,9 @@ class MetricsService:
 
     def voltaram(self, limite: int = 5) -> list[dict]:
         """Clientes com duas compras ou mais, reconhecidos pelo e-mail."""
-        email, qtd, total = func.lower(Order.customer_email), func.count(Order.id), func.sum(Order.total_cents)
+        # [back-17-frete-e-dados-de-entrega] antes: func.sum(Order.total_cents), com o frete
+        email, qtd, total = (func.lower(Order.customer_email), func.count(Order.id),
+                             func.sum(Order.total_cents - Order.shipping_cents))
         linhas = (db.session.query(func.max(Order.customer_name), email, qtd, total).filter(self._e_venda())
                   .group_by(email).having(qtd >= 2).order_by(qtd.desc(), total.desc()).limit(limite).all())
         return [{"nome": n, "email": e, "pedidos": int(q), "total_cents": int(t)} for n, e, q, t in linhas]
