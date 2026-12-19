@@ -2,14 +2,19 @@
 {% from "_macros.html" import testes %}
 {% block title %}Nossa história · {{ loja.nome }}{% endblock %}
 {% block content %}
-<section class="sobre-topo" aria-labelledby="titulo">
-  <div class="sobre-topo__texto">
-    <h1 id="titulo" data-entra>Começar de novo, sem pressa</h1>
-    <p data-entra style="--i:1">A {{ loja.nome }} nasceu quando a Patricia, psicóloga de formação, se aposentou e se permitiu aprender uma coisa nova. Um curso de cerâmica virou outro, e mais outro, até o ateliê virar o lugar favorito dela.</p>
+{# [front-15] topo com a mesma estrutura da Home (cartão com a faixa de esmaltes + foto retangular).
+   Antes: texto solto e a foto da Patricia em pé, gigante no celular. O fundo da foto é montagem: ver CREDITOS.md. #}
+<section class="palco palco--sobre" aria-labelledby="titulo">
+  <div class="palco__cartao">
+    {{ testes(16) }}
+    <div class="palco__texto">
+      <h1 id="titulo" data-entra>Começar de novo, sem pressa</h1>
+      <p data-entra style="--i:1">A {{ loja.nome }} nasceu quando a Patricia, psicóloga de formação, se aposentou e se permitiu aprender uma coisa nova. Um curso de cerâmica virou outro, e mais outro, até o ateliê virar o lugar favorito dela.</p>
+    </div>
   </div>
-  {# [front-14] antes: foto de banco de imagens (processo-vaso.webp, mãos no torno). Agora a foto da Patricia.
-     [front-15] a foto em pé ocupava a tela toda e cortava o rosto: virou um retrato redondo, com a foto tratada. #}
-  <figure data-entra style="--i:2" class="sobre-topo__foto"><img src="{{ url_for('static', filename='img/demo/patricia-retrato.webp') }}" alt="Patricia, ceramista do ateliê {{ loja.nome }}" width="960" height="960"></figure>
+  <div class="palco__foto">
+    <img class="ativa" src="{{ url_for('static', filename='img/demo/patricia-atelie.webp') }}" alt="Patricia, ceramista do ateliê {{ loja.nome }}" width="1400" height="1310" fetchpriority="high">
+  </div>
 </section>
 
 <section class="carta" aria-labelledby="t-carta">

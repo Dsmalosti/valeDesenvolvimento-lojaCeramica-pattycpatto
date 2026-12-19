@@ -438,15 +438,13 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .resultado .botao { margin-top: 32px; }
 
 /* Sobre */
-.sobre-topo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px var(--margem) 0; }
-.sobre-topo__texto { padding: 64px clamp(16px, 4vw, 56px) 48px 0; }
-.sobre-topo__texto h1 { font-size: var(--t-1); }
-.sobre-topo__texto p { margin-top: 28px; max-width: 42ch; font-size: 1.1875rem; }
-.sobre-topo figure { margin: 0; border-radius: var(--raio); overflow: hidden; min-height: 70svh; position: relative; }
-.sobre-topo figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* [front-15] retrato redondo da Patricia. Antes (front-14) a foto ficava em pé, com 70% da altura da tela,
-   e em algumas larguras cortava o rosto. O seletor leva .sobre-topo na frente para vencer a regra de "figure" acima. */
-.sobre-topo .sobre-topo__foto { width: min(100%, 460px); min-height: 0; aspect-ratio: 1; border-radius: 50%; place-self: center; margin: 24px 0; }
+/* [front-15] topo de Nossa história: usa o .palco da Home, só mais baixo e com outra cor de cartão.
+   Antes: .sobre-topo, com a foto em pé. */
+.palco--sobre { min-height: min(72svh, 680px); }
+.palco--sobre .palco__cartao { background: var(--petroleo-claro); padding-bottom: 0; }
+.palco--sobre .palco__texto p { max-width: 42ch; margin-bottom: 0; }
+.palco--sobre .palco__foto { position: relative; top: 0; height: auto; }
+.palco--sobre .palco__foto img { object-position: 46% 40%; }
 .valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .valores > div { padding: 32px; background: var(--papel-2); border-radius: var(--raio); }
 .valores > div:nth-child(2) { background: var(--agua-claro); }
@@ -488,17 +486,17 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .forms-conta { grid-template-columns: 1fr; }
   .forms-conta__foto { min-height: 30svh; }
   .forms-conta__corpo { padding: 40px var(--margem); }
-  .sobre-topo { grid-template-columns: 1fr; }
-  .sobre-topo__texto { padding: 32px 0 0; }
-  /* [front-15] celular: retrato menor, no centro, abaixo do texto */
-  .sobre-topo .sobre-topo__foto { width: min(72vw, 300px); margin: 32px 0 0; }
+  /* [front-15] celular: a foto vem primeiro e o cartão sobe um pouco sobre ela, como na Home */
+  .palco--sobre .palco__foto { height: clamp(300px, 44svh, 460px); }
+  .palco--sobre .palco__texto { padding-bottom: 36px; }
   .valores { grid-template-columns: 1fr; }
   .loja-cabeca { grid-template-columns: 1fr; }
 }
-/* [front-15] tablet e "site para computador" no celular: texto e retrato lado a lado, sem metade da tela vazia */
+/* [front-15] tablet e "site para computador" no celular: cartão e foto lado a lado */
 @media (min-width: 680px) and (max-width: 980px) {
-  .sobre-topo { grid-template-columns: 1.3fr 1fr; gap: 32px; }
-  .sobre-topo .sobre-topo__foto { width: 100%; margin: 24px 0; }
+  .palco--sobre { grid-template-columns: 1fr 1fr; min-height: 480px; }
+  .palco--sobre .palco__foto { order: 0; height: auto; }
+  .palco--sobre .palco__cartao { margin: 0; }
 }
 @media (max-width: 560px) {
   .marca b { font-size: 1.35rem; }
