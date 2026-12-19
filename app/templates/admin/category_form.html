@@ -1,0 +1,30 @@
+{# [back-10-categorias] Editar o nome da categoria e excluir (segurando o botão). #}
+{% extends "admin/base_admin.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block admin_content %}
+<div class="cabeca">
+  <div><h1>{{ category.name }}</h1><p>{{ total }} {{ 'peça' if total == 1 else 'peças' }} nesta categoria, contando as desativadas.</p></div>
+  <a class="botao botao--claro" href="{{ url_for('admin.categories') }}">Voltar</a>
+</div>
+<div class="cat-editar">
+  <form method="post" class="bloco">
+    {{ form.hidden_tag() }}
+    <h2 class="secao-tit">Mudar o nome</h2>
+    {{ render_field(form.name, maxlength=80) }}
+    <button class="botao">Salvar nome</button>
+  </form>
+  <form method="post" class="bloco" action="{{ url_for('admin.category_delete', category_id=category.id) }}" data-segura="Excluir a categoria {{ category.name }}?" data-feito="Excluída ✓">
+    {{ delete_form.csrf_token }}
+    <h2 class="secao-tit">Excluir categoria</h2>
+    {% if total %}
+    <p class="secao-sub">Nenhuma peça é apagada. Escolha para onde elas vão.</p>
+    {{ render_field(delete_form.destino) }}
+    {% else %}
+    <p class="secao-sub">Ela está vazia. Some da loja assim que você excluir.</p>
+    <input type="hidden" name="destino" value="0">
+    {% endif %}
+    <button class="segura" title="Segure para excluir a categoria"><span>Segure para excluir</span></button>
+  </form>
+</div>
+{% endblock %}

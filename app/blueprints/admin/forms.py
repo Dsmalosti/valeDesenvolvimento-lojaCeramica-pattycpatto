@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, MultipleFileField  # [back-03-fotos-e-medidas] antes: FileField (uma foto só)
 from wtforms import BooleanField, DecimalField, IntegerField, SelectField, StringField, TextAreaField
-from wtforms.validators import DataRequired, NumberRange, Optional
+from wtforms.validators import DataRequired, Length, NumberRange, Optional  # [back-10-categorias] + Length
 
 
 class ProductForm(FlaskForm):
@@ -23,7 +23,14 @@ class ProductForm(FlaskForm):
 
 
 class CategoryForm(FlaskForm):
-    name = StringField("Nome", validators=[DataRequired("Dê um nome à categoria.")])  # [back-01-base-vitrine] mensagem em português (antes: padrão em inglês)
+    # [back-01-base-vitrine] mensagem em português (antes: padrão em inglês)
+    # [back-10-categorias] + limite de 80 letras, o tamanho da coluna no banco
+    name = StringField("Nome", validators=[DataRequired("Dê um nome à categoria."), Length(max=80, message="Use até 80 letras.")])
+
+
+# [back-10-categorias] novo: excluir uma categoria, escolhendo para onde vão as peças dela.
+class CategoryDeleteForm(FlaskForm):
+    destino = SelectField("As peças dela vão para", coerce=int)
 
 
 class OrderStatusForm(FlaskForm):

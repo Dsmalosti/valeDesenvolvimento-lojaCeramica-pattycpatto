@@ -142,6 +142,7 @@ p { margin: 0; }
   transition: opacity .15s, transform .32s var(--mola), visibility 0s .32s;
 }
 .menu-movel.aberto { opacity: 1; transform: scale(1); pointer-events: auto; visibility: visible; transition: opacity .15s, transform .32s var(--mola), visibility 0s; }
+.menu-movel { max-height: calc(100svh - 90px); overflow-y: auto; }
 .menu-movel a { display: block; padding: 14px 12px; font: 400 1.5rem/1.1 var(--serif); text-decoration: none; border-radius: var(--raio); }
 .menu-movel a:hover { background: var(--papel); }
 .menu-movel .testes { height: 14px; margin: 8px 12px 4px; }
@@ -190,7 +191,8 @@ p { margin: 0; }
 .prato__acoes .botao { min-height: 72px; }
 
 /* Abas com pílula que escorrega (transição 4) */
-.abas { position: relative; display: inline-flex; gap: 4px; padding: 4px; background: var(--petroleo-claro); border-radius: 99px; }
+/* Com muitas categorias, as abas rolam para o lado em vez de empurrar a página. */
+.abas { max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; display: inline-flex; gap: 4px; padding: 4px; background: var(--petroleo-claro); border-radius: 99px; }
 .abas a, .abas button { position: relative; z-index: 1; border: 0; background: none; padding: 11px 20px; border-radius: 99px; font: 500 1rem/1 var(--sans); color: var(--cafe-suave); text-decoration: none; cursor: pointer; transition: color .25s; white-space: nowrap; }
 .abas .on { color: var(--cafe); }
 .abas .pilula { position: absolute; top: 4px; bottom: 4px; border-radius: 99px; background: var(--branco); }
@@ -319,7 +321,7 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .zap svg { width: 30px; height: 30px; }
 
 /* ---------- Loja ---------- */
-.loja-cabeca { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: 56px var(--margem) 40px; }
+.loja-cabeca { display: grid; grid-template-columns: 1fr fit-content(60%); align-items: end; gap: 24px; padding: 56px var(--margem) 40px; }
 .loja-cabeca h1 { font-size: var(--t-1); }
 .loja-cabeca p { margin-top: 16px; max-width: 46ch; font-size: 1.125rem; }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 40px 12px; padding: 0 var(--margem); }
@@ -503,7 +505,6 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .g-par { width: 64vw; }
   .g-par figure { aspect-ratio: auto; width: 100%; }
   .rodape__blocos { grid-template-columns: 1fr; }
-  .abas { overflow-x: auto; max-width: 100%; }
   .abas a, .abas button { padding: 11px 16px; }
   .zap { width: 54px; height: 54px; right: 14px; bottom: 14px; }
 }

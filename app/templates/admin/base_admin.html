@@ -20,7 +20,7 @@
       <a href="{{ url_for('admin.orders') }}" {% if ep.startswith('admin.order') %}aria-current="page"{% endif %}>Pedidos</a>
       <a href="{{ url_for('admin.metrics') }}" {% if ep == 'admin.metrics' %}aria-current="page"{% endif %}>Vendas</a>
       <a href="{{ url_for('admin.products') }}" {% if ep.startswith('admin.product') %}aria-current="page"{% endif %}>Peças</a>
-      <a href="{{ url_for('admin.categories') }}" {% if ep == 'admin.categories' %}aria-current="page"{% endif %}>Categorias</a>
+      <a href="{{ url_for('admin.categories') }}" {% if ep.startswith('admin.categor') %}aria-current="page"{% endif %}>Categorias</a>
     </nav>
     <div class="pe">
       <a href="{{ url_for('shop.index') }}" target="_blank" rel="noopener">Ver a loja ↗</a>

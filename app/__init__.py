@@ -54,11 +54,16 @@ def create_app(config_name: str = "development") -> Flask:
     csrf.exempt(payments_bp)
 
     from .services.cart_service import CartService
+    from .services.category_service import CategoryService  # [back-10-categorias]
 
     @app.context_processor
     def inject_cart():
         # [back-01-base-vitrine] antes devolvia só cart_count; agora também os dados da loja.
-        return {"cart_count": CartService().count(), "loja": app.config["LOJA"]}
+        # [back-10-categorias] + categorias_loja: menu, rodapé e início mostram as categorias do banco
+        # (antes "Biojoias" e "Utilitários" estavam escritos direto nos templates). É uma função, para
+        # só consultar o banco nas páginas que mostram o menu.
+        return {"cart_count": CartService().count(), "loja": app.config["LOJA"],
+                "categorias_loja": CategoryService().list_all}
 
     from .utils.filters import brl, status_pedido
     app.add_template_filter(brl, "brl")

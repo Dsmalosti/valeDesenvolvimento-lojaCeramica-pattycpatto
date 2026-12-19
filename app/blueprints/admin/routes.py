@@ -2,13 +2,14 @@ from flask import flash, redirect, render_template, url_for
 
 from ...extensions import db
 from ...models import Category, Order, OrderStatus, Product, ProductImage  # [back-03-fotos-e-medidas] + ProductImage
+from ...services.category_service import CategoryService  # [back-10-categorias]
 from ...services.metrics_service import MetricsService  # [back-08-metricas-painel]
 from ...services.order_service import OrderService
-from ...services.product_service import ProductService, slugify
+from ...services.product_service import ProductService  # [back-10-categorias] slugify saiu: agora é usado no CategoryService
 from ...utils.decorators import admin_required
 from ...utils.filters import status_pedido  # [back-01-base-vitrine]
 from . import bp
-from .forms import CategoryForm, OrderStatusForm, ProductForm
+from .forms import CategoryDeleteForm, CategoryForm, OrderStatusForm, ProductForm  # [back-10-categorias] + CategoryDeleteForm
 
 
 @bp.route("/")
@@ -100,11 +101,56 @@ def product_delete(product_id):
 def categories():
     form = CategoryForm()
     if form.validate_on_submit():
-        db.session.add(Category(name=form.name.data, slug=slugify(form.name.data)))
-        db.session.commit()
-        return redirect(url_for("admin.categories"))
-    return render_template("admin/categories.html", form=form,
-                           categories=Category.query.order_by(Category.name).all())
+        # [back-10-categorias] antes gravava direto aqui; nome repetido dava erro 500.
+        try:
+            nova = CategoryService().create(form.name.data)
+            flash(f"Categoria {nova.name} criada. Ela já aparece na loja.")
+            return redirect(url_for("admin.categories"))
+        except ValueError as exc:
+            form.name.errors = [str(exc)]
+    # [back-10-categorias] antes em ordem alfabética; agora na mesma ordem da loja.
+    return render_template("admin/categories.html", form=form, categories=CategoryService().list_all())
+
+
+# [back-10-categorias] novas rotas: editar o nome e excluir.
+def _form_excluir(category):
+    form = CategoryDeleteForm()
+    # "Nenhuma" vem primeiro: é a opção marcada, para peça não ir parar na categoria errada sem querer.
+    form.destino.choices = [(0, "Nenhuma categoria (ficam só em Todas)")]
+    form.destino.choices += [(c.id, c.name) for c in CategoryService().list_all() if c.id != category.id]
+    return form
+
+
+@bp.route("/categorias/<int:category_id>", methods=["GET", "POST"])
+@admin_required
+def category_form(category_id):
+    category = db.get_or_404(Category, category_id)
+    form = CategoryForm(obj=category)
+    if form.validate_on_submit():
+        try:
+            CategoryService().rename(category, form.name.data)
+            flash("Nome da categoria salvo.")
+            return redirect(url_for("admin.categories"))
+        except ValueError as exc:
+            form.name.errors = [str(exc)]
+    return render_template("admin/category_form.html", form=form, category=category,
+                           delete_form=_form_excluir(category), total=len(category.products))
+
+
+@bp.route("/categorias/<int:category_id>/excluir", methods=["POST"])
+@admin_required
+def category_delete(category_id):
+    category = db.get_or_404(Category, category_id)
+    form = _form_excluir(category)
+    if not form.validate_on_submit():
+        flash("Escolha para onde vão as peças antes de excluir.")
+        return redirect(url_for("admin.category_form", category_id=category.id))
+    nome = category.name
+    destino = db.session.get(Category, form.destino.data) if form.destino.data else None
+    movidas = CategoryService().delete(category, destino)
+    onde = f"foram para {destino.name}" if destino else "ficaram sem categoria"
+    flash(f"Categoria {nome} excluída." + (f" As peças dela {onde}." if movidas else ""))
+    return redirect(url_for("admin.categories"))
 
 
 # ---------- Pedidos ----------

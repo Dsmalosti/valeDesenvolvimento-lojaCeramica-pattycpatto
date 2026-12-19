@@ -28,7 +28,7 @@
   {% for p in products %}{{ cartao_peca(p, loop.index0) }}{% endfor %}
 </div>
 {% else %}
-<p class="vazio">Nenhuma peça encontrada{% if busca %} para “{{ busca }}”{% endif %}. <a href="{{ url_for('shop.catalog') }}">Ver todas as peças</a></p>
+<p class="vazio">{% if busca %}Nenhuma peça encontrada para “{{ busca }}”.{% elif cat_atual %}As primeiras peças de {{ cat_atual.name }} chegam em breve.{% else %}Nenhuma peça encontrada.{% endif %} <a href="{{ url_for('shop.catalog') }}">Ver todas as peças</a></p>
 {% endif %}
 <div style="height: var(--respiro)"></div>
 {% endblock %}

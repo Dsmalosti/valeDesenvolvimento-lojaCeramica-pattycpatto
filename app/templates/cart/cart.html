@@ -49,7 +49,7 @@
     </aside>
   </div>
   {% else %}
-  <p class="vazio" style="padding-left:0">Sua sacola está vazia. Que tal começar pelas <a href="{{ url_for('shop.catalog', categoria='biojoias') }}">biojoias</a> ou pelas <a href="{{ url_for('shop.catalog', categoria='utilitarios') }}">peças de mesa</a>?</p>
+  <p class="vazio" style="padding-left:0">Sua sacola está vazia. Que tal começar <a href="{{ url_for('shop.catalog') }}">pelas peças da loja</a>?</p>
   {% endif %}
 </section>
 <div style="height: var(--respiro)"></div>
