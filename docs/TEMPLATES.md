@@ -18,6 +18,8 @@ Se o front precisar de uma variável nova numa página, pede ao backend e esta l
 | `current_user` | Usuário logado: `.is_authenticated`, `.name`, `.email`, `.is_admin` |
 | `{{ csrf_token() }}` | Obrigatório em todo `<form method="post">`, num `<input type="hidden" name="csrf_token">` |
 
+Preço: use sempre a macro `preco(produto)` ou `produto.final_cents` (já com o desconto). `price_cents` é o preço cheio.
+
 Macros em `_macros.html`: `foto_url(produto)` (foto enviada ou a textura padrão), `cartao_peca(produto)`, `testes(n)` (faixa de plaquinhas de esmalte).
 Campos de formulário: `_form_macros.html`.
 
@@ -30,6 +32,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/` | `shop.index` | `shop/index.html` | `products` (ativas, das mais novas para as mais antigas), `categories` |
 | `/loja`, com `?categoria=<slug>` e `?q=<busca>` | `shop.catalog` | `shop/catalog.html` | `products`, `categories`, `current` (categoria ou `None`), `busca` |
 | `/produto/<slug>` | `shop.product_detail` | `shop/product.html` | `product` (fotos em `product.photos`, a capa primeiro; `product.image` continua sendo a capa), `related` (até 3 da mesma categoria) |
+| `/promocoes` | `shop.promotions` | `shop/promotions.html` | `grupos` (lista de `promo` e `products`, só as que estão no ar), `categories` |
 | `/sobre` | `shop.about` | `shop/about.html` | (nenhuma) |
 | `/carrinho/` | `cart.view` | `cart/cart.html` | `items`, `total_cents` |
 | `POST /carrinho/adicionar/<id>` | `cart.add` | redireciona para a sacola | |
@@ -54,5 +57,8 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/admin/categorias` | `admin.categories` | `admin/categories.html` | `form` (`name`), `categories` |
 | `/admin/categorias/<id>` | `admin.category_form` | `admin/category_form.html` | `form` (`name`), `category`, `delete_form` (`destino`), `total` (peças, contando as desativadas) |
 | `POST /admin/categorias/<id>/excluir` | `admin.category_delete` | redireciona para a lista | `destino`: id da categoria que recebe as peças, ou 0 |
+| `/admin/promocoes` | `admin.promotions` | `admin/promotions.html` | `promotions` (cada uma com `status`: `no-ar`, `agendada` ou `encerrada`) |
+| `/admin/promocoes/nova` e `/admin/promocoes/<id>` | `admin.promotion_form` | `admin/promotion_form.html` | `form` (`name`, `percent`, `starts_on`, `ends_on`, `product_ids`), `promo`, `products`, `categories` |
+| `POST /admin/promocoes/<id>/excluir` | `admin.promotion_delete` | redireciona para a lista | |
 | `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |
 | `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`) |

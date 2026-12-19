@@ -6,7 +6,9 @@ import click
 from flask import current_app
 
 from .extensions import db
-from .models import Category, Order, OrderItem, OrderStatus, Product, ProductImage, User  # [back-03-fotos-e-medidas] + ProductImage
+from .models import Category, Order, OrderItem, OrderStatus, Product, ProductImage, Promotion, User  # [back-03-fotos-e-medidas] + ProductImage  [back-12-promocoes] + Promotion
+
+from .utils.datas import hoje  # [back-12-promocoes]
 
 
 def register_cli(app):
@@ -141,6 +143,12 @@ def seed_demo_data(admin_email: str, admin_password: str) -> None:
         db.session.add(prod)
         produtos[nome] = prod
     db.session.flush()
+
+    # [back-12-promocoes] novo: uma promoção de exemplo no ar, para a aba Promoções não nascer vazia.
+    if Promotion.query.count() == 0:
+        nomes = ("Brinco Disco Lagoa", "Brinco Disco Oliva", "Pingente Folha Musgo", "Cumbuca de Chá Rosé")
+        db.session.add(Promotion(name="Achados do ateliê", percent=15, starts_on=hoje() - timedelta(days=1),
+                                 ends_on=hoje() + timedelta(days=14), products=[produtos[n] for n in nomes]))
 
     if Order.query.count() == 0:
         # [back-08-metricas-painel] antes eram 3 pedidos, todos de hoje. O último campo é "há quantos dias".

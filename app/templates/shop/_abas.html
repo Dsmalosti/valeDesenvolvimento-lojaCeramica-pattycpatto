@@ -1,0 +1,10 @@
+{# [back-12-promocoes] Abas da loja, usadas na loja e na página de promoções (antes ficavam no catalog.html). #}
+{% set na_promo = request.endpoint == 'shop.promotions' %}
+<nav class="abas" data-abas data-navega aria-label="Filtrar por categoria" data-entra style="--i:2">
+  <span class="pilula" aria-hidden="true"></span>
+  <a href="{{ url_for('shop.catalog') }}" class="{{ 'on' if not current and not na_promo }}">Todas</a>
+  {% for c in categories %}
+  <a href="{{ url_for('shop.catalog', categoria=c.slug) }}" class="{{ 'on' if current == c.slug }}">{{ c.name }}</a>
+  {% endfor %}
+  <a href="{{ url_for('shop.promotions') }}" class="{{ 'on' if na_promo }}">Promoções</a>
+</nav>

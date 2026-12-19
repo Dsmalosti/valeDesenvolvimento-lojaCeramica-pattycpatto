@@ -25,9 +25,9 @@ class OrderService:
                 raise OutOfStockError(f"Estoque insuficiente para {product.name}.")
             order.items.append(OrderItem(
                 product=product, product_name=product.name,
-                unit_price_cents=product.price_cents, quantity=qty,
+                unit_price_cents=product.final_cents, quantity=qty,  # [back-12-promocoes] antes: price_cents (preço cheio)
             ))
-            total += product.price_cents * qty
+            total += product.final_cents * qty  # [back-12-promocoes] antes: price_cents (preço cheio)
         order.total_cents = total
         db.session.add(order)
         db.session.commit()

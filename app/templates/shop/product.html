@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import foto_url, estudio, cartao_peca %}
+{% from "_macros.html" import foto_url, estudio, cartao_peca, preco %}
 {% block title %}{{ product.name }} · {{ loja.nome }}{% endblock %}
 {% block descricao %}{{ product.description|truncate(150) }}{% endblock %}
 {% block content %}
@@ -18,7 +18,8 @@
   <div class="produto__info">
     <p class="trilha"><a href="{{ url_for('shop.catalog') }}">Loja</a>{% if product.category %} / <a href="{{ url_for('shop.catalog', categoria=product.category.slug) }}">{{ product.category.name }}</a>{% endif %}</p>
     <h1 data-entra>{{ product.name }}</h1>
-    <p class="produto__preco" data-entra style="--i:1">{{ product.price_cents|brl }}</p>
+    <p class="produto__preco" data-entra style="--i:1">{{ preco(product) }}</p>
+    {% if product.promo %}<p class="produto__promo"><a href="{{ url_for('shop.promotions') }}">{{ product.promo.name }}</a>: {{ product.promo.percent }}% de desconto até {{ product.promo.ends_on.strftime('%d/%m') }}</p>{% endif %}
     {% if product.stock > 2 %}<p class="disp">Disponível para envio</p>
     {% elif product.stock > 0 %}<p class="disp disp--pouco">Só {{ product.stock }} {{ 'peça' if product.stock == 1 else 'peças' }} desta fornada</p>
     {% else %}<p class="disp disp--fim">Esgotada nesta fornada</p>{% endif %}

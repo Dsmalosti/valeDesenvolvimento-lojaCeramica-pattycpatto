@@ -14,13 +14,7 @@
       {%- else %}Cada peça é única: a cor do esmalte muda um pouco de uma queima para outra.{% endif -%}
     </p>
   </div>
-  <nav class="abas" data-abas data-navega aria-label="Filtrar por categoria" data-entra style="--i:2">
-    <span class="pilula" aria-hidden="true"></span>
-    <a href="{{ url_for('shop.catalog') }}" class="{{ 'on' if not current }}">Todas</a>
-    {% for c in categories %}
-    <a href="{{ url_for('shop.catalog', categoria=c.slug) }}" class="{{ 'on' if current == c.slug }}">{{ c.name }}</a>
-    {% endfor %}
-  </nav>
+  {% include "shop/_abas.html" %}
 </section>
 
 {% if products %}

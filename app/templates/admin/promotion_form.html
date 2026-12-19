@@ -1,0 +1,58 @@
+{# [back-12-promocoes] Criar ou editar uma promoção: nome, desconto, período e as peças. #}
+{% extends "admin/base_admin.html" %}
+{% from "_form_macros.html" import render_field %}
+{% from "_macros.html" import foto_url %}
+{% block title %}{{ promo.name if promo else 'Nova promoção' }}{% endblock %}
+{% block admin_content %}
+<div class="cabeca">
+  <div><h1>{{ promo.name if promo else 'Nova promoção' }}</h1><p>O preço cheio da peça não muda: quando a promoção acaba, ele volta sozinho.</p></div>
+  <a class="botao botao--claro" href="{{ url_for('admin.promotions') }}">Voltar</a>
+</div>
+<form method="post" data-promo>
+  {{ form.csrf_token }}
+  <div class="form-promo">
+    <section class="bloco">
+      {{ render_field(form.name, placeholder="Ex.: Semana das Mães", maxlength=80) }}
+      {{ render_field(form.percent, inputmode="numeric", min=1, max=90, placeholder="Ex.: 15") }}
+      <div class="lado-a-lado">
+        {{ render_field(form.starts_on) }}
+        {{ render_field(form.ends_on) }}
+      </div>
+      <p class="discreto">A promoção vale o último dia inteiro. Se uma peça estiver em duas promoções, vale o maior desconto: eles não somam.</p>
+    </section>
+    <section class="bloco">
+      <fieldset class="escolhe">
+        <legend>Peças na promoção <span class="discreto" data-conta aria-live="polite"></span></legend>
+        {% for e in form.product_ids.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+        {# Os botões só funcionam com JavaScript; o admin.js mostra a faixa. #}
+        <div class="escolhe__atalhos" data-atalhos hidden>
+          <button type="button" data-marca="todas">Marcar todas</button>
+          {% for c in categories %}<button type="button" data-marca="{{ c.id }}">{{ c.name }}</button>{% endfor %}
+          <button type="button" data-marca="">Limpar</button>
+        </div>
+        <div class="escolhe__lista">
+          {% for p in products %}
+          <label class="escolhe__peca">
+            <input type="checkbox" name="product_ids" value="{{ p.id }}" data-cat="{{ p.category_id or '' }}" data-preco="{{ p.price_cents }}" {% if p.id in (form.product_ids.data or []) %}checked{% endif %}>
+            <img src="{{ foto_url(p) }}" alt="" width="44" height="54" loading="lazy">
+            <span><b>{{ p.name }}</b>{% if not p.is_active %} <small>(desativada)</small>{% endif %}<small data-valor>{{ p.price_cents|brl }}</small></span>
+          </label>
+          {% else %}<p class="vazio">Cadastre uma peça antes de criar a promoção.</p>{% endfor %}
+        </div>
+      </fieldset>
+    </section>
+  </div>
+  <div class="barra-salvar">
+    <a class="botao botao--claro" href="{{ url_for('admin.promotions') }}">Cancelar</a>
+    <button class="botao">Salvar promoção</button>
+  </div>
+</form>
+{% if promo %}
+<form method="post" class="bloco promo-excluir" action="{{ url_for('admin.promotion_delete', promotion_id=promo.id) }}" data-segura="Excluir a promoção {{ promo.name }}?" data-feito="Excluída ✓">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><h2 class="secao-tit">Excluir promoção</h2>
+  <p class="secao-sub">As peças voltam ao preço cheio na hora. Os pedidos já feitos não mudam.</p></div>
+  <button class="segura" title="Segure para excluir a promoção"><span>Segure para excluir</span></button>
+</form>
+{% endif %}
+{% endblock %}
