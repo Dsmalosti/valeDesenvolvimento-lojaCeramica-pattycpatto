@@ -23,10 +23,11 @@ def test_demo_recusa_chave_padrao(monkeypatch):
         create_app("demo")
 
 
-def test_demo_avisa_e_fica_fora_do_google(demo):
+# [back-11-demo-sem-aviso] antes conferia a faixa "Site de demonstração"; a faixa saiu para a cliente ver o site limpo.
+def test_demo_sem_faixa_e_fora_do_google(demo):
     r = demo.test_client().get("/")
     assert r.status_code == 200
-    assert "Site de demonstração" in r.get_data(as_text=True)
+    assert "demonstração" not in r.get_data(as_text=True)
     assert "noindex" in r.headers["X-Robots-Tag"]
 
 
@@ -36,7 +37,6 @@ def test_demo_sem_debug_e_com_pagamento_simulado(demo):
     assert demo.config["PAYMENT_PROVIDER"] == "fake"
 
 
-def test_fora_da_demo_nao_tem_faixa(client):
+def test_fora_da_demo_o_google_pode_ver(client):
     r = client.get("/")
-    assert "Site de demonstração" not in r.get_data(as_text=True)
     assert "X-Robots-Tag" not in r.headers

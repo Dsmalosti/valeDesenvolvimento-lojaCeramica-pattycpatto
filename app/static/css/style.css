@@ -525,8 +525,6 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .marca small { font-size: 12px; }
 }
 .contato__cartoes > li { display: grid; }  /* o cartão estica até a altura da linha */
-/* Faixa que só aparece no site de demonstração (config DEMO) */
-.faixa-demo { margin: 0; padding: 10px var(--margem); background: var(--petroleo-escuro); color: var(--branco); font-size: .9375rem; text-align: center; }
 /* Topo no celular: o logo não pode ser espremido (ficava oval) */
 .marca img { max-width: none; }
 @media (max-width: 560px) { .topo { gap: 8px; } .topo .acoes { gap: 4px; } }

@@ -3,6 +3,9 @@
 Endereço: <https://pattycpatto-demo.vercel.app>
 Conta: `valetec26-7725`, projeto `pattycpatto-demo`. Entrou no lugar do Render, que estava sem espaço.
 
+Mande sempre esse endereço curto, que é público. O endereço comprido que a Vercel mostra a cada publicação
+(`pattycpatto-demo-xxxx-valetec26-7725.vercel.app`) pede login da Vercel.
+
 ## Publicar uma versão nova
 
 O projeto **não** está ligado ao GitHub: nada é publicado sozinho quando um PR entra na `main`.
@@ -29,7 +32,7 @@ O painel começa trancado. Na Vercel, em **Settings > Environment Variables** (a
 - A Vercel liga cópias do site conforme o acesso, e cada cópia tem o próprio banco temporário. No teste, duas
   compras receberam o mesmo número de pedido. Um pedido, peça ou foto nova pode sumir ou dar "não encontrado".
 - **Não cadastrar peça de verdade aqui.** A loja definitiva precisa de Postgres e de um lugar fixo para as fotos.
-- Pagamento simulado, faixa de aviso e site fora do Google.
+- Pagamento simulado e site fora do Google. A faixa de aviso saiu: avise quem receber o link que a compra não é de verdade.
 
 ## Tirar do ar
 
