@@ -73,6 +73,15 @@ class DemoConfig(ProductionConfig):
     DEMO_PASTA = os.getenv("DEMO_PASTA", "")
     SQLALCHEMY_DATABASE_URI = "sqlite:///" + os.path.join(
         DEMO_PASTA or os.path.join(BASE_DIR, "instance"), "demo.db").replace("\\", "/")
+    # [back-20-banco-da-demo] novo: com um Postgres na DATABASE_URL, a demonstração guarda tudo lá.
+    # Só aceita Postgres, para nunca usar por engano o banco SQLite do computador de quem programa.
+    _banco = os.getenv("DATABASE_URL", "")
+    if _banco.startswith(("postgres://", "postgresql://")):
+        SQLALCHEMY_DATABASE_URI = "postgresql+psycopg://" + _banco.split("://", 1)[1]
+        # O banco grátis dorme quando ninguém usa: pre_ping refaz a conexão que caiu.
+        # prepare_threshold=None: necessário com o agrupador de conexões da Neon.
+        SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 240,
+                                     "connect_args": {"prepare_threshold": None, "connect_timeout": 10}}
     if DEMO_PASTA:
         UPLOAD_FOLDER = os.path.join(DEMO_PASTA, "fotos")
 
