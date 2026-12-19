@@ -235,7 +235,7 @@ p { margin: 0; }
 .carta__corpo p + p { margin-top: 1.1em; }
 .carta__corpo mark { background: #fff6; padding: 0 .15em; color: inherit; }
 .assinatura { margin-top: 40px; display: flex; align-items: center; gap: 16px; }
-.assinatura img { width: 64px; height: 64px; border-radius: 99px; object-fit: cover; }
+.assinatura img { flex: none; width: 88px; height: 88px; /* [front-15] antes 64px: o rosto ficava pequeno */ border-radius: 99px; object-fit: cover; }
 .assinatura b { display: block; font: italic 400 1.5rem/1.1 var(--serif-it); }
 .assinatura small { font-size: var(--t-5); color: var(--cafe-suave); }
 
@@ -444,11 +444,9 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .sobre-topo__texto p { margin-top: 28px; max-width: 42ch; font-size: 1.1875rem; }
 .sobre-topo figure { margin: 0; border-radius: var(--raio); overflow: hidden; min-height: 70svh; position: relative; }
 .sobre-topo figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* [front-14] foto da Patricia (retrato em pé): no computador a coluna ficava larga e o corte
-   comia o queixo. A moldura fica em pé (máx. 520 px, encostada à direita) e o corte prende no
-   alto, para mostrar cabelo e rosto inteiros. No celular (uma coluna) a regra de baixo devolve 100%. */
-.sobre-topo__foto { width: 100%; max-width: 520px; justify-self: end; }
-.sobre-topo__foto img { object-position: 50% 20%; }
+/* [front-15] retrato redondo da Patricia. Antes (front-14) a foto ficava em pé, com 70% da altura da tela,
+   e em algumas larguras cortava o rosto. O seletor leva .sobre-topo na frente para vencer a regra de "figure" acima. */
+.sobre-topo .sobre-topo__foto { width: min(100%, 460px); min-height: 0; aspect-ratio: 1; border-radius: 50%; place-self: center; margin: 24px 0; }
 .valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .valores > div { padding: 32px; background: var(--papel-2); border-radius: var(--raio); }
 .valores > div:nth-child(2) { background: var(--agua-claro); }
@@ -492,10 +490,15 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .forms-conta__corpo { padding: 40px var(--margem); }
   .sobre-topo { grid-template-columns: 1fr; }
   .sobre-topo__texto { padding: 32px 0 0; }
-  /* [front-14] uma coluna: a foto aparece inteira (proporção dela), até 520 px, alinhada ao texto */
-  .sobre-topo__foto { justify-self: start; min-height: 0; aspect-ratio: 732 / 1140; }
+  /* [front-15] celular: retrato menor, no centro, abaixo do texto */
+  .sobre-topo .sobre-topo__foto { width: min(72vw, 300px); margin: 32px 0 0; }
   .valores { grid-template-columns: 1fr; }
   .loja-cabeca { grid-template-columns: 1fr; }
+}
+/* [front-15] tablet e "site para computador" no celular: texto e retrato lado a lado, sem metade da tela vazia */
+@media (min-width: 680px) and (max-width: 980px) {
+  .sobre-topo { grid-template-columns: 1.3fr 1fr; gap: 32px; }
+  .sobre-topo .sobre-topo__foto { width: 100%; margin: 24px 0; }
 }
 @media (max-width: 560px) {
   .marca b { font-size: 1.35rem; }

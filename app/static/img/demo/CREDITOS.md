@@ -40,3 +40,7 @@ Nomes e precos das pecas no `flask seed-demo` sao provisorios: confirmar com a P
 
 `sobre-patricia.webp` (736x1140) e `sobre-patricia-avatar.webp` (128x128): foto de perfil enviada pelo Diogo em 19/12/2026 (`patricia-perfil-hd.webp`).
 A borda branca arredondada do original foi cortada e o canto preenchido com a cor da parede.
+
+[front-15] `patricia-retrato.webp` (960x960) e `patricia-rosto.webp` (288x288) saem de `sobre-patricia.webp`: endireitada 5 graus,
+mais parede em volta, menos laranja, um pouco mais de luz. O rosto não foi redesenhado. As páginas mostram as duas em círculo
+(os cantos têm emenda de fundo, então não usar em moldura quadrada). As duas `sobre-patricia*` ficaram sem uso; apagar só com o OK do Diogo.
