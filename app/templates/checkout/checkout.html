@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import render_field %}
-{% from "_macros.html" import foto_url %}
+{% from "_macros.html" import foto_url, linhas_pecas %}
 {% block title %}Finalizar compra · {{ loja.nome }}{% endblock %}
 {% block content %}
 <section class="pagina" aria-labelledby="titulo">
   <h1 id="titulo" data-entra>Finalizar compra</h1>
   <div class="sacola">
-    <form method="post" data-entra style="--i:1" data-endereco>
+    <form method="post" data-entra style="--i:1" data-endereco id="fechar">
       {{ form.hidden_tag() }}
       {{ render_field(form.name, autocomplete="name") }}
       {{ render_field(form.email, autocomplete="email", inputmode="email") }}
@@ -36,8 +36,6 @@
         <p class="frete__nota" role="status" data-frete-aviso>{% if not opcoes and not erro_frete %}As opções aparecem quando você preenche o CEP.{% endif %}</p>
         <div class="frete__opcoes" data-opcoes>{% include "checkout/_frete.html" %}</div>
       </fieldset>
-      <button class="botao">Ir para o pagamento</button>
-      <p class="frete__nota" style="margin-top:12px">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
     </form>
     <aside class="resumo" aria-labelledby="t-resumo">
       <h2 id="t-resumo">Seu pedido</h2>
@@ -49,11 +47,20 @@
         <span>{{ i.subtotal_cents|brl }}</span>
       </a>
       {% endfor %}
-      <div class="resumo__linha"><span>Peças</span><span>{{ total_cents|brl }}</span></div>
-      <div class="resumo__linha" data-linha-frete><span>Entrega</span><span>informe o CEP</span></div>
+      {{ linhas_pecas(items, total_cents) }}
+      <div class="resumo__linha"><span>Frete</span><span data-valor-frete>informe o CEP</span></div>
       <div class="resumo__linha resumo__total"><span>Total</span><span data-total="{{ total_cents }}">{{ total_cents|brl }}</span></div>
+      {# [back-19] antes o botão ficava no fim do formulário, longe do total. form="fechar" liga o botão ao formulário.
+         No celular quem aparece é a barra de baixo. #}
+      <button class="botao botao--largo resumo__pagar" form="fechar">Ir para o pagamento</button>
+      <p class="frete__nota">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
       <p class="resumo__mudar"><a href="{{ url_for('cart.view') }}">Mudar a sacola</a></p>
     </aside>
+  </div>
+  {# [back-19] celular: total e botão sempre à mão, e avisa quando o frete ainda não entrou na conta #}
+  <div class="barra-pagar">
+    <p><b data-total="{{ total_cents }}">{{ total_cents|brl }}</b><small data-barra-frete>sem o frete</small></p>
+    <button class="botao" form="fechar">Ir para o pagamento</button>
   </div>
 </section>
 <div style="height: var(--respiro)"></div>
