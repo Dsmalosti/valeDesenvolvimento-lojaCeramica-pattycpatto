@@ -52,5 +52,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `POST /admin/produtos/<id>/fotos/<foto_id>/remover` | `admin.product_image_delete` | redireciona para a ficha | |
 | `POST /admin/produtos/<id>/desativar` | `admin.product_delete` (só desativa) | redireciona | |
 | `/admin/categorias` | `admin.categories` | `admin/categories.html` | `form` (`name`), `categories` |
+| `/admin/categorias/<id>` | `admin.category_form` | `admin/category_form.html` | `form` (`name`), `category`, `delete_form` (`destino`), `total` (peças, contando as desativadas) |
+| `POST /admin/categorias/<id>/excluir` | `admin.category_delete` | redireciona para a lista | `destino`: id da categoria que recebe as peças, ou 0 |
 | `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |
 | `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`) |

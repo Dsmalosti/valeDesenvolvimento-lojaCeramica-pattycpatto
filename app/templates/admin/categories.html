@@ -2,15 +2,15 @@
 {% from "_form_macros.html" import render_field %}
 {% block title %}Categorias{% endblock %}
 {% block admin_content %}
-<div class="cabeca"><div><h1>Categorias</h1><p>Aparecem como abas na loja.</p></div></div>
+<div class="cabeca"><div><h1>Categorias</h1><p>Aparecem na loja, no menu e no rodapé do site.</p></div></div>
 <div class="cats">
   <div class="tabela-caixa">
     {% if categories %}
     <table>
-      <thead><tr><th>Categoria</th><th class="num">Peças</th><th>Endereço na loja</th></tr></thead>
+      <thead><tr><th>Categoria</th><th class="num">À venda</th><th></th></tr></thead>
       <tbody>
       {% for c in categories %}
-      <tr><td><b>{{ c.name }}</b></td><td class="num">{{ c.products|selectattr('is_active')|list|length }}</td><td class="discreto">/loja?categoria={{ c.slug }}</td></tr>
+      <tr data-href="{{ url_for('admin.category_form', category_id=c.id) }}"><td><a class="nome-link" href="{{ url_for('admin.category_form', category_id=c.id) }}">{{ c.name }}</a></td><td class="num">{{ c.products|selectattr('is_active')|list|length }}</td><td class="num"><a class="texto-acao" href="{{ url_for('admin.category_form', category_id=c.id) }}" aria-label="Editar ou excluir {{ c.name }}">Editar ou excluir</a></td></tr>
       {% endfor %}
       </tbody>
     </table>

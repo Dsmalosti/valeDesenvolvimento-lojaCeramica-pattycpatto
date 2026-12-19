@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import foto_url, estudio, testes %}
 {% block content %}
-{% set bio = products|selectattr('category')|selectattr('category.slug', 'equalto', 'biojoias')|list %}
-{% set uti = products|selectattr('category')|selectattr('category.slug', 'equalto', 'utilitarios')|list %}
 
 {# 1. Palco: cartão com a faixa de testes de esmalte ao lado da foto do ateliê #}
 <section class="palco" aria-labelledby="titulo">
@@ -16,8 +14,8 @@
       </div>
     </div>
     <nav class="palco__links" aria-label="Atalhos">
-      <a href="{{ url_for('shop.catalog', categoria='biojoias') }}">Biojoias</a>
-      <a href="{{ url_for('shop.catalog', categoria='utilitarios') }}">Utilitários</a>
+      {% for c in categories %}<a href="{{ url_for('shop.catalog', categoria=c.slug) }}">{{ c.name }}</a>
+      {% endfor %}
       <a href="{{ url_for('shop.about') }}">Nossa história</a>
     </nav>
   </div>
@@ -28,8 +26,10 @@
   </div>
 </section>
 
-{# 2. Vitrine: um destaque de cada linha, trocado pelas abas #}
-{% set vitrine = [bio[0] if bio else None, uti[0] if uti else None]|select|list %}
+{# 2. Vitrine: a peça mais nova de cada categoria que tem peças, trocada pelas abas #}
+{% set ns = namespace(vitrine=[]) %}
+{% for c in categories %}{% set dela = products|selectattr('category_id', 'equalto', c.id)|list %}{% if dela %}{% set ns.vitrine = ns.vitrine + [dela[0]] %}{% endif %}{% endfor %}
+{% set vitrine = ns.vitrine %}
 {% if vitrine %}
 <section class="secao" aria-labelledby="t-vitrine">
   <div class="prato">
@@ -38,7 +38,7 @@
     </div>
     <div class="prato__lado">
       <div>
-        <h2 class="secao__titulo" id="t-vitrine" data-entra>Duas linhas, o mesmo forno</h2>
+        <h2 class="secao__titulo" id="t-vitrine" data-entra>{{ 'Duas linhas, o mesmo forno' if vitrine|length == 2 else 'Tudo sai do mesmo forno' }}</h2>
         <div class="abas" data-abas data-entra style="--i:1" role="tablist" aria-label="Linhas da loja">
           <span class="pilula" aria-hidden="true"></span>
           {% for p in vitrine %}

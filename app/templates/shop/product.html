@@ -41,7 +41,9 @@
     <dl class="ficha">
       <div><dt>Material</dt><dd>Cerâmica de alta temperatura</dd></div>
       <div><dt>Feito</dt><dd>À mão, no ateliê</dd></div>
-      <div><dt>Cuidados</dt><dd>{{ 'Evite água e perfume direto' if product.category and product.category.slug == 'biojoias' else 'Lava-louças e micro-ondas' }}</dd></div>
+      {# Só as duas categorias conhecidas têm cuidado certo; numa categoria nova, melhor não prometer. #}
+      {% set cuidados = {'biojoias': 'Evite água e perfume direto', 'utilitarios': 'Lava-louças e micro-ondas'}.get(product.category.slug if product.category) %}
+      {% if cuidados %}<div><dt>Cuidados</dt><dd>{{ cuidados }}</dd></div>{% endif %}
       <div><dt>Envio</dt><dd>Embalada peça a peça, para todo o Brasil</dd></div>
     </dl>
     <p class="duvida"><a class="link-seta" href="https://wa.me/{{ loja.whatsapp }}?text={{ ('Olá, Patricia! Tenho uma dúvida sobre ' ~ product.name)|urlencode }}">Dúvida sobre a peça? Fale no WhatsApp <span aria-hidden="true">→</span></a></p>

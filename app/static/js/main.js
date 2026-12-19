@@ -102,7 +102,8 @@
       mover(i, true);
       trocarVitrine(b.dataset.alvo);
     }));
-    requestAnimationFrame(() => mover(atual, false));
+    /* A aba ativa pode estar fora da vista quando há muitas categorias: rola a barra até ela. */
+    requestAnimationFrame(() => { mover(atual, false); const b = itens[atual]; abas.scrollLeft = b.offsetLeft - (abas.clientWidth - b.offsetWidth) / 2; });
     addEventListener('resize', () => mover(atual, false));
   });
 

@@ -24,6 +24,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] front-07-ritmo-saindo-do-forno: troca de peças mais lenta e constante no celular.
 - [x] back-08-metricas-painel: tela "Vendas" no painel (pacote 1, só com o que o banco já guarda).
 - [x] front-09-loja-duas-colunas: duas peças por linha no celular.
+- [x] back-10-categorias: editar e excluir categorias no painel; a loja mostra as categorias do banco.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
