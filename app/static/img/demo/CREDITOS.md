@@ -35,3 +35,8 @@ Licenca Pexels: uso comercial livre, sem atribuicao obrigatoria. Enviadas pelo A
 Convertidas para WebP 1200x1500 (o fundo foi estendido em cima e embaixo para o formato 4:5 da loja).
 Nomes e precos das pecas no `flask seed-demo` sao provisorios: confirmar com a Patricia.
 
+
+## Foto da Patricia (Nossa história)
+
+`sobre-patricia.webp` (736x1140) e `sobre-patricia-avatar.webp` (128x128): foto de perfil enviada pelo Diogo em 19/12/2026 (`patricia-perfil-hd.webp`).
+A borda branca arredondada do original foi cortada e o canto preenchido com a cor da parede.
