@@ -32,6 +32,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] front-15-retrato-patricia: Nossa história abre no estilo da Home, com a foto da Patricia tratada e novo fundo; rosto dela na assinatura da Home. **Falta o OK da Patricia para o fundo montado.**
 - [x] back-16-endereco-e-previa: endereço por campos com busca pelo CEP, e foto das peças no checkout. **O que falta está detalhado em `docs/PLANO-LANCAMENTO.md`.**
 - [x] back-17-frete-e-dados-de-entrega: frete no pedido, CPF e celular. Falta só o token da SuperFrete e o CEP da Patricia para os valores reais.
+- [x] back-18-compra-aprovada: animação de compra aprovada e espera automática do pagamento.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.

@@ -362,4 +362,24 @@
     campo.addEventListener('input', e => { if (!/^delete/.test(e.inputType || '')) aplicar(); });
     if (campo.value) aplicar();
   });
+
+  /* [back-18] Pedido aguardando pagamento: pergunta ao site de tempos em tempos (por até 10 minutos) e, quando
+     o pagamento é confirmado, recarrega para mostrar a compra aprovada. Confere na hora em que a pessoa volta do banco. */
+  if ($('[data-aguarda]')) {
+    const inicio = Date.now();
+    let relogio;
+    const conferir = async () => {
+      clearTimeout(relogio);
+      if (!document.hidden) {
+        try {
+          const r = await fetch(location.href, { cache: 'no-store' });
+          if (r.ok && !(await r.text()).includes('data-aguarda')) { location.reload(); return; }
+        } catch (e) { /* sem internet: tenta de novo na próxima */ }
+      }
+      if (Date.now() - inicio < 10 * 60 * 1000) relogio = setTimeout(conferir, 4000);
+      else $('[data-aguarda-aviso]').textContent = 'Ainda não recebemos a confirmação. Se você já pagou, recarregue a página daqui a pouco ou fale com a Patricia.';
+    };
+    relogio = setTimeout(conferir, 3000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+  }
 })();

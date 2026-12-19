@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request, url_for  # [back-17-frete-e-dados-de-entrega] + request
+from flask import flash, redirect, render_template, request, session, url_for  # [back-17] + request  [back-18-compra-aprovada] + session
 from flask_login import current_user
 
 from ...extensions import db
@@ -41,6 +41,8 @@ def start():
             flash(str(exc))
             return redirect(url_for("cart.view"))
         cart.clear()
+        # [back-18-compra-aprovada] lembra, neste navegador, quais pedidos são desta pessoa (os 20 últimos)
+        session["pedidos"] = (session.get("pedidos", []) + [order.id])[-20:]
         return redirect(PaymentService().start_checkout(order))
 
     # [back-17-frete-e-dados-de-entrega] o formulário voltou com erro: mostra as entregas de novo, já com a escolhida marcada
@@ -75,4 +77,9 @@ def shipping_options():
 def result(order_id):
     # O status exibido vem do banco (atualizado pelo webhook), não da URL de retorno.
     order = db.get_or_404(Order, order_id)
-    return render_template("checkout/result.html", order=order)
+    # [back-18-compra-aprovada] antes: qualquer um que trocasse o número no endereço via o nome e o total do pedido.
+    # Agora os dados só aparecem para quem comprou (neste navegador ou logado) e para a Patricia.
+    # Os outros veem só a situação, porque o banco pode abrir a volta do Pix em outro navegador.
+    meu = order.id in session.get("pedidos", []) or (
+        current_user.is_authenticated and (current_user.is_admin or order.user_id == current_user.id))
+    return render_template("checkout/result.html", order=order, meu=meu)
