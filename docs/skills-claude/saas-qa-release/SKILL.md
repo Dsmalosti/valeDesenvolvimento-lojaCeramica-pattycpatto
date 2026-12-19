@@ -61,3 +61,7 @@ botão centralizado errado, balão vazando do card — teste automático não pe
 3. Gravar na mesma estrutura de pastas do projeto (`vale-tec-front/...`).
 4. Relatório: o que mudou, por quê, como testar, limitações (navegador sem suporte etc.).
 5. O Adauto faz o `git push`; a Vercel publica.
+
+## Lições
+
+- 19/12/2026: publiquei a foto da Patricia com o rosto cortado na assinatura e gigante em tela média, e ela nem estava na Home → foto de pessoa: olhar cada lugar em que aparece (inclusive miniaturas e as outras páginas) em 320, 390, 820, 900 e 1440 px antes de publicar. (pedido: foto da Patricia no site)

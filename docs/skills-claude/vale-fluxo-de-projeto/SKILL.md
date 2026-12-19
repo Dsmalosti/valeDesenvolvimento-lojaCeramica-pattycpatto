@@ -142,3 +142,4 @@ pelo Claude Code local ou pelo GitHub Desktop. Plano B: `git bundle` com as bran
 ## Lições
 
 - 17/12/2026: na loja da Patricia o site ficou quase só bege e marrom, fugindo das cores que ela pediu na proposta (verde-água, azul petróleo, caramelo), e o contato no computador ficou com letra enorme e rótulo minúsculo → antes de montar e antes de entregar cada tela, reler a seção de identidade visual da proposta e conferir no print se cada cor pedida aparece de verdade (fundos, botões, rodapé, painel), não só como token no CSS; olhar todo bloco também em 1440 px. (pedido: cores da proposta no site)
+- 19/12/2026: pus a foto da Patricia num círculo grande que repetia a assinatura e não parecia do site → bloco novo reaproveita a estrutura que o site já tem (na Patty: cartão com faixa de esmaltes + foto retangular) e não repete o formato de outro bloco da mesma página. (pedido: foto em Nossa história)
