@@ -144,6 +144,7 @@ p { margin: 0; }
 .menu-movel.aberto { opacity: 1; transform: scale(1); pointer-events: auto; visibility: visible; transition: opacity .15s, transform .32s var(--mola), visibility 0s; }
 .menu-movel { max-height: calc(100svh - 90px); overflow-y: auto; }
 .menu-movel a { display: block; padding: 14px 12px; font: 400 1.5rem/1.1 var(--serif); text-decoration: none; border-radius: var(--raio); }
+.menu-movel a[aria-current="page"] { background: var(--agua-claro); }
 .menu-movel a:hover { background: var(--papel); }
 .menu-movel .testes { height: 14px; margin: 8px 12px 4px; }
 
@@ -541,3 +542,6 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .promo__cabeca h2 { font-size: var(--t-2); }
 .promo__cabeca p { margin-top: 8px; color: var(--cafe-suave); }
 @media (max-width: 620px) { .grade .peca__linha b { text-align: left; } }
+
+/* [front-13-menu-principal] Celular muito estreito (320 px): o topo passava 24 px da tela */
+@media (max-width: 340px) { .topo { gap: 2px; padding-inline: 10px; } .topo .marca { column-gap: 8px; } .topo .marca img { width: 36px; height: 36px; } .topo .marca b { font-size: 1.1rem; } }

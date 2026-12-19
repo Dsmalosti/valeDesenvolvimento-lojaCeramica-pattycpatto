@@ -15,16 +15,16 @@
 <body>
   {% set ep = request.endpoint or '' %}
   {% set cats = categorias_loja() %}{# [back-10] categorias do painel, na ordem de criação #}
+  {# [front-13] Menu principal, o mesmo no computador e no celular. As categorias ficam nas abas da Loja e no rodapé.
+     (Antes: Loja, as 3 primeiras categorias e Nossa história.) #}
+  {% set menu = [('shop.index', 'Home'), ('shop.catalog', 'Loja'), ('shop.promotions', 'Promoções'), ('shop.about', 'Nossa história')] %}
   <header class="topo" id="topo">
-    <a href="{{ url_for('shop.index') }}" class="marca" aria-label="{{ loja.nome }}, página inicial">
+    <a href="{{ url_for('shop.index') }}" class="marca" aria-label="{{ loja.nome }}, página inicial" data-marca>
       <img src="{{ url_for('static', filename='img/logo-patty.webp') }}" alt="" width="52" height="52"><b>{{ loja.nome }}</b><small>{{ loja.subtitulo }}</small>
     </a>
     <nav class="links" aria-label="Principal">
-      <a href="{{ url_for('shop.catalog') }}" {% if ep == 'shop.catalog' and not current %}aria-current="page"{% endif %}>Loja</a>
-      {# No topo cabem as 3 primeiras; todas ficam nas abas da loja, no menu do celular e no rodapé. #}
-      {% for c in cats[:3] %}<a href="{{ url_for('shop.catalog', categoria=c.slug) }}" {% if current == c.slug %}aria-current="page"{% endif %}>{{ c.name }}</a>
+      {% for rota, nome in menu %}<a href="{{ url_for(rota) }}" {% if ep == rota %}aria-current="page"{% endif %}>{{ nome }}</a>
       {% endfor %}
-      <a href="{{ url_for('shop.about') }}" {% if ep == 'shop.about' %}aria-current="page"{% endif %}>Nossa história</a>
     </nav>
     <div class="acoes">
       <form class="busca" action="{{ url_for('shop.catalog') }}" role="search">
@@ -48,10 +48,8 @@
     </div>
   </header>
   <nav class="menu-movel" id="menu-movel" aria-label="Menu">
-    <a href="{{ url_for('shop.catalog') }}">Loja</a>
-    {% for c in cats %}<a href="{{ url_for('shop.catalog', categoria=c.slug) }}">{{ c.name }}</a>
+    {% for rota, nome in menu %}<a href="{{ url_for(rota) }}" {% if ep == rota %}aria-current="page"{% endif %}>{{ nome }}</a>
     {% endfor %}
-    <a href="{{ url_for('shop.about') }}">Nossa história</a>
     <a href="{{ url_for('cart.view') }}">Sacola</a>
     <div class="testes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </nav>
@@ -73,6 +71,7 @@
         <a href="{{ url_for('shop.catalog') }}">Loja</a>
         {% for c in cats %}<a href="{{ url_for('shop.catalog', categoria=c.slug) }}">{{ c.name }}</a>
         {% endfor %}
+        <a href="{{ url_for('shop.promotions') }}">Promoções</a>
         <a href="{{ url_for('shop.about') }}">Nossa história</a>
         <a href="{{ url_for('auth.login') }}">Minha conta</a>
       </nav>

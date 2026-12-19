@@ -27,6 +27,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] back-10-categorias: editar e excluir categorias no painel; a loja mostra as categorias do banco.
 - [x] back-11-demo-sem-aviso: demonstração sem a faixa de aviso, para mostrar à Patricia.
 - [x] back-12-promocoes: a Patricia cria promoções no painel; a loja tem a página Promoções e mostra o preço com desconto.
+- [x] front-13-menu-principal: menu Home, Loja, Promoções e Nossa história; o logo sobe ao topo na Home.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
