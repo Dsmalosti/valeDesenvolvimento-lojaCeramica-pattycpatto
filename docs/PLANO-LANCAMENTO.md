@@ -53,11 +53,12 @@ Hoje o site **não envia nenhum**, embora a tela do pedido prometa. Os previstos
 
 ## Ordem das branches
 
-1. `back-17-frete-e-dados-de-entrega`: CPF, telefone, frete no pedido e cálculo da SuperFrete (**migration**).
-2. `back-18-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
-3. `back-19-emails`: os cinco e-mails.
-4. `back-20-rastreio-e-area-da-cliente`: código no painel, meus pedidos (**migration**).
-5. `back-21-seguranca`: senha, login, logout, privacidade e trocas.
+1. `back-17-frete-e-dados-de-entrega`: CPF, telefone, frete no pedido e cálculo da SuperFrete (**migration**). **Feito**; falta o token e o CEP da Patricia.
+2. `back-18-compra-aprovada`: tela e animação de compra aprovada. **Feito.**
+3. `back-19-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
+4. `back-20-emails`: os cinco e-mails.
+5. `back-21-rastreio-e-area-da-cliente`: código no painel, meus pedidos (**migration**).
+6. `back-22-seguranca`: senha, login, logout, privacidade e trocas.
 6. Publicação definitiva com domínio e uma compra real de teste.
 
 ## O que pedir à Patricia
