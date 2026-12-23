@@ -418,7 +418,7 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .frete__campo { display: flex; gap: 8px; }
 .frete__campo input { flex: 1; }
 .frete__opcoes { display: grid; gap: 6px; margin-top: 10px; }
-.frete__opcoes label { display: flex; justify-content: space-between; gap: 10px; padding: 12px; border-radius: var(--raio); background: var(--papel); cursor: pointer; font-size: .9375rem; animation: entra .4s var(--suave) both; }
+.frete__opcoes label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 12px; border-radius: var(--raio); background: var(--papel); cursor: pointer; font-size: .9375rem; animation: entra .4s var(--suave) both; }
 .frete__opcoes label:nth-child(2) { animation-delay: .07s; }
 .frete__nota { font-size: var(--t-5); color: var(--cafe-suave); margin-top: 8px; }
 .resumo .botao { margin-top: 20px; }
@@ -432,6 +432,19 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 }
 .campo textarea { min-height: 120px; resize: vertical; }
 .campo input:focus, .campo textarea:focus, .campo select:focus, .frete__campo input:focus { outline: 0; border-color: var(--petroleo); }
+.resumo .frete__campo .botao { margin-top: 0; }
+.frete__opcoes:empty, .frete__nota:empty { display: none; }
+.frete__opcoes label small { display: block; color: var(--cafe-suave); }
+.frete__opcoes input { width: 20px; height: 20px; margin: 0; accent-color: var(--petroleo); }
+.frete__opcoes label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--petroleo); }
+.frete__nota.ruim { color: #9b2c2c; }
+/* [back-17] entrega, CPF e celular no checkout */
+.entrega { border: 0; padding: 0; margin: 18px 0 28px; min-width: 0; }
+.entrega legend { font-family: var(--serif); font-size: 1.75rem; line-height: 1.2; padding: 0; }
+.entrega .frete__opcoes label { background: var(--branco); }
+.lado { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
+.lado__nota { margin: -8px 0 0; }
+@media (max-width: 480px) { .lado { grid-template-columns: 1fr; } }
 /* [back-16] o navegador pintava de azul o campo que ele preenche sozinho: mantém as cores do site */
 .campo input:-webkit-autofill, .campo select:-webkit-autofill { -webkit-text-fill-color: var(--cafe); box-shadow: inset 0 0 0 60px var(--branco); }
 .campo input[aria-invalid="true"], .campo select[aria-invalid="true"] { border-color: #9b2c2c; }

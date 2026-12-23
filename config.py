@@ -19,6 +19,14 @@ class Config:
     MERCADOPAGO_WEBHOOK_SECRET = os.getenv("MERCADOPAGO_WEBHOOK_SECRET", "")
     BASE_URL = os.getenv("BASE_URL", "http://localhost:5000")
 
+    # [back-17-frete-e-dados-de-entrega] novo: frete. "fake" = valores inventados; "superfrete" = valores reais.
+    SHIPPING_PROVIDER = os.getenv("SHIPPING_PROVIDER", "fake")
+    SUPERFRETE_TOKEN = os.getenv("SUPERFRETE_TOKEN", "")
+    SUPERFRETE_URL = os.getenv("SUPERFRETE_URL", "https://api.superfrete.com")  # testes: https://sandbox.superfrete.com
+    SUPERFRETE_CONTATO = os.getenv("SUPERFRETE_CONTATO", "")  # e-mail técnico que a SuperFrete exige em cada consulta
+    SUPERFRETE_SERVICOS = os.getenv("SUPERFRETE_SERVICOS", "1,2")  # 1 PAC, 2 SEDEX, 17 Mini Envios
+    LOJA_CEP = os.getenv("LOJA_CEP", "")  # de onde os pacotes saem
+
     # [back-01-base-vitrine] Dados da loja usados no topo, rodapé e botão de WhatsApp.
     # Antes não existia: o nome "Cerâmica Pat" estava escrito direto no base.html.
     LOJA = {
@@ -41,11 +49,14 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     PAYMENT_PROVIDER = "fake"
+    SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
 
 
 class ProductionConfig(Config):
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
+    # [back-17-frete-e-dados-de-entrega] no site de verdade nunca cobrar frete inventado por esquecimento
+    SHIPPING_PROVIDER = os.getenv("SHIPPING_PROVIDER", "superfrete")
 
 
 # [back-05-deploy-render] novo: site de demonstração publicado (Render grátis).
@@ -54,6 +65,7 @@ class ProductionConfig(Config):
 class DemoConfig(ProductionConfig):
     DEMO = True
     PAYMENT_PROVIDER = "fake"
+    SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
     # [back-06-demo-vercel] antes o banco ficava sempre em instance/ e as fotos em static/uploads.
     # A Vercel só deixa gravar na pasta temporária: o index.py informa qual é em DEMO_PASTA.
     DEMO_PASTA = os.getenv("DEMO_PASTA", "")

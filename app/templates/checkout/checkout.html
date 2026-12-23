@@ -10,6 +10,12 @@
       {{ form.hidden_tag() }}
       {{ render_field(form.name, autocomplete="name") }}
       {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+      {# [back-17] novos: CPF e celular #}
+      <div class="lado">
+        {{ render_field(form.cpf, placeholder="000.000.000-00", inputmode="numeric", maxlength="14", data_mascara="cpf") }}
+        {{ render_field(form.phone, placeholder="(11) 90000-0000", type="tel", autocomplete="tel-national", data_mascara="celular") }}
+      </div>
+      <p class="frete__nota lado__nota">Os Correios exigem o CPF na declaração de envio. O celular é para falar com você sobre a entrega.</p>
       {# [back-16] antes: uma caixa de texto só para o endereço inteiro. O CEP preenche o resto (main.js). #}
       <h2 class="endereco__titulo">Endereço de entrega</h2>
       <div class="endereco">
@@ -24,6 +30,12 @@
         <div class="endereco__cidade">{{ render_field(form.city, autocomplete="address-level2") }}</div>
         <div class="endereco__uf">{{ render_field(form.state, autocomplete="address-level1") }}</div>
       </div>
+      {# [back-17] novo: escolha da entrega, preenchida pelo servidor quando o CEP fica completo #}
+      <fieldset class="entrega" data-entrega data-url="{{ url_for('checkout.shipping_options') }}" data-token="{{ csrf_token() }}">
+        <legend>Forma de entrega</legend>
+        <p class="frete__nota" role="status" data-frete-aviso>{% if not opcoes and not erro_frete %}As opções aparecem quando você preenche o CEP.{% endif %}</p>
+        <div class="frete__opcoes" data-opcoes>{% include "checkout/_frete.html" %}</div>
+      </fieldset>
       <button class="botao">Ir para o pagamento</button>
       <p class="frete__nota" style="margin-top:12px">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
     </form>
@@ -37,7 +49,9 @@
         <span>{{ i.subtotal_cents|brl }}</span>
       </a>
       {% endfor %}
-      <div class="resumo__linha resumo__total"><span>Total</span><span>{{ total_cents|brl }}</span></div>
+      <div class="resumo__linha"><span>Peças</span><span>{{ total_cents|brl }}</span></div>
+      <div class="resumo__linha" data-linha-frete><span>Entrega</span><span>informe o CEP</span></div>
+      <div class="resumo__linha resumo__total"><span>Total</span><span data-total="{{ total_cents }}">{{ total_cents|brl }}</span></div>
       <p class="resumo__mudar"><a href="{{ url_for('cart.view') }}">Mudar a sacola</a></p>
     </aside>
   </div>
