@@ -36,7 +36,7 @@ A Patricia já envia pela SuperFrete, copiando os dados à mão. Agora, no pedid
 
 ## Como revisar
 
-`git diff origin/back-22-superfrete..origin/back-23-etiqueta-no-painel`
+`git diff c788e3c..origin/back-23-etiqueta-no-painel` (o PR vai para a `main` e leva também a 17 à 22, que tinham entrado na `back-16`)
 
 ## Riscos
 
