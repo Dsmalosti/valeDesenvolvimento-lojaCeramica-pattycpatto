@@ -74,8 +74,10 @@ class ShippingService:
         """Valores inventados, para desenvolver e para a demonstração."""
         regiao = int(cep[0])
         base = 1890 + regiao * 160
-        return [{"id": "1", "name": "PAC", "cents": base, "days": 6 + regiao % 4},
-                {"id": "2", "name": "SEDEX", "cents": base * 165 // 100, "days": 2 + regiao % 2}]
+        peso, altura, largura, comprimento = CAIXA_PADRAO
+        caixa = {"height": altura, "width": largura, "length": comprimento, "weight": peso / 1000}  # [back-23-etiqueta-no-painel]
+        return [{"id": "1", "name": "PAC", "cents": base, "days": 6 + regiao % 4, "box": caixa},
+                {"id": "2", "name": "SEDEX", "cents": base * 165 // 100, "days": 2 + regiao % 2, "box": caixa}]
 
     def _superfrete(self, cep, items) -> list[dict]:
         """Documentação: https://superfrete.readme.io/reference/cotacao-de-frete"""
@@ -146,4 +148,11 @@ class ShippingService:
     def _option(s) -> dict:
         prazo = (s.get("delivery_range") or {}).get("max") or s["delivery_time"]
         centavos = (Decimal(str(s["price"])) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
-        return {"id": str(s["id"]), "name": str(s["name"])[:40], "cents": int(centavos), "days": int(prazo)}
+        # [back-23-etiqueta-no-painel] + box: a etiqueta tem de levar a mesma caixa que a SuperFrete calculou. Só serve se for uma caixa só.
+        # Se vier num formato inesperado, o frete continua valendo e o pedido só fica sem etiqueta pelo painel.
+        try:
+            (pacote,) = s["packages"]
+            caixa = {**{m: float(pacote["dimensions"][m]) for m in ("height", "width", "length")}, "weight": float(pacote["weight"])}
+        except (KeyError, TypeError, ValueError):
+            caixa = None
+        return {"id": str(s["id"]), "name": str(s["name"])[:40], "cents": int(centavos), "days": int(prazo), "box": caixa}

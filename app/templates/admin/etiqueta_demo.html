@@ -1,0 +1,27 @@
+{# [back-23] Etiqueta de mentira, só para mostrar o caminho na demonstração. #}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>Etiqueta de demonstração</title>
+  <style>
+    body { margin: 0; padding: 24px 16px; background: #EAE3D6; color: #3B3230; font: 16px/1.45 system-ui, sans-serif; }
+    main { max-width: 380px; margin: 0 auto; padding: 24px; background: #fff; }
+    h1 { margin: 0 0 16px; padding: 12px; background: #C28A5C; font-size: 18px; line-height: 1.2; }
+    h2 { margin: 20px 0 4px; font-size: 15px; } p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+    .codigo { font-size: 22px; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Demonstração: não vale para postar</h1>
+  <p>{{ order.shipping_service }}</p>
+  <p class="codigo">{{ order.tracking_code }}</p>
+  <h2>Para</h2>
+  <p>{{ order.customer_name }}
+{{ order.shipping_address }}</p>
+  <h2>De</h2>
+  <p>{{ loja.nome }}</p>
+</main>
+</body>
+</html>

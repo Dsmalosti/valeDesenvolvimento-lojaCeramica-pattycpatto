@@ -37,6 +37,7 @@
         {% if order.customer_cpf %}<br>CPF {{ order.customer_cpf|cpf }}{% endif %}</p>
       <p class="endereco" style="margin-top:8px">{{ order.shipping_address }}</p>
     </section>
+    {% include "admin/_etiqueta.html" %}{# [back-23] #}
     <section class="bloco">
       <h2 class="secao-tit">Situação</h2>
       <ol class="linha-tempo">
@@ -50,7 +51,6 @@
         <label class="campo"><span>Mudar para</span>{{ form.status() }}</label>
         <button class="botao">Salvar situação</button>
       </form>
-      <p class="discreto" style="margin-top:10px">Código de rastreio e etiqueta da SuperFrete entram na próxima etapa.</p>
     </section>
   </div>
 </div>

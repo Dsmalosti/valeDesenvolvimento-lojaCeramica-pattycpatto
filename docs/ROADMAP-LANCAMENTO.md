@@ -15,7 +15,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Mercado Pago real (cartão e Pix) com webhook conferido e idempotente.
 - [ ] E-mail de confirmação do pedido.
 - [ ] Área da cliente: meus pedidos, endereço, status e código de rastreio.
-- [ ] Código de rastreio no pedido (painel) + aviso à cliente.
+- [x] Código de rastreio no pedido, no painel (back-23).
+- [ ] Aviso à cliente com o rastreio (e-mails).
 - [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [ ] Política de privacidade e trocas; aviso de cookies.
@@ -37,7 +38,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] back-20-banco-da-demo: banco fixo na demonstração; os pedidos não somem mais.
 - [x] front-21-perguntas-frequentes: seção na Home, com link no rodapé e na página da peça. **Faltam os textos da Patricia:** trocar só a lista em `app/templates/shop/_perguntas.html`.
 - [x] back-22-superfrete: comando `flask conferir-superfrete` e o guia `docs/SUPERFRETE.md`. Falta a conta da Patricia.
-- [ ] back-23-etiqueta-no-painel: etiqueta e rastreio pelo painel (migration; espera o OK do Adauto).
+- [x] back-23-etiqueta-no-painel: etiqueta e rastreio pelo painel (tem migration). Falta testar com a conta da Patricia.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.

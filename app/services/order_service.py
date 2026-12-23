@@ -22,6 +22,9 @@ class OrderService:
             shipping_service=shipping["name"] if shipping else None,
             shipping_days=shipping["days"] if shipping else None,
             shipping_cents=shipping["cents"] if shipping else 0,
+            # [back-23-etiqueta-no-painel] novo: dados para a etiqueta
+            ship_to=customer.get("ship_to"), shipping_service_id=shipping["id"] if shipping else None,
+            shipping_box=shipping.get("box") if shipping else None,
             status=OrderStatus.PENDING,
         )
         total = 0

@@ -41,7 +41,8 @@ def cpf_valido(n: str) -> bool:
 
 
 class CheckoutForm(FlaskForm):
-    name = StringField("Nome completo", validators=[DataRequired(OBRIGATORIO), Length(max=120, message="Use até 120 letras.")])
+    # [back-23-etiqueta-no-painel] a etiqueta aceita nome com sobrenome até 50 letras, rua até 50 e complemento até 20 (antes: 120, 150 e 80)
+    name = StringField("Nome completo", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=50, message="Abrevie: use até 50 letras.")])
     email = StringField("E-mail", validators=[DataRequired(OBRIGATORIO), Email("Confira o e-mail: parece que falta algo.")])
     # [back-17-frete-e-dados-de-entrega] novos: a declaração de conteúdo dos Correios exige o CPF de quem recebe
     cpf = StringField("CPF", filters=[_numeros], validators=[DataRequired(OBRIGATORIO)])
@@ -54,11 +55,11 @@ class CheckoutForm(FlaskForm):
     # rua, bairro, cidade e estado (main.js, com o ViaCEP). O servidor confere tudo de novo.
     cep = StringField("CEP", filters=[_limpa], validators=[
         DataRequired(OBRIGATORIO), Regexp(r"^\d{5}-?\d{3}$", message="O CEP tem 8 números.")])
-    street = StringField("Rua", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=150, message="Use até 150 letras.")])
+    street = StringField("Rua", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=50, message="Abrevie: use até 50 letras.")])
     number = StringField("Número", filters=[_limpa], validators=[DataRequired("Sem número? Escreva s/n."), Length(max=10, message="Use até 10 letras.")])
-    complement = StringField("Complemento", filters=[_limpa], validators=[Optional(), Length(max=80, message="Use até 80 letras.")])
-    district = StringField("Bairro", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=80, message="Use até 80 letras.")])
-    city = StringField("Cidade", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=80, message="Use até 80 letras.")])
+    complement = StringField("Complemento", filters=[_limpa], validators=[Optional(), Length(max=20, message="Abrevie: use até 20 letras.")])
+    district = StringField("Bairro", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=50, message="Abrevie: use até 50 letras.")])
+    city = StringField("Cidade", filters=[_limpa], validators=[DataRequired(OBRIGATORIO), Length(max=50, message="Use até 50 letras.")])
     state = SelectField("Estado", choices=[("", "Escolha")] + [(uf, uf) for uf in ESTADOS],
                         validators=[DataRequired("Escolha o estado.")])
 
@@ -66,6 +67,18 @@ class CheckoutForm(FlaskForm):
     def validate_cpf(self, field):
         if not cpf_valido(field.data):
             raise ValidationError("Confira o CPF: algum número não bate.")
+
+    # [back-23-etiqueta-no-painel]
+    def validate_name(self, field):
+        if len(field.data.split()) < 2:
+            raise ValidationError("Escreva nome e sobrenome, como vai na etiqueta.")
+
+    # [back-23-etiqueta-no-painel] novo: o endereço em campos, com os nomes que a SuperFrete usa
+    @property
+    def destino(self) -> dict:
+        return {"address": self.street.data, "number": self.number.data, "complement": self.complement.data or "",
+                "district": self.district.data, "city": self.city.data, "state_abbr": self.state.data,
+                "postal_code": self.cep.data.replace("-", "")}
 
     @property
     def endereco(self) -> str:

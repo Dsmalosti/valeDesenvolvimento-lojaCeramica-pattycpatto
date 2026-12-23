@@ -1,0 +1,50 @@
+{# [back-23] Etiqueta e rastreio do pedido. Recebe: order, etiquetas (LabelService). #}
+{% set e = order.label_status if order.label_id else None %}
+{% macro acao(rota, texto, claro=False, nova_aba=False) %}
+<form method="post" action="{{ url_for(rota, order_id=order.id) }}" {% if nova_aba %}target="_blank"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="botao {{ 'botao--claro' if claro }}">{{ texto }}</button>
+</form>
+{% endmacro %}
+{% macro codigo_na_mao(titulo) %}
+<details class="rastreio-mao" {% if order.tracking_code %}open{% endif %}>
+  <summary>{{ titulo }}</summary>
+  <form method="post" action="{{ url_for('admin.tracking_save', order_id=order.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="campo"><span>Código de rastreio</span><input name="codigo" value="{{ order.tracking_code or '' }}" maxlength="50" autocapitalize="characters" autocomplete="off" placeholder="AA123456789BR"></label>
+    <button class="botao botao--claro">Salvar código</button>
+  </form>
+</details>
+{% endmacro %}
+<section class="bloco etiqueta" id="etiqueta">
+  <h2 class="secao-tit">Etiqueta</h2>
+  {% if e in ('released', 'posted', 'delivered') %}
+    <p><b>{{ {'released': 'Pronta para imprimir', 'posted': 'Pacote postado', 'delivered': 'Pacote entregue'}[e] }}</b></p>
+    {% if order.tracking_code %}<p>Rastreio: <span class="codigo">{{ order.tracking_code }}</span></p>{% endif %}
+    <div class="etiqueta__acoes">
+      {% if e == 'released' %}{{ acao('admin.label_print', 'Imprimir etiqueta', nova_aba=True) }}{% endif %}
+      {{ acao('admin.label_refresh', 'Atualizar', claro=True) }}
+    </div>
+    {% if e == 'released' %}<p class="discreto">Cole na caixa e leve a um ponto de postagem. Toque em Atualizar depois de postar.</p>{% endif %}
+  {% elif e == 'pending' %}
+    <p><b>Falta pagar a etiqueta</b></p>
+    <p class="discreto">1. Pague na SuperFrete. 2. Volte aqui e busque a etiqueta para imprimir.</p>
+    <div class="etiqueta__acoes">
+      {% if not etiquetas.is_demo %}<a class="botao" href="{{ etiquetas.link_pagamento }}" target="_blank" rel="noopener">Pagar na SuperFrete</a>{% endif %}
+      {{ acao('admin.label_refresh', 'Já paguei, buscar etiqueta', claro=not etiquetas.is_demo) }}
+    </div>
+  {% elif order.status.value != 'paid' %}
+    {% if order.tracking_code %}<p>Rastreio: <span class="codigo">{{ order.tracking_code }}</span></p>{% endif %}
+    <p class="discreto">{{ 'Aparece aqui quando o pagamento for confirmado.' if order.status.value == 'pending' else 'Este pedido não tem etiqueta feita pelo site.' }}</p>
+    {% if order.status.value in ('shipped', 'delivered') %}{{ codigo_na_mao('Colar o código de rastreio') }}{% endif %}
+  {% elif etiquetas.tem_dados(order) %}
+    {% if e == 'cancelled' %}<p class="discreto">A etiqueta anterior foi cancelada.</p>{% endif %}
+    <p>O site manda o endereço e as peças para a SuperFrete. Nada é cobrado agora.</p>
+    <div class="etiqueta__acoes">{{ acao('admin.label_create', 'Gerar etiqueta') }}</div>
+    {{ codigo_na_mao('Já fiz a etiqueta por fora') }}
+  {% else %}
+    <p class="discreto">Este pedido não tem todos os dados da etiqueta. Faça direto na SuperFrete e cole o código aqui.</p>
+    {{ codigo_na_mao('Colar o código de rastreio') }}
+  {% endif %}
+  {% if etiquetas.is_demo %}<p class="discreto">Demonstração: nenhuma etiqueta de verdade é criada.</p>{% endif %}
+</section>

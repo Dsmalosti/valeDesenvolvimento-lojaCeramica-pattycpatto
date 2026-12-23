@@ -33,6 +33,7 @@ def start():
             order = OrderService().create_from_cart(
                 items, {"name": form.name.data, "email": form.email.data,
                         "cpf": form.cpf.data, "phone": form.phone.data,  # [back-17-frete-e-dados-de-entrega]
+                        "ship_to": form.destino,  # [back-23-etiqueta-no-painel]
                         "address": form.endereco},  # [back-16-endereco-e-previa] antes: form.address.data
                 user=current_user if current_user.is_authenticated else None,
                 shipping=entrega,  # [back-17-frete-e-dados-de-entrega]

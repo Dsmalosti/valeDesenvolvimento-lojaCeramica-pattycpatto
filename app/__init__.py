@@ -48,6 +48,7 @@ def create_app(config_name: str = "development") -> Flask:
     from .blueprints.auth import bp as auth_bp
     from .blueprints.admin import bp as admin_bp
     from .blueprints.payments import bp as payments_bp
+    from .blueprints.envios import bp as envios_bp  # [back-23-etiqueta-no-painel]
 
     app.register_blueprint(shop_bp)
     app.register_blueprint(cart_bp, url_prefix="/carrinho")
@@ -55,9 +56,11 @@ def create_app(config_name: str = "development") -> Flask:
     app.register_blueprint(auth_bp, url_prefix="/conta")
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(payments_bp, url_prefix="/pagamentos")
+    app.register_blueprint(envios_bp, url_prefix="/envios")  # [back-23-etiqueta-no-painel]
 
     # Webhooks vêm do gateway, não de formulário: sem CSRF.
     csrf.exempt(payments_bp)
+    csrf.exempt(envios_bp)  # [back-23-etiqueta-no-painel] aviso da SuperFrete, conferido pela assinatura
 
     from .services.cart_service import CartService
     from .services.category_service import CategoryService  # [back-10-categorias]

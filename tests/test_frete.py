@@ -12,7 +12,7 @@ from app.services import shipping_service
 from app.services.metrics_service import MetricsService
 from app.services.payments.mercadopago_gateway import MercadoPagoGateway
 
-BOM = {"name": "Ana", "email": "ana@example.com", "cpf": "529.982.247-25", "phone": "+55 (11) 98765-4321",
+BOM = {"name": "Ana Lima", "email": "ana@example.com", "cpf": "529.982.247-25", "phone": "+55 (11) 98765-4321",
        "cep": "01310-100", "street": "Avenida Paulista", "number": "1000", "district": "Bela Vista",
        "city": "São Paulo", "state": "SP", "shipping": "2"}
 

@@ -26,6 +26,16 @@ class Config:
     SUPERFRETE_CONTATO = os.getenv("SUPERFRETE_CONTATO", "")  # e-mail técnico que a SuperFrete exige em cada consulta
     SUPERFRETE_SERVICOS = os.getenv("SUPERFRETE_SERVICOS", "1,2")  # 1 PAC, 2 SEDEX, 17 Mini Envios
     LOJA_CEP = os.getenv("LOJA_CEP", "")  # de onde os pacotes saem
+    # [back-23-etiqueta-no-painel] novo: quem envia (vai impresso na etiqueta) e o segredo dos avisos de rastreio. Ficam só no servidor.
+    REMETENTE_NOME = os.getenv("REMETENTE_NOME", "")
+    REMETENTE_RUA = os.getenv("REMETENTE_RUA", "")
+    REMETENTE_NUMERO = os.getenv("REMETENTE_NUMERO", "")
+    REMETENTE_COMPLEMENTO = os.getenv("REMETENTE_COMPLEMENTO", "")
+    REMETENTE_BAIRRO = os.getenv("REMETENTE_BAIRRO", "")
+    REMETENTE_CIDADE = os.getenv("REMETENTE_CIDADE", "")
+    REMETENTE_ESTADO = os.getenv("REMETENTE_ESTADO", "").upper()
+    REMETENTE_DOCUMENTO = os.getenv("REMETENTE_DOCUMENTO", "")  # CPF ou CNPJ; vazio = o da conta SuperFrete
+    SUPERFRETE_WEBHOOK_SECRET = os.getenv("SUPERFRETE_WEBHOOK_SECRET", "")
     # [back-19-data-de-entrega] novo: dias úteis que a Patricia leva para embalar e postar. Entra na data prevista de chegada.
     DIAS_PARA_POSTAR = int(os.getenv("DIAS_PARA_POSTAR") or 3)
 

@@ -62,4 +62,4 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/admin/promocoes/nova` e `/admin/promocoes/<id>` | `admin.promotion_form` | `admin/promotion_form.html` | `form` (`name`, `percent`, `starts_on`, `ends_on`, `product_ids`), `promo`, `products`, `categories` |
 | `POST /admin/promocoes/<id>/excluir` | `admin.promotion_delete` | redireciona para a lista | |
 | `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |
-| `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`) |
+| `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`), `etiquetas` (LabelService, usado em `admin/_etiqueta.html`) |

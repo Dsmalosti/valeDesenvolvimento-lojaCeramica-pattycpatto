@@ -27,20 +27,21 @@ Hoje a loja usa valores inventados (`SHIPPING_PROVIDER=fake`), até existir a co
 
 Para testar antes, há um ambiente de teste com outro token: <https://sandbox.superfrete.com/#/integrations>, com `SUPERFRETE_URL=https://sandbox.superfrete.com`. As etiquetas de lá não valem para postar.
 
-## Etiqueta pelo painel (ainda não feita)
+## Etiqueta pelo painel (back-23)
 
-A API permite o caminho completo:
+1. No pedido pago, a Patricia clica em **Gerar etiqueta**. Nada é cobrado.
+2. Ela clica em **Pagar na SuperFrete** e paga na conta dela, como já faz.
+3. De volta ao painel, clica em **Já paguei, buscar etiqueta** e depois em **Imprimir etiqueta**.
+4. Quando o pacote é postado ou entregue, o pedido muda sozinho. Se os avisos não estiverem ligados, o botão **Atualizar** faz isso.
 
-1. No pedido pago, a Patricia clica em **Gerar etiqueta**. O site manda remetente, destinatário, peças e caixa (`POST /api/v0/cart`), e a etiqueta nasce "aguardando pagamento".
-2. Ela paga na SuperFrete, como já faz. Também dá para pagar pelo site com o saldo dela (`POST /api/v0/checkout`), mas aí um clique gasta dinheiro.
-3. Depois de paga, o painel mostra **Imprimir etiqueta** (`POST /api/v0/tag/print`) e guarda o código de rastreio.
-4. A SuperFrete avisa o site quando o pacote é postado e entregue (webhook assinado), e a situação do pedido muda sozinha.
+Para funcionar, preencher também quem envia, que vai impresso na etiqueta: `REMETENTE_NOME` (com sobrenome), `REMETENTE_RUA`, `REMETENTE_NUMERO`, `REMETENTE_COMPLEMENTO`, `REMETENTE_BAIRRO`, `REMETENTE_CIDADE`, `REMETENTE_ESTADO` e, se quiser, `REMETENTE_DOCUMENTO` (vazio usa o da conta).
 
-O que isso exige:
+### Ligar os avisos automáticos
 
-- **Migration:** guardar no pedido o número da etiqueta, a situação e o código de rastreio, e o endereço em campos separados (hoje é um texto só). Sem o número guardado, um segundo clique criaria outra etiqueta.
-- **Limites da etiqueta:** nome com sobrenome até 50 letras, rua até 50, complemento até 20. O fechamento precisa avisar a compradora.
-- **Dados do remetente:** nome completo, endereço e CPF ou CNPJ da Patricia.
-- **Contrato:** a proposta deixou a etiqueta pelo painel fora desta etapa.
+Com o site já no endereço definitivo e `BASE_URL` preenchida, rodar **uma vez** `flask ligar-avisos-superfrete`. Ele mostra o segredo, que vai em `SUPERFRETE_WEBHOOK_SECRET` no servidor.
 
-Enquanto não existe, a Patricia copia os dados do pedido no painel e gera a etiqueta na SuperFrete.
+### Limites de hoje
+
+- Pedido antigo, ou que a SuperFrete divide em mais de uma caixa: a etiqueta é feita por fora e o código colado no painel.
+- Sai com declaração de conteúdo e sem seguro.
+- Para cancelar uma etiqueta, usar a SuperFrete e depois clicar em **Atualizar**.

@@ -1,8 +1,9 @@
-from flask import flash, redirect, render_template, url_for
+from flask import flash, redirect, render_template, request, url_for  # [back-23-etiqueta-no-painel] + request
 
 from ...extensions import db
 from ...models import Category, Order, OrderStatus, Product, ProductImage, Promotion  # [back-03-fotos-e-medidas] + ProductImage  [back-12-promocoes] + Promotion
 from ...services.category_service import CategoryService  # [back-10-categorias]
+from ...services.label_service import LabelError, LabelService  # [back-23-etiqueta-no-painel]
 from ...services.metrics_service import MetricsService  # [back-08-metricas-painel]
 from ...services.order_service import OrderService
 from ...services.product_service import ProductService  # [back-10-categorias] slugify saiu: agora é usado no CategoryService
@@ -217,4 +218,61 @@ def order_detail(order_id):
         OrderService().update_status(order, OrderStatus(form.status.data))
         flash("Status atualizado.")
         return redirect(url_for("admin.order_detail", order_id=order.id))
-    return render_template("admin/order_detail.html", order=order, form=form)
+    return render_template("admin/order_detail.html", order=order, form=form, etiquetas=LabelService())  # [back-23-etiqueta-no-painel] + etiquetas
+
+
+# [back-23-etiqueta-no-painel] novas rotas: gerar, atualizar e imprimir a etiqueta, e colar um código de rastreio.
+def _volta_ao_pedido(order_id):
+    return redirect(url_for("admin.order_detail", order_id=order_id) + "#etiqueta")
+
+
+@bp.route("/pedidos/<int:order_id>/etiqueta", methods=["POST"])
+@admin_required
+def label_create(order_id):
+    db.get_or_404(Order, order_id)
+    try:
+        LabelService().criar(order_id)
+        flash("Etiqueta criada. Agora é só pagar na SuperFrete.")
+    except LabelError as erro:
+        flash(str(erro))
+    return _volta_ao_pedido(order_id)
+
+
+@bp.route("/pedidos/<int:order_id>/etiqueta/atualizar", methods=["POST"])
+@admin_required
+def label_refresh(order_id):
+    order = db.get_or_404(Order, order_id)
+    try:
+        LabelService().atualizar(order)
+        flash({"pending": "A SuperFrete ainda não confirmou o pagamento da etiqueta.",
+               "released": "Etiqueta paga. Pode imprimir.", "posted": "Pacote postado.",
+               "delivered": "Pacote entregue.", "cancelled": "Esta etiqueta foi cancelada na SuperFrete."}[order.label_status])
+    except LabelError as erro:
+        flash(str(erro))
+    return _volta_ao_pedido(order_id)
+
+
+@bp.route("/pedidos/<int:order_id>/etiqueta/imprimir", methods=["POST"])
+@admin_required
+def label_print(order_id):
+    order = db.get_or_404(Order, order_id)
+    servico = LabelService()
+    if servico.is_demo and order.tracking_code:
+        return render_template("admin/etiqueta_demo.html", order=order)
+    try:
+        return redirect(servico.link_impressao(order))
+    except LabelError as erro:
+        flash(str(erro))
+        return _volta_ao_pedido(order_id)
+
+
+@bp.route("/pedidos/<int:order_id>/rastreio", methods=["POST"])
+@admin_required
+def tracking_save(order_id):
+    order = db.get_or_404(Order, order_id)
+    try:
+        LabelService().salvar_rastreio(order, request.form.get("codigo", ""))
+        flash("Código de rastreio salvo." if order.tracking_code else "Código de rastreio apagado.")
+    except LabelError as erro:
+        flash(str(erro))
+    return _volta_ao_pedido(order_id)

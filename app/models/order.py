@@ -27,6 +27,13 @@ class Order(db.Model):
     shipping_service = db.Column(db.String(40))  # "PAC", "SEDEX"...
     shipping_days = db.Column(db.Integer)        # prazo máximo informado, em dias úteis
     shipping_cents = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+    # [back-23-etiqueta-no-painel] novo: o que a etiqueta da SuperFrete precisa. Vazios nos pedidos antigos.
+    ship_to = db.Column(db.JSON)                      # endereço em campos, com os nomes que a SuperFrete usa
+    shipping_service_id = db.Column(db.String(10))    # número do serviço (1 PAC, 2 SEDEX)
+    shipping_box = db.Column(db.JSON)                 # caixa da cotação: altura, largura, comprimento e peso
+    label_id = db.Column(db.String(64), unique=True, index=True)  # número da etiqueta na SuperFrete
+    label_status = db.Column(db.String(20))           # pending, released, posted, delivered ou cancelled
+    tracking_code = db.Column(db.String(40))          # código de rastreio
     status = db.Column(db.Enum(OrderStatus), default=OrderStatus.PENDING, nullable=False)
     total_cents = db.Column(db.Integer, nullable=False, default=0)  # [back-17-frete-e-dados-de-entrega] antes: só as peças; agora peças + frete
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
