@@ -414,9 +414,6 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .resumo__nome small { display: block; margin-top: 2px; font-size: var(--t-5); color: var(--cafe-suave); }
 .resumo__mudar { margin-top: 8px; }
 .resumo__mudar a { display: inline-block; padding: 12px 0; }
-.frete { margin: 16px 0; }
-.frete__campo { display: flex; gap: 8px; }
-.frete__campo input { flex: 1; }
 .frete__opcoes { display: grid; gap: 6px; margin-top: 10px; }
 .frete__opcoes label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 12px; border-radius: var(--raio); background: var(--papel); cursor: pointer; font-size: .9375rem; animation: entra .4s var(--suave) both; }
 .frete__opcoes label:nth-child(2) { animation-delay: .07s; }
@@ -426,13 +423,12 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 /* Formulários */
 .campo { display: block; margin-bottom: 18px; }
 .campo > span { display: block; font-weight: 500; margin-bottom: 6px; }
-.campo input, .campo textarea, .campo select, .frete__campo input {
+.campo input, .campo textarea, .campo select {
   width: 100%; min-height: 52px; padding: 12px 16px; border: 2px solid transparent; border-radius: var(--raio);
   background: var(--branco); color: var(--cafe); font: 16px/1.4 var(--sans); transition: border-color .2s, background-color .2s;
 }
 .campo textarea { min-height: 120px; resize: vertical; }
-.campo input:focus, .campo textarea:focus, .campo select:focus, .frete__campo input:focus { outline: 0; border-color: var(--petroleo); }
-.resumo .frete__campo .botao { margin-top: 0; }
+.campo input:focus, .campo textarea:focus, .campo select:focus { outline: 0; border-color: var(--petroleo); }
 .frete__opcoes:empty, .frete__nota:empty { display: none; }
 .frete__opcoes label small { display: block; color: var(--cafe-suave); }
 .frete__opcoes input { width: 20px; height: 20px; margin: 0; accent-color: var(--petroleo); }
@@ -463,7 +459,6 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .endereco > .endereco__cidade { grid-column: span 4; }
   .endereco__cep { grid-template-columns: 1fr; }
   .endereco__aviso { margin: -8px 0 18px; min-height: 0; }
-  form[data-endereco] .botao { width: 100%; }
 }
 .erro { display: block; color: #9b2c2c; font-size: .9375rem; margin-top: 6px; }
 .forms-conta { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100svh - 76px); }
@@ -650,3 +645,23 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   to { opacity: 1; transform: none; }
 }
 @keyframes cresce { from { transform: scaleY(0); } to { transform: none; } }
+
+/* ---------- [back-19] Fechamento: frete só no checkout, com o dia de chegada ---------- */
+.resumo__desconto { color: #2f6f52; }
+.frete__opcoes label > b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barra-pagar { display: none; }
+@media (max-width: 980px) {
+  .resumo__pagar { display: none; }
+  .barra-pagar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 12px var(--margem) calc(12px + env(safe-area-inset-bottom)); background: var(--branco);
+    box-shadow: 0 -8px 24px rgba(59, 50, 48, .12);
+  }
+  .barra-pagar b { display: block; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .barra-pagar small { display: block; font-size: var(--t-5); color: var(--cafe-suave); }
+  .barra-pagar .botao { flex: none; padding-inline: 16px; white-space: nowrap; }
+  body:has(.barra-pagar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }  /* o fim do rodapé não fica atrás da barra */
+  body:has(.barra-pagar) .zap { bottom: calc(96px + env(safe-area-inset-bottom)); }  /* não cobre o botão de pagar */
+  .campo input, .campo select, .entrega input { scroll-margin-bottom: 110px; }       /* o campo em uso não fica atrás da barra */
+}

@@ -1,3 +1,8 @@
+from flask import current_app  # [back-19-data-de-entrega]
+
+from .prazos import dia_em_brasilia, por_extenso, somar_dias_uteis  # [back-19-data-de-entrega]
+
+
 def brl(cents: int) -> str:
     """1234567 -> 'R$ 12.345,67'"""
     value = f"{cents / 100:,.2f}"
@@ -29,3 +34,10 @@ def cpf(numeros: str) -> str:
 def telefone(numeros: str) -> str:
     """'11987654321' -> '(11) 98765-4321'"""
     return f"({numeros[:2]}) {numeros[2:-4]}-{numeros[-4:]}"
+
+
+# [back-19-data-de-entrega] novo: 6 -> 'terça, 29/dez'. Soma os dias para postar e o prazo dos Correios, só em dias úteis.
+# No pedido já feito, conta a partir do dia da compra. Com 0, devolve o último dia para postar.
+def chegada(dias_dos_correios: int, comprado_em=None) -> str:
+    total = current_app.config["DIAS_PARA_POSTAR"] + dias_dos_correios
+    return por_extenso(somar_dias_uteis(dia_em_brasilia(comprado_em), total))

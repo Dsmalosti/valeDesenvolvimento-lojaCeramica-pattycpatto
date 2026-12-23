@@ -274,26 +274,19 @@
       } finally { clearTimeout(tempo); }
     };
     cep.addEventListener('input', buscar);
-    // Já calculou o frete na sacola? O CEP vem de lá. Espera a página abrir: ao voltar de uma peça,
-    // o navegador devolve o que a pessoa tinha digitado, e isso não pode ser trocado.
-    window.addEventListener('pageshow', () => setTimeout(() => {
-      if (cep.value || campo('street').value) return;
-      try { cep.value = sessionStorage.getItem('cep') || ''; } catch (e) { /* navegação privada */ }
-      if (cep.value) buscar();
-    }));
   });
 
-  /* [back-17] Entrega (sacola e checkout). Antes os valores eram inventados aqui; agora o servidor calcula
-     (POST /checkout/frete) e devolve as opções prontas. Aqui só mostra e soma no total. */
+  /* [back-17] Entrega no checkout. Antes os valores eram inventados aqui; agora o servidor calcula
+     (POST /checkout/frete) e devolve as opções prontas. Aqui só mostra e soma no total.
+     [back-19] a sacola não calcula mais frete. */
   const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const guardar = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* navegação privada */ } };
   const lembrar = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const somarFrete = caixa => {
-    const marcada = $('[data-opcoes] input:checked', caixa), total = $('[data-total]'), linha = $('[data-linha-frete]');
-    const naSacola = caixa.hasAttribute('data-frete');
-    linha.hidden = naSacola && !marcada;
-    linha.lastElementChild.textContent = marcada ? brl(+marcada.dataset.cents) : 'informe o CEP';
-    total.textContent = brl(+total.dataset.total + (marcada ? +marcada.dataset.cents : 0));
+    const marcada = $('[data-opcoes] input:checked', caixa), frete = marcada ? +marcada.dataset.cents : 0;
+    $('[data-valor-frete]').textContent = marcada ? brl(frete) : 'informe o CEP';
+    $('[data-barra-frete]').textContent = marcada ? 'com frete de ' + brl(frete) : 'sem o frete';
+    $$('[data-total]').forEach(t => { t.textContent = brl(+t.dataset.total + frete); });
   };
   const cotar = async (caixa, numeros) => {
     const opcoes = $('[data-opcoes]', caixa), aviso = $('[data-frete-aviso]', caixa);
@@ -315,24 +308,9 @@
       aviso.textContent = 'Não deu para calcular a entrega. Confira a internet e digite o CEP de novo.';
     }
   };
-  $$('[data-frete], [data-entrega]').forEach(caixa => caixa.addEventListener('change', e => {
+  $$('[data-entrega]').forEach(caixa => caixa.addEventListener('change', e => {
     if (e.target.name === 'shipping') { guardar('entrega', e.target.value); somarFrete(caixa); }
   }));
-
-  // Sacola: calcula no botão (ou no Enter)
-  $$('[data-frete]').forEach(caixa => {
-    const cep = $('input', caixa), btn = $('button', caixa);
-    cep.addEventListener('input', () => { const d = cep.value.replace(/\D/g, '').slice(0, 8); cep.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; });
-    cep.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
-    btn.addEventListener('click', async () => {
-      const d = cep.value.replace(/\D/g, '');
-      if (d.length !== 8) { cep.focus(); cep.setCustomValidity('Digite os 8 números do CEP'); cep.reportValidity(); cep.setCustomValidity(''); return; }
-      guardar('cep', cep.value);                        // [back-16] leva o CEP para o checkout
-      btn.disabled = true;
-      await cotar(caixa, d);
-      btn.disabled = false;
-    });
-  });
 
   // Checkout: calcula sozinho quando o CEP fica completo, inclusive ao voltar de outra página
   $$('[data-entrega]').forEach(caixa => {

@@ -59,7 +59,8 @@ def start():
                            escolhida=form.shipping.data, frete_demo=frete.is_demo)
 
 
-# [back-17-frete-e-dados-de-entrega] novo: devolve o pedacinho de HTML com as entregas do CEP (sacola e checkout usam).
+# [back-17-frete-e-dados-de-entrega] novo: devolve o pedacinho de HTML com as entregas do CEP.
+# [back-19-data-de-entrega] antes a sacola também usava; agora o frete só aparece aqui no fechamento.
 # É POST para o CEP não ficar registrado em endereços e históricos.
 @bp.route("/frete", methods=["POST"])
 def shipping_options():

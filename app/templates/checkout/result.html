@@ -56,7 +56,7 @@
         <ol class="passos">
           <li class="feito" style="--i: 1"><b>Pagamento aprovado</b></li>
           <li style="--i: 2"><b>A Patricia embala suas peças</b><span>Cada uma vai protegida para a viagem.</span></li>
-          <li style="--i: 3"><b>O pacote vai para os Correios</b>{% if meu and order.shipping_days %}<span>{{ order.shipping_service }}: até {{ order.shipping_days }} dias úteis após o envio.</span>{% endif %}</li>
+          <li style="--i: 3"><b>O pacote vai para os Correios</b>{% if meu and order.shipping_days %}<span>{{ order.shipping_service }}. Chega até {{ order.shipping_days|chegada(order.created_at) }}.</span>{% endif %}</li>
         </ol>
         <a class="botao" href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a>
         <a class="aprovado__zap" href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a>
