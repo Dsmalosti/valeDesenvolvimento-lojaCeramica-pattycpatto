@@ -161,3 +161,36 @@ def test_vendas_nao_contam_o_frete_e_painel_mostra_os_dados(sacola):
     assert "529.982.247-25" in html and "wa.me/5511987654321" in html
     assert "Entrega SEDEX" in html and "R$ 31,18" in html
     assert "falta peso ou medida" in sacola.get("/admin/produtos").get_data(as_text=True)
+
+
+# [back-22-superfrete] comando que confere a conta
+def _conta(monkeypatch, app, usuario):
+    app.config.update(SHIPPING_PROVIDER="superfrete", SUPERFRETE_TOKEN="segredo-teste", SUPERFRETE_CONTATO="teste@example.com",
+                      LOJA_CEP="01153-000")
+    pedidos = []
+
+    def responde(req, timeout):
+        pedidos.append((req.get_method(), req.full_url))
+        if isinstance(usuario, Exception) and "user" in req.full_url:
+            raise usuario
+        dados = usuario if "user" in req.full_url else [{"id": 1, "name": "PAC", "price": 21.5, "delivery_time": 6}]
+        return io.BytesIO(json.dumps(dados).encode())
+    monkeypatch.setattr(shipping_service.urllib.request, "urlopen", responde)
+    return pedidos
+
+
+def test_conferir_superfrete_certo_sem_mostrar_dados(app, monkeypatch):
+    pedidos = _conta(monkeypatch, app, {"balance": 12.5, "document": "52998224725", "firstname": "Fulana"})
+    r = app.test_cli_runner().invoke(args=["conferir-superfrete"])
+    assert r.exit_code == 0 and "Saldo: R$ 12,50" in r.output and "PAC: R$ 21,50, 6 dias úteis" in r.output
+    assert not any(x in r.output for x in ("segredo-teste", "52998224725", "Fulana"))
+    assert [u.split("/api/v0/")[1] for _, u in pedidos] == ["user", "calculator"]  # nada que crie ou pague etiqueta
+
+
+def test_conferir_superfrete_token_recusado_e_config_vazia(app, monkeypatch):
+    _conta(monkeypatch, app, urllib.error.HTTPError("x", 401, "nao", {}, None))
+    r = app.test_cli_runner().invoke(args=["conferir-superfrete"])
+    assert r.exit_code == 1 and "token recusado" in r.output
+    app.config["LOJA_CEP"] = ""
+    r = app.test_cli_runner().invoke(args=["conferir-superfrete"])
+    assert r.exit_code == 1 and "[falta] LOJA_CEP" in r.output

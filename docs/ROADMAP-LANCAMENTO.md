@@ -36,6 +36,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] back-19-data-de-entrega: frete só no fechamento, com o dia previsto de chegada. Ficou em 3 dias úteis para postar.
 - [x] back-20-banco-da-demo: banco fixo na demonstração; os pedidos não somem mais.
 - [x] front-21-perguntas-frequentes: seção na Home, com link no rodapé e na página da peça. **Faltam os textos da Patricia:** trocar só a lista em `app/templates/shop/_perguntas.html`.
+- [x] back-22-superfrete: comando `flask conferir-superfrete` e o guia `docs/SUPERFRETE.md`. Falta a conta da Patricia.
+- [ ] back-23-etiqueta-no-painel: etiqueta e rastreio pelo painel (migration; espera o OK do Adauto).
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
