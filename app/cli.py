@@ -25,6 +25,17 @@ def register_cli(app):
         db.session.commit()
         click.echo(f"Admin {email} pronto.")
 
+    # [back-22-superfrete] Novo comando: confere a conta da SuperFrete sem gastar nada. Não mostra o token nem dados da conta.
+    @app.cli.command("conferir-superfrete")
+    def conferir_superfrete():
+        """Diz se o token, o CEP e o cálculo de frete da SuperFrete estão certos."""
+        from .services.shipping_service import ShippingService
+        linhas = ShippingService().conferir()
+        for ok, texto in linhas:
+            click.echo(("[ok]    " if ok else "[falta] ") + texto)
+        if not all(ok for ok, _ in linhas):
+            raise SystemExit(1)
+
     # [back-01-base-vitrine] Novo comando, só para a demonstração à cliente.
     # Cria as tabelas (se faltarem), as categorias, peças de exemplo com as fotos
     # de static/img/demo e alguns pedidos. Não roda em produção.

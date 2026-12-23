@@ -88,25 +88,59 @@ class ShippingService:
             peso, altura, largura, comprimento = self._box(i["product"])
             produtos.append({"quantity": i["quantity"], "weight": peso / 1000, "height": altura,
                              "width": largura, "length": comprimento})
-        pedido = urllib.request.Request(
-            self.config["SUPERFRETE_URL"].rstrip("/") + "/api/v0/calculator", method="POST",
-            data=json.dumps({"from": {"postal_code": origem}, "to": {"postal_code": cep},
-                             "services": self.config["SUPERFRETE_SERVICOS"],
-                             "options": {"own_hand": False, "receipt": False,
-                                         "insurance_value": 0, "use_insurance_value": False},
-                             "products": produtos}).encode(),
-            headers={"Authorization": "Bearer " + self.config["SUPERFRETE_TOKEN"],
-                     "User-Agent": f"PattyCPatto 1.0 ({self.config['SUPERFRETE_CONTATO']})",
-                     "Accept": "application/json", "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(pedido, timeout=TEMPO_LIMITE) as resposta:
-                dados = json.load(resposta)
+            dados = self._chamar("/api/v0/calculator", {  # [back-22-superfrete] antes o envio era montado aqui dentro
+                "from": {"postal_code": origem}, "to": {"postal_code": cep},
+                "services": self.config["SUPERFRETE_SERVICOS"],
+                "options": {"own_hand": False, "receipt": False, "insurance_value": 0, "use_insurance_value": False},
+                "products": produtos})
             # Serviço que não atende o trecho vem com erro ou sem preço: fica de fora.
             return [self._option(s) for s in dados if not s.get("error") and float(s.get("price") or 0) > 0]
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as erro:
             # Recusa (HTTPError) e tempo esgotado são OSError; resposta fora do formato cai nos outros.
             current_app.logger.error("Frete: a SuperFrete falhou (%s).", erro)
             raise ShippingError(INDISPONIVEL) from erro
+
+    # [back-22-superfrete] novo: um lugar só para falar com a SuperFrete. Com dados é POST, sem dados é GET.
+    def _chamar(self, caminho: str, dados: dict | None = None):
+        pedido = urllib.request.Request(
+            self.config["SUPERFRETE_URL"].rstrip("/") + caminho, method="POST" if dados else "GET",
+            data=json.dumps(dados).encode() if dados else None,
+            headers={"Authorization": "Bearer " + self.config["SUPERFRETE_TOKEN"],
+                     "User-Agent": f"PattyCPatto 1.0 ({self.config['SUPERFRETE_CONTATO']})",
+                     "Accept": "application/json", "Content-Type": "application/json"})
+        with urllib.request.urlopen(pedido, timeout=TEMPO_LIMITE) as resposta:
+            return json.load(resposta)
+
+    # [back-22-superfrete] novo: usado pelo comando "flask conferir-superfrete". Só lê: não cria nem paga etiqueta.
+    def conferir(self, cep_teste: str = "01310100") -> list[tuple[bool, str]]:
+        c = self.config
+        origem = re.sub(r"\D", "", c["LOJA_CEP"])
+        linhas = [(bool(c["SUPERFRETE_TOKEN"]), "SUPERFRETE_TOKEN preenchido"),
+                  ("@" in c["SUPERFRETE_CONTATO"], "SUPERFRETE_CONTATO com um e-mail"),
+                  (len(origem) == 8, "LOJA_CEP com 8 números")]
+        if not all(ok for ok, _ in linhas):
+            return linhas
+        ambiente = "de TESTE (etiqueta não vale)" if "sandbox" in c["SUPERFRETE_URL"] else "real"
+        try:
+            conta = self._chamar("/api/v0/user")
+            # Nome, CPF e e-mail da conta também vêm na resposta: não mostrar.
+            saldo = f"{float(conta.get('balance') or 0):.2f}".replace(".", ",")
+            linhas.append((True, f"Conta {ambiente} aceitou o token. Saldo: R$ {saldo}"))
+        except (OSError, ValueError, TypeError, AttributeError) as erro:
+            motivo = "token recusado" if getattr(erro, "code", None) in (401, 403) else type(erro).__name__
+            return linhas + [(False, f"A SuperFrete não respondeu direito ({motivo}). Confira se o token é do ambiente {ambiente}.")]
+        try:
+            caixa = type("Caixa", (), dict(zip(("weight_g", "height_cm", "width_cm", "length_cm"), CAIXA_PADRAO)))()
+            opcoes = self._superfrete(cep_teste, [{"product": caixa, "quantity": 1}])
+            linhas += [(True, f"{o['name']}: R$ {o['cents'] / 100:.2f}, {o['days']} dias úteis".replace(".", ",")) for o in opcoes]
+            if not opcoes:
+                linhas.append((False, "Nenhuma entrega voltou. Confira o LOJA_CEP."))
+        except ShippingError:
+            linhas.append((False, "O cálculo de frete falhou. Confira o LOJA_CEP."))
+        if self.is_demo:
+            linhas.append((False, "A loja ainda usa valores inventados: troque para SHIPPING_PROVIDER=superfrete."))
+        return linhas
 
     @staticmethod
     def _option(s) -> dict:
