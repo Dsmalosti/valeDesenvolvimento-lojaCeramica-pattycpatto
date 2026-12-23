@@ -273,6 +273,43 @@ p { margin: 0; }
 .g-par { display: flex; flex-direction: column; gap: 12px; flex: none; height: 100%; }
 .g-par figure { height: calc(50% - 6px); aspect-ratio: 4/3; }
 
+/* [front-21] Perguntas frequentes: cada pergunta é uma plaquinha de argila crua; ao abrir, o esmalte
+   da amostra escorre e cobre a plaquinha inteira. */
+.perguntas { padding: var(--respiro) var(--margem) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; }
+/* A foto acompanha a lista quando ela cresce com as respostas abertas */
+.perguntas__lado { position: sticky; top: 104px; align-self: start; display: grid; gap: 32px; }
+.perguntas__lado img { height: 524px; width: 100%; object-fit: cover; border-radius: var(--raio); }
+.perguntas__lista { display: grid; gap: 8px; align-content: start; }
+.pergunta { --cor: var(--agua); --tom: var(--agua-claro); position: relative; isolation: isolate; overflow: hidden; background: var(--papel-2); border-radius: var(--raio); }
+.pergunta:nth-child(3n+2) { --cor: var(--petroleo); --tom: var(--petroleo-claro); }
+.pergunta:nth-child(3n+3) { --cor: var(--caramelo); --tom: var(--caramelo-claro); }
+.pergunta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tom); transform: scaleX(0); transform-origin: left; transition: transform .28s ease-out; }
+.pergunta[open]::before { transform: none; }
+.pergunta summary { display: flex; align-items: center; gap: 20px; min-height: 76px; padding: 14px 24px 14px 18px; list-style: none; cursor: pointer; }
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary:focus-visible { outline-offset: -3px; }
+.pergunta h3 { flex: 1; font-size: clamp(1.25rem, 1.8vw, 1.625rem); line-height: 1.15; }
+.pergunta__placa { flex: none; width: 28px; height: 44px; border-radius: var(--raio); background: var(--cor); transition: transform .28s ease-out; }
+.pergunta summary:hover .pergunta__placa { transform: rotate(-6deg); }
+.pergunta__sinal { position: relative; flex: none; width: 18px; height: 18px; }
+.pergunta__sinal::before, .pergunta__sinal::after { content: ""; position: absolute; inset: 8px 0; background: currentColor; transition: transform .25s ease-out; }
+.pergunta__sinal::after { transform: rotate(90deg); }
+.pergunta[open] .pergunta__sinal::after { transform: none; }
+.pergunta > p { padding: 0 62px 26px 66px; max-width: 72ch; }
+/* Abre deslizando nos navegadores que já sabem fazer isso; nos outros, abre direto */
+@supports (interpolate-size: allow-keywords) {
+  .pergunta { interpolate-size: allow-keywords; }
+  .pergunta::details-content { height: 0; overflow: hidden; transition: height .28s ease-out, content-visibility .28s allow-discrete; }
+  .pergunta[open]::details-content { height: auto; }
+}
+@media (max-width: 900px) {
+  .perguntas { grid-template-columns: 1fr; gap: 28px; }
+  .perguntas__lado { position: static; }
+  .perguntas__lado img { display: none; }
+  .pergunta summary { gap: 14px; padding: 14px 16px 14px 12px; }
+  .pergunta > p { padding: 0 16px 22px 54px; }
+}
+
 /* Contato: chamada em caramelo claro com o logo e o botão do WhatsApp; ao lado, quatro cartões
    nas cores da marca. No celular, tudo empilha. */
 .contato { margin: var(--respiro) var(--margem) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; }

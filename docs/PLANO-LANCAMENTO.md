@@ -57,11 +57,14 @@ Hoje o site **não envia nenhum**, embora a tela do pedido prometa. Os previstos
 2. `back-18-compra-aprovada`: tela e animação de compra aprovada. **Feito.**
 3. `back-19-data-de-entrega`: frete só no fechamento, com o dia de chegada. **Feito**, com 3 dias úteis para postar (decisão do Adauto).
 4. `back-20-banco-da-demo`: banco fixo na demonstração da Vercel. **Feito.**
-5. `back-21-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
-6. `back-22-emails`: os cinco e-mails.
-7. `back-23-rastreio-e-area-da-cliente`: código no painel, meus pedidos (**migration**).
-8. `back-24-seguranca`: senha, login, logout, privacidade e trocas.
-6. Publicação definitiva com domínio e uma compra real de teste.
+5. `front-21-perguntas-frequentes`: seção na Home, com textos provisórios até a Patricia mandar os dela. **Feito.**
+6. `back-22-superfrete`: comando que confere a conta da SuperFrete. **Feito.**
+7. `back-23-etiqueta-no-painel`: etiqueta e rastreio pelo painel (**migration, espera o OK do Adauto**; fora da proposta).
+8. `back-24-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
+9. `back-25-emails`: os cinco e-mails.
+10. `back-26-rastreio-e-area-da-cliente`: código no painel, meus pedidos (**migration**).
+11. `back-27-seguranca`: senha, login, logout, privacidade e trocas.
+12. Publicação definitiva com domínio e uma compra real de teste.
 
 ## O que pedir à Patricia
 
