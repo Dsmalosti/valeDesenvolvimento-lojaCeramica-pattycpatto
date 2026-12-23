@@ -1,0 +1,33 @@
+{# [front-21] Perguntas frequentes.
+   PARA TROCAR: mexa só na lista abaixo. Cada linha é ("pergunta", "resposta"),
+   na ordem em que aparece na tela. A cor da plaquinha se ajusta sozinha.
+   PROVISÓRIO: textos de exemplo até a Patricia mandar os dela. #}
+{% set perguntas = [
+  ("Em quanto tempo meu pedido chega?",
+   "Depois do pagamento, a Patricia embala e posta em até " ~ config.DIAS_PARA_POSTAR ~ " dias úteis. A data prevista de chegada aparece quando você informa o CEP, antes de pagar."),
+  ("Quanto custa o frete?",
+   "Depende do seu CEP e do peso das peças. No fechamento do pedido você vê o valor de cada entrega e escolhe a que preferir. Enviamos para todo o Brasil."),
+  ("E se uma peça chegar quebrada?",
+   "Mande uma foto pelo WhatsApp assim que abrir a caixa. A Patricia combina com você a solução."),
+  ("Posso desistir da compra?",
+   "Pode. Você tem 7 dias, contados do recebimento, para desistir e receber de volta o que pagou, com o frete. Avise pelo WhatsApp."),
+  ("Pode ir à lava-louças e ao micro-ondas?",
+   "As peças de mesa, sim. Nas biojoias, evite água e perfume direto."),
+  ("Dá para encomendar uma peça?",
+   "Conte sua ideia para a Patricia no WhatsApp. Ela diz o que dá para fazer e em quanto tempo fica pronto."),
+] %}
+<section class="perguntas" id="perguntas" aria-labelledby="t-perguntas">
+  <div class="perguntas__lado">
+    <h2 class="secao__titulo" id="t-perguntas" data-entra>Perguntas frequentes</h2>
+    <img src="{{ url_for('static', filename='img/demo/sobre-esmalte.webp') }}" alt="Potes de esmalte no ateliê" width="1067" height="1600" loading="lazy">
+  </div>
+  <div class="perguntas__lista">
+    {# <details> abre e fecha sozinho, sem JavaScript, e funciona no teclado. A primeira já vem aberta. #}
+    {% for pergunta, resposta in perguntas %}
+    <details class="pergunta" {% if loop.first %}open{% endif %}>
+      <summary><span class="pergunta__placa" aria-hidden="true"></span><h3>{{ pergunta }}</h3><span class="pergunta__sinal" aria-hidden="true"></span></summary>
+      <p>{{ resposta }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>

@@ -48,6 +48,7 @@
       <div><dt>Envio</dt><dd>Embalada peça a peça, para todo o Brasil</dd></div>
     </dl>
     <p class="duvida"><a class="link-seta" href="https://wa.me/{{ loja.whatsapp }}?text={{ ('Olá, Patricia! Tenho uma dúvida sobre ' ~ product.name)|urlencode }}">Dúvida sobre a peça? Fale no WhatsApp <span aria-hidden="true">→</span></a></p>
+    <p class="duvida"><a class="link-seta" href="{{ url_for('shop.index') }}#perguntas">Entrega, troca e cuidados <span aria-hidden="true">→</span></a></p>{# [front-21] #}
   </div>
 </article>
 
