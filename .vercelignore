@@ -4,6 +4,7 @@
 !/app
 !/config.py
 !/index.py
+!/migrations
 !/vercel.json
 !/requirements.txt
 !/.python-version

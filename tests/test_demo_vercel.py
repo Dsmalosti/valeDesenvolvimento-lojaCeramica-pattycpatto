@@ -15,6 +15,8 @@ assert fotos, "loja sem fotos"
 assert c.get(fotos[0]).status_code == 200
 assert c.get("/static/uploads/products/..%2Fdemo.db").status_code == 404
 assert c.get("/static/css/style.css").status_code == 200
+sumiu = c.get("/static/uploads/products/foto-que-sumiu.webp")  # [back-20] textura no lugar de imagem quebrada
+assert sumiu.status_code == 200 and sumiu.mimetype == "image/webp"
 print("ok")
 """
 
@@ -35,3 +37,19 @@ def test_vercel_recusa_chave_padrao(tmp_path):
     r = rodar(tmp_path / "demo", SECRET_KEY="dev-inseguro")
     assert r.returncode != 0
     assert "SECRET_KEY" in r.stderr
+
+
+# [back-20-banco-da-demo]
+def endereco(**extra):
+    codigo = "from config import DemoConfig as c; print(c.SQLALCHEMY_DATABASE_URI)"
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=RAIZ, env={**os.environ, **extra}, capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def test_demo_usa_postgres_quando_existe():
+    assert endereco(DATABASE_URL="postgres://u:s@servidor/banco?sslmode=require") == \
+        "postgresql+psycopg://u:s@servidor/banco?sslmode=require"
+
+
+def test_demo_nunca_usa_o_sqlite_de_quem_programa():
+    assert endereco(DATABASE_URL="sqlite:///loja.db").endswith("demo.db")

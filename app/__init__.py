@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, send_from_directory  # [back-06-demo-vercel] + send_from_directory
+from flask import Flask, abort, send_from_directory  # [back-06-demo-vercel] + send_from_directory  [back-20-banco-da-demo] + abort
 
 from config import config_by_name
 from .extensions import db, migrate, login_manager, csrf
@@ -22,6 +22,12 @@ def create_app(config_name: str = "development") -> Flask:
             # Mesmo endereço que os templates já usam, mas lendo as fotos da pasta temporária.
             @app.route("/static/uploads/products/<path:nome>")
             def foto_demo(nome):
+                # [back-20-banco-da-demo] a foto enviada pelo painel some quando o servidor desliga, mas a peça agora
+                # continua no banco: mostra a textura de argila em vez de imagem quebrada.
+                if not os.path.isfile(os.path.join(app.config["UPLOAD_FOLDER"], os.path.basename(nome))):
+                    if os.path.basename(nome) != nome:
+                        abort(404)
+                    return send_from_directory(os.path.join(app.static_folder, "img", "demo"), "textura-argila.webp")
                 return send_from_directory(app.config["UPLOAD_FOLDER"], nome, max_age=3600)
 
         @app.after_request

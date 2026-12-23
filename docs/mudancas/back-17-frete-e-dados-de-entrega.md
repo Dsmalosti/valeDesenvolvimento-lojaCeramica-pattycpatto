@@ -32,7 +32,7 @@ Nenhuma dependência nova: a consulta usa a `urllib`, que já vem no Python.
 - O navegador só manda o CEP e qual entrega foi escolhida. O preço sai sempre do servidor.
 - A cotação fica guardada na sessão por 30 minutos e só vale para o mesmo CEP e a mesma sacola.
 - O token da SuperFrete fica no `.env`, nunca no site.
-- CPF é dado pessoal: aparece só no painel. Precisa entrar na política de privacidade (back-23).
+- CPF é dado pessoal: aparece só no painel. Precisa entrar na política de privacidade (back-24).
 
 ## Para ligar o frete real
 
