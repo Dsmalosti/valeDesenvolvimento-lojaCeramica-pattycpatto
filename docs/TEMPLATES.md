@@ -37,7 +37,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/carrinho/` | `cart.view` | `cart/cart.html` | `items`, `total_cents` |
 | `POST /carrinho/adicionar/<id>` | `cart.add` | redireciona para a sacola | |
 | `POST /carrinho/atualizar/<id>` | `cart.update` | redireciona para a sacola | campo `quantity` |
-| `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `address`), `items`, `total_cents` |
+| `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `cep`, `street`, `number`, `complement`, `district`, `city`, `state`), `items`, `total_cents` |
 | `/checkout/pedido/<id>` | `checkout.result` | `checkout/result.html` | `order` |
 | `/conta/entrar` | `auth.login` | `auth/login.html` | `form` (`email`, `password`) |
 | `/conta/cadastro` | `auth.register` | `auth/register.html` | `form` (`name`, `email`, `password`) |

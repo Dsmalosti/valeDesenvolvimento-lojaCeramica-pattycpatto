@@ -9,7 +9,7 @@ def test_vitrine_lista_produto(client):
 def test_compra_com_pagamento_fake_baixa_estoque(client, app):
     client.post("/carrinho/adicionar/1", data={"quantity": 2})
     resp = client.post("/checkout/", data={
-        "name": "Maria", "email": "maria@exemplo.com", "address": "Rua A, 1"})
+        "name": "Maria", "email": "maria@exemplo.com", "cep": "11010-000", "street": "Rua A", "number": "1", "district": "Centro", "city": "Santos", "state": "SP"})  # [back-16] antes: um campo address
     assert resp.status_code == 302 and "/pagamentos/fake/" in resp.location
 
     client.post(resp.location)  # aprova no gateway simulado

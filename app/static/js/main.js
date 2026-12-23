@@ -242,6 +242,47 @@
     });
   });
 
+  /* [back-16] Endereço no checkout: o CEP preenche rua, bairro, cidade e estado.
+     Usa o ViaCEP (gratuito, sem cadastro); só o CEP sai do site. Se ele falhar, a pessoa digita normalmente. */
+  $$('form[data-endereco]').forEach(form => {
+    const campo = n => form.elements[n], cep = campo('cep'), aviso = $('[data-aviso]', form);
+    const dizer = (texto, ruim) => { aviso.textContent = texto; aviso.classList.toggle('ruim', !!ruim); };
+    let ultimo = '';
+    const buscar = async () => {
+      const d = cep.value.replace(/\D/g, '').slice(0, 8);
+      cep.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+      if (d.length < 8) { ultimo = ''; return; }
+      if (d === ultimo) return;
+      ultimo = d;
+      try { sessionStorage.setItem('cep', cep.value); } catch (e) { /* navegação privada */ }
+      dizer('Procurando o endereço…');
+      const corta = new AbortController(), tempo = setTimeout(() => corta.abort(), 6000);
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${d}/json/`, { signal: corta.signal });
+        if (!r.ok) throw new Error(r.status);
+        const e = await r.json();
+        if (d !== ultimo) return;                       // a pessoa já digitou outro CEP
+        if (e.erro) { dizer('Não achamos esse CEP. Confira os números ou preencha abaixo.', true); return; }
+        campo('street').value = e.logradouro || '';     // cidade pequena pode ter um CEP só, sem rua
+        campo('district').value = e.bairro || '';
+        campo('city').value = e.localidade || '';
+        campo('state').value = e.uf || '';
+        dizer(e.logradouro ? 'Endereço encontrado. Falta o número.' : 'Cidade encontrada. Complete a rua e o bairro.');
+        if (form.contains(document.activeElement)) (e.logradouro ? campo('number') : campo('street')).focus();
+      } catch (erro) {
+        if (d === ultimo) dizer('Não deu para buscar agora. Preencha o endereço abaixo.', true);
+      } finally { clearTimeout(tempo); }
+    };
+    cep.addEventListener('input', buscar);
+    // Já calculou o frete na sacola? O CEP vem de lá. Espera a página abrir: ao voltar de uma peça,
+    // o navegador devolve o que a pessoa tinha digitado, e isso não pode ser trocado.
+    window.addEventListener('pageshow', () => setTimeout(() => {
+      if (cep.value || campo('street').value) return;
+      try { cep.value = sessionStorage.getItem('cep') || ''; } catch (e) { /* navegação privada */ }
+      if (cep.value) buscar();
+    }));
+  });
+
   /* Frete na sacola: demonstração até a SuperFrete ser ligada no backend */
   $$('[data-frete]').forEach(caixa => {
     const cep = $('input', caixa), btn = $('button', caixa), opcoes = $('.frete__opcoes', caixa);
@@ -251,6 +292,7 @@
     btn.addEventListener('click', () => {
       const d = cep.value.replace(/\D/g, '');
       if (d.length !== 8) { cep.focus(); cep.setCustomValidity('Digite os 8 números do CEP'); cep.reportValidity(); cep.setCustomValidity(''); return; }
+      try { sessionStorage.setItem('cep', cep.value); } catch (e) { /* [back-16] leva o CEP para o checkout */ }
       const base = 1890 + (+d[0]) * 160;
       const ops = [['PAC', base, 6 + (+d[0] % 4)], ['SEDEX', Math.round(base * 1.65), 2 + (+d[0] % 2)]];
       opcoes.innerHTML = ops.map(([n, v, dias], i) =>

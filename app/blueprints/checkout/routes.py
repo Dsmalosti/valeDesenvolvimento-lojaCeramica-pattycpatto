@@ -26,7 +26,7 @@ def start():
         try:
             order = OrderService().create_from_cart(
                 items, {"name": form.name.data, "email": form.email.data,
-                        "address": form.address.data},
+                        "address": form.endereco},  # [back-16-endereco-e-previa] antes: form.address.data
                 user=current_user if current_user.is_authenticated else None,
             )
         except OutOfStockError as exc:
