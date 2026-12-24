@@ -19,6 +19,26 @@ class Config:
     MERCADOPAGO_WEBHOOK_SECRET = os.getenv("MERCADOPAGO_WEBHOOK_SECRET", "")
     BASE_URL = os.getenv("BASE_URL", "http://localhost:5000")
 
+    # [back-17-frete-e-dados-de-entrega] novo: frete. "fake" = valores inventados; "superfrete" = valores reais.
+    SHIPPING_PROVIDER = os.getenv("SHIPPING_PROVIDER", "fake")
+    SUPERFRETE_TOKEN = os.getenv("SUPERFRETE_TOKEN", "")
+    SUPERFRETE_URL = os.getenv("SUPERFRETE_URL", "https://api.superfrete.com")  # testes: https://sandbox.superfrete.com
+    SUPERFRETE_CONTATO = os.getenv("SUPERFRETE_CONTATO", "")  # e-mail técnico que a SuperFrete exige em cada consulta
+    SUPERFRETE_SERVICOS = os.getenv("SUPERFRETE_SERVICOS", "1,2")  # 1 PAC, 2 SEDEX, 17 Mini Envios
+    LOJA_CEP = os.getenv("LOJA_CEP", "")  # de onde os pacotes saem
+    # [back-23-etiqueta-no-painel] novo: quem envia (vai impresso na etiqueta) e o segredo dos avisos de rastreio. Ficam só no servidor.
+    REMETENTE_NOME = os.getenv("REMETENTE_NOME", "")
+    REMETENTE_RUA = os.getenv("REMETENTE_RUA", "")
+    REMETENTE_NUMERO = os.getenv("REMETENTE_NUMERO", "")
+    REMETENTE_COMPLEMENTO = os.getenv("REMETENTE_COMPLEMENTO", "")
+    REMETENTE_BAIRRO = os.getenv("REMETENTE_BAIRRO", "")
+    REMETENTE_CIDADE = os.getenv("REMETENTE_CIDADE", "")
+    REMETENTE_ESTADO = os.getenv("REMETENTE_ESTADO", "").upper()
+    REMETENTE_DOCUMENTO = os.getenv("REMETENTE_DOCUMENTO", "")  # CPF ou CNPJ; vazio = o da conta SuperFrete
+    SUPERFRETE_WEBHOOK_SECRET = os.getenv("SUPERFRETE_WEBHOOK_SECRET", "")
+    # [back-19-data-de-entrega] novo: dias úteis que a Patricia leva para embalar e postar. Entra na data prevista de chegada.
+    DIAS_PARA_POSTAR = int(os.getenv("DIAS_PARA_POSTAR") or 3)
+
     # [back-01-base-vitrine] Dados da loja usados no topo, rodapé e botão de WhatsApp.
     # Antes não existia: o nome "Cerâmica Pat" estava escrito direto no base.html.
     LOJA = {
@@ -41,11 +61,14 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     PAYMENT_PROVIDER = "fake"
+    SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
 
 
 class ProductionConfig(Config):
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
+    # [back-17-frete-e-dados-de-entrega] no site de verdade nunca cobrar frete inventado por esquecimento
+    SHIPPING_PROVIDER = os.getenv("SHIPPING_PROVIDER", "superfrete")
 
 
 # [back-05-deploy-render] novo: site de demonstração publicado (Render grátis).
@@ -54,11 +77,21 @@ class ProductionConfig(Config):
 class DemoConfig(ProductionConfig):
     DEMO = True
     PAYMENT_PROVIDER = "fake"
+    SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
     # [back-06-demo-vercel] antes o banco ficava sempre em instance/ e as fotos em static/uploads.
     # A Vercel só deixa gravar na pasta temporária: o index.py informa qual é em DEMO_PASTA.
     DEMO_PASTA = os.getenv("DEMO_PASTA", "")
     SQLALCHEMY_DATABASE_URI = "sqlite:///" + os.path.join(
         DEMO_PASTA or os.path.join(BASE_DIR, "instance"), "demo.db").replace("\\", "/")
+    # [back-20-banco-da-demo] novo: com um Postgres na DATABASE_URL, a demonstração guarda tudo lá.
+    # Só aceita Postgres, para nunca usar por engano o banco SQLite do computador de quem programa.
+    _banco = os.getenv("DATABASE_URL", "")
+    if _banco.startswith(("postgres://", "postgresql://")):
+        SQLALCHEMY_DATABASE_URI = "postgresql+psycopg://" + _banco.split("://", 1)[1]
+        # O banco grátis dorme quando ninguém usa: pre_ping refaz a conexão que caiu.
+        # prepare_threshold=None: necessário com o agrupador de conexões da Neon.
+        SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 240,
+                                     "connect_args": {"prepare_threshold": None, "connect_timeout": 10}}
     if DEMO_PASTA:
         UPLOAD_FOLDER = os.path.join(DEMO_PASTA, "fotos")
 

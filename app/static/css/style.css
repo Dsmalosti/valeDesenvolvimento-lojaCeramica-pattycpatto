@@ -273,6 +273,43 @@ p { margin: 0; }
 .g-par { display: flex; flex-direction: column; gap: 12px; flex: none; height: 100%; }
 .g-par figure { height: calc(50% - 6px); aspect-ratio: 4/3; }
 
+/* [front-21] Perguntas frequentes: cada pergunta é uma plaquinha de argila crua; ao abrir, o esmalte
+   da amostra escorre e cobre a plaquinha inteira. */
+.perguntas { padding: var(--respiro) var(--margem) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; }
+/* A foto acompanha a lista quando ela cresce com as respostas abertas */
+.perguntas__lado { position: sticky; top: 104px; align-self: start; display: grid; gap: 32px; }
+.perguntas__lado img { height: 524px; width: 100%; object-fit: cover; border-radius: var(--raio); }
+.perguntas__lista { display: grid; gap: 8px; align-content: start; }
+.pergunta { --cor: var(--agua); --tom: var(--agua-claro); position: relative; isolation: isolate; overflow: hidden; background: var(--papel-2); border-radius: var(--raio); }
+.pergunta:nth-child(3n+2) { --cor: var(--petroleo); --tom: var(--petroleo-claro); }
+.pergunta:nth-child(3n+3) { --cor: var(--caramelo); --tom: var(--caramelo-claro); }
+.pergunta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tom); transform: scaleX(0); transform-origin: left; transition: transform .28s ease-out; }
+.pergunta[open]::before { transform: none; }
+.pergunta summary { display: flex; align-items: center; gap: 20px; min-height: 76px; padding: 14px 24px 14px 18px; list-style: none; cursor: pointer; }
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary:focus-visible { outline-offset: -3px; }
+.pergunta h3 { flex: 1; font-size: clamp(1.25rem, 1.8vw, 1.625rem); line-height: 1.15; }
+.pergunta__placa { flex: none; width: 28px; height: 44px; border-radius: var(--raio); background: var(--cor); transition: transform .28s ease-out; }
+.pergunta summary:hover .pergunta__placa { transform: rotate(-6deg); }
+.pergunta__sinal { position: relative; flex: none; width: 18px; height: 18px; }
+.pergunta__sinal::before, .pergunta__sinal::after { content: ""; position: absolute; inset: 8px 0; background: currentColor; transition: transform .25s ease-out; }
+.pergunta__sinal::after { transform: rotate(90deg); }
+.pergunta[open] .pergunta__sinal::after { transform: none; }
+.pergunta > p { padding: 0 62px 26px 66px; max-width: 72ch; }
+/* Abre deslizando nos navegadores que já sabem fazer isso; nos outros, abre direto */
+@supports (interpolate-size: allow-keywords) {
+  .pergunta { interpolate-size: allow-keywords; }
+  .pergunta::details-content { height: 0; overflow: hidden; transition: height .28s ease-out, content-visibility .28s allow-discrete; }
+  .pergunta[open]::details-content { height: auto; }
+}
+@media (max-width: 900px) {
+  .perguntas { grid-template-columns: 1fr; gap: 28px; }
+  .perguntas__lado { position: static; }
+  .perguntas__lado img { display: none; }
+  .pergunta summary { gap: 14px; padding: 14px 16px 14px 12px; }
+  .pergunta > p { padding: 0 16px 22px 54px; }
+}
+
 /* Contato: chamada em caramelo claro com o logo e o botão do WhatsApp; ao lado, quatro cartões
    nas cores da marca. No celular, tudo empilha. */
 .contato { margin: var(--respiro) var(--margem) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; }
@@ -414,11 +451,8 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .resumo__nome small { display: block; margin-top: 2px; font-size: var(--t-5); color: var(--cafe-suave); }
 .resumo__mudar { margin-top: 8px; }
 .resumo__mudar a { display: inline-block; padding: 12px 0; }
-.frete { margin: 16px 0; }
-.frete__campo { display: flex; gap: 8px; }
-.frete__campo input { flex: 1; }
 .frete__opcoes { display: grid; gap: 6px; margin-top: 10px; }
-.frete__opcoes label { display: flex; justify-content: space-between; gap: 10px; padding: 12px; border-radius: var(--raio); background: var(--papel); cursor: pointer; font-size: .9375rem; animation: entra .4s var(--suave) both; }
+.frete__opcoes label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 12px; border-radius: var(--raio); background: var(--papel); cursor: pointer; font-size: .9375rem; animation: entra .4s var(--suave) both; }
 .frete__opcoes label:nth-child(2) { animation-delay: .07s; }
 .frete__nota { font-size: var(--t-5); color: var(--cafe-suave); margin-top: 8px; }
 .resumo .botao { margin-top: 20px; }
@@ -426,12 +460,24 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 /* Formulários */
 .campo { display: block; margin-bottom: 18px; }
 .campo > span { display: block; font-weight: 500; margin-bottom: 6px; }
-.campo input, .campo textarea, .campo select, .frete__campo input {
+.campo input, .campo textarea, .campo select {
   width: 100%; min-height: 52px; padding: 12px 16px; border: 2px solid transparent; border-radius: var(--raio);
   background: var(--branco); color: var(--cafe); font: 16px/1.4 var(--sans); transition: border-color .2s, background-color .2s;
 }
 .campo textarea { min-height: 120px; resize: vertical; }
-.campo input:focus, .campo textarea:focus, .campo select:focus, .frete__campo input:focus { outline: 0; border-color: var(--petroleo); }
+.campo input:focus, .campo textarea:focus, .campo select:focus { outline: 0; border-color: var(--petroleo); }
+.frete__opcoes:empty, .frete__nota:empty { display: none; }
+.frete__opcoes label small { display: block; color: var(--cafe-suave); }
+.frete__opcoes input { width: 20px; height: 20px; margin: 0; accent-color: var(--petroleo); }
+.frete__opcoes label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--petroleo); }
+.frete__nota.ruim { color: #9b2c2c; }
+/* [back-17] entrega, CPF e celular no checkout */
+.entrega { border: 0; padding: 0; margin: 18px 0 28px; min-width: 0; }
+.entrega legend { font-family: var(--serif); font-size: 1.75rem; line-height: 1.2; padding: 0; }
+.entrega .frete__opcoes label { background: var(--branco); }
+.lado { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
+.lado__nota { margin: -8px 0 0; }
+@media (max-width: 480px) { .lado { grid-template-columns: 1fr; } }
 /* [back-16] o navegador pintava de azul o campo que ele preenche sozinho: mantém as cores do site */
 .campo input:-webkit-autofill, .campo select:-webkit-autofill { -webkit-text-fill-color: var(--cafe); box-shadow: inset 0 0 0 60px var(--branco); }
 .campo input[aria-invalid="true"], .campo select[aria-invalid="true"] { border-color: #9b2c2c; }
@@ -450,7 +496,6 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
   .endereco > .endereco__cidade { grid-column: span 4; }
   .endereco__cep { grid-template-columns: 1fr; }
   .endereco__aviso { margin: -8px 0 18px; min-height: 0; }
-  form[data-endereco] .botao { width: 100%; }
 }
 .erro { display: block; color: #9b2c2c; font-size: .9375rem; margin-top: 6px; }
 .forms-conta { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100svh - 76px); }
@@ -582,3 +627,78 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 
 /* [front-13-menu-principal] Celular muito estreito (320 px): o topo passava 24 px da tela */
 @media (max-width: 340px) { .topo { gap: 2px; padding-inline: 10px; } .topo .marca { column-gap: 8px; } .topo .marca img { width: 36px; height: 36px; } .topo .marca b { font-size: 1.1rem; } }
+
+/* ---------- [back-18] Compra aprovada ---------- */
+.aprovado { --esmalte: var(--petroleo); padding-bottom: var(--respiro); }
+.aprovado__faixa { position: relative; isolation: isolate; padding: 56px var(--margem) 44px; text-align: center; color: var(--branco); }
+.aprovado__esmalte { position: absolute; inset: 0; z-index: -1; background: var(--esmalte); transform-origin: top; }
+.aprovado__esmalte svg { position: absolute; left: 0; top: calc(100% - 1px); width: 100%; height: clamp(28px, 4vw, 56px); fill: var(--esmalte); }
+.aprovado__disco { width: clamp(112px, 12vw, 152px); height: auto; display: block; margin: 0 auto 24px; }
+.aprovado__disco .argila { fill: var(--caramelo-claro); }
+.aprovado__disco .banho { fill: var(--agua); transform: translate(0, -8px); }
+.aprovado__disco .certo { fill: none; stroke: var(--branco); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.aprovado h1 { font-size: var(--t-1); line-height: 1; }
+.aprovado__faixa p { margin-top: 14px; font-size: 1.125rem; }
+.aprovado__corpo { max-width: 1040px; margin: 0 auto; padding: clamp(64px, 8vw, 96px) var(--margem) 0; }
+.aprovado__corpo .testes { height: 28px; }
+.aprovado__blocos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-top: 12px; }
+.aprovado__bloco { background: var(--branco); border-radius: var(--raio); padding: clamp(22px, 3vw, 36px); }
+.aprovado__bloco--agua { background: var(--agua-claro); }
+.aprovado__bloco h2 { font-size: 1.75rem; margin-bottom: 18px; }
+.aprovado__bloco .resumo__peca:hover { background: none; }
+.aprovado__bloco .botao { margin-top: 28px; }
+.aprovado__zap { display: block; width: fit-content; margin-top: 8px; padding: 12px 0; }
+.passos { list-style: none; margin: 0; padding: 0; }
+.passos li { position: relative; padding: 0 0 22px 40px; }
+.passos li:last-child { padding-bottom: 0; }
+.passos li::before { content: ""; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--branco); z-index: 1; }
+.passos li.feito::before { background: var(--petroleo); box-shadow: inset 0 0 0 6px var(--petroleo), inset 0 0 0 11px var(--branco); }
+.passos li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 20px; bottom: -4px; width: 4px; background: var(--branco); transform-origin: top; }
+.passos li.feito::after { background: var(--petroleo); }
+.passos b { display: block; font-weight: 600; }
+.passos span { display: block; font-size: .9375rem; }
+
+/* A animação: 1) o esmalte escorre; 2) o disco entra e mergulha; 3) o certo é riscado; 4) as plaquinhas se espalham;
+   5) os blocos sobem. Tudo em menos de 3 segundos, e o título aparece logo no começo. */
+.festa .aprovado__esmalte { animation: esmalte-desce .75s var(--suave) both; }
+.festa .aprovado__disco { animation: disco-entra .6s .25s var(--mola) both; }
+.festa .aprovado__disco .banho { animation: banho-sobe .9s .6s cubic-bezier(.4, 0, .2, 1) both; }
+.festa .aprovado__disco .certo { animation: risca .4s 1.35s var(--suave) both; }
+.festa .aprovado h1 { animation: entra .6s .45s var(--suave) both; }
+.festa .aprovado__faixa p { animation: entra .6s .6s var(--suave) both; }
+.festa .aprovado__corpo .testes span { animation: plaquinha 1s calc(1.45s + var(--n) * 25ms) cubic-bezier(.25, .6, .3, 1) both; }
+.festa .aprovado__bloco { animation: entra .6s calc(1.5s + var(--i) * 120ms) var(--suave) both; }
+.festa .aprovado__bloco .resumo__peca, .festa .passos li { animation: entra .5s calc(1.75s + var(--i) * 110ms) var(--suave) both; }
+.festa .passos li.feito::after { animation: cresce .6s 2.1s var(--suave) both; }
+@keyframes esmalte-desce { from { transform: translateY(-110%); } to { transform: none; } }
+@keyframes disco-entra { from { opacity: 0; transform: translateY(-40px) scale(.6) rotate(-24deg); } to { opacity: 1; transform: none; } }
+@keyframes banho-sobe { from { transform: translate(-50px, 124px); } to { transform: translate(0, -8px); } }
+@keyframes risca { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+/* cada plaquinha nasce atrás do disco (o meio da fila), abre no ar e pousa no seu lugar */
+@keyframes plaquinha {
+  from { opacity: 0; transform: translate(calc((4.5 - var(--n)) * (100% + 6px)), -330px) rotate(0) scale(.3); }
+  12% { opacity: 1; }
+  45% { transform: translate(calc((4.5 - var(--n)) * 30%), calc(-360px + (var(--n) - 4.5) * (var(--n) - 4.5) * 8px)) rotate(calc((var(--n) - 4.5) * 50deg)) scale(.8); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cresce { from { transform: scaleY(0); } to { transform: none; } }
+
+/* ---------- [back-19] Fechamento: frete só no checkout, com o dia de chegada ---------- */
+.resumo__desconto { color: #2f6f52; }
+.frete__opcoes label > b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barra-pagar { display: none; }
+@media (max-width: 980px) {
+  .resumo__pagar { display: none; }
+  .barra-pagar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 12px var(--margem) calc(12px + env(safe-area-inset-bottom)); background: var(--branco);
+    box-shadow: 0 -8px 24px rgba(59, 50, 48, .12);
+  }
+  .barra-pagar b { display: block; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .barra-pagar small { display: block; font-size: var(--t-5); color: var(--cafe-suave); }
+  .barra-pagar .botao { flex: none; padding-inline: 16px; white-space: nowrap; }
+  body:has(.barra-pagar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }  /* o fim do rodapé não fica atrás da barra */
+  body:has(.barra-pagar) .zap { bottom: calc(96px + env(safe-area-inset-bottom)); }  /* não cobre o botão de pagar */
+  .campo input, .campo select, .entrega input { scroll-margin-bottom: 110px; }       /* o campo em uso não fica atrás da barra */
+}

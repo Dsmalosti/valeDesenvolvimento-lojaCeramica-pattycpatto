@@ -1,15 +1,21 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import render_field %}
-{% from "_macros.html" import foto_url %}
+{% from "_macros.html" import foto_url, linhas_pecas %}
 {% block title %}Finalizar compra · {{ loja.nome }}{% endblock %}
 {% block content %}
 <section class="pagina" aria-labelledby="titulo">
   <h1 id="titulo" data-entra>Finalizar compra</h1>
   <div class="sacola">
-    <form method="post" data-entra style="--i:1" data-endereco>
+    <form method="post" data-entra style="--i:1" data-endereco id="fechar">
       {{ form.hidden_tag() }}
       {{ render_field(form.name, autocomplete="name") }}
       {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+      {# [back-17] novos: CPF e celular #}
+      <div class="lado">
+        {{ render_field(form.cpf, placeholder="000.000.000-00", inputmode="numeric", maxlength="14", data_mascara="cpf") }}
+        {{ render_field(form.phone, placeholder="(11) 90000-0000", type="tel", autocomplete="tel-national", data_mascara="celular") }}
+      </div>
+      <p class="frete__nota lado__nota">Os Correios exigem o CPF na declaração de envio. O celular é para falar com você sobre a entrega.</p>
       {# [back-16] antes: uma caixa de texto só para o endereço inteiro. O CEP preenche o resto (main.js). #}
       <h2 class="endereco__titulo">Endereço de entrega</h2>
       <div class="endereco">
@@ -24,8 +30,12 @@
         <div class="endereco__cidade">{{ render_field(form.city, autocomplete="address-level2") }}</div>
         <div class="endereco__uf">{{ render_field(form.state, autocomplete="address-level1") }}</div>
       </div>
-      <button class="botao">Ir para o pagamento</button>
-      <p class="frete__nota" style="margin-top:12px">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
+      {# [back-17] novo: escolha da entrega, preenchida pelo servidor quando o CEP fica completo #}
+      <fieldset class="entrega" data-entrega data-url="{{ url_for('checkout.shipping_options') }}" data-token="{{ csrf_token() }}">
+        <legend>Forma de entrega</legend>
+        <p class="frete__nota" role="status" data-frete-aviso>{% if not opcoes and not erro_frete %}As opções aparecem quando você preenche o CEP.{% endif %}</p>
+        <div class="frete__opcoes" data-opcoes>{% include "checkout/_frete.html" %}</div>
+      </fieldset>
     </form>
     <aside class="resumo" aria-labelledby="t-resumo">
       <h2 id="t-resumo">Seu pedido</h2>
@@ -37,9 +47,20 @@
         <span>{{ i.subtotal_cents|brl }}</span>
       </a>
       {% endfor %}
-      <div class="resumo__linha resumo__total"><span>Total</span><span>{{ total_cents|brl }}</span></div>
+      {{ linhas_pecas(items, total_cents) }}
+      <div class="resumo__linha"><span>Frete</span><span data-valor-frete>informe o CEP</span></div>
+      <div class="resumo__linha resumo__total"><span>Total</span><span data-total="{{ total_cents }}">{{ total_cents|brl }}</span></div>
+      {# [back-19] antes o botão ficava no fim do formulário, longe do total. form="fechar" liga o botão ao formulário.
+         No celular quem aparece é a barra de baixo. #}
+      <button class="botao botao--largo resumo__pagar" form="fechar">Ir para o pagamento</button>
+      <p class="frete__nota">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
       <p class="resumo__mudar"><a href="{{ url_for('cart.view') }}">Mudar a sacola</a></p>
     </aside>
+  </div>
+  {# [back-19] celular: total e botão sempre à mão, e avisa quando o frete ainda não entrou na conta #}
+  <div class="barra-pagar">
+    <p><b data-total="{{ total_cents }}">{{ total_cents|brl }}</b><small data-barra-frete>sem o frete</small></p>
+    <button class="botao" form="fechar">Ir para o pagamento</button>
   </div>
 </section>
 <div style="height: var(--respiro)"></div>

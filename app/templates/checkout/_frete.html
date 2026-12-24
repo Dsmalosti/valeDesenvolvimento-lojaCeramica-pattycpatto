@@ -1,0 +1,13 @@
+{# [back-17] Entregas disponíveis para o CEP. Usado no checkout e devolvido por POST /checkout/frete.
+   A primeira (mais barata) já vem marcada, a não ser que a pessoa tenha escolhido outra. #}
+{%- set ids = opcoes|map(attribute='id')|list -%}
+{%- for o in opcoes %}
+<label>
+  <input type="radio" name="shipping" value="{{ o.id }}" data-cents="{{ o.cents }}" {{ 'checked' if o.id == escolhida or (escolhida not in ids and loop.first) }}>
+  {# [back-19] antes: o nome do serviço e "até N dias úteis após o envio" #}
+  <span><b>Chega até {{ o.days|chegada }}</b><small>{{ o.name }}, pelos Correios</small></span>
+  <b>{{ o.cents|brl }}</b>
+</label>
+{%- endfor -%}
+{%- if erro_frete %}<p class="frete__nota ruim">{{ erro_frete }}</p>{% endif -%}
+{%- if opcoes %}<p class="frete__nota">Data prevista, já com o tempo para embalar.{% if frete_demo %} Valores de demonstração.{% endif %}</p>{% endif -%}

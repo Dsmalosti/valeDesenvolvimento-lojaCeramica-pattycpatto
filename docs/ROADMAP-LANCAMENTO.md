@@ -15,7 +15,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Mercado Pago real (cartão e Pix) com webhook conferido e idempotente.
 - [ ] E-mail de confirmação do pedido.
 - [ ] Área da cliente: meus pedidos, endereço, status e código de rastreio.
-- [ ] Código de rastreio no pedido (painel) + aviso à cliente.
+- [x] Código de rastreio no pedido, no painel (back-23).
+- [ ] Aviso à cliente com o rastreio (e-mails).
 - [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [ ] Política de privacidade e trocas; aviso de cookies.
@@ -31,6 +32,13 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] front-14-foto-patricia: na Nossa história, a foto grande e o avatar da assinatura passam a ser a foto da Patricia (antes: banco de imagens e plaquinha de esmalte). Na branch `claude/project-thread-te15jf`.
 - [x] front-15-retrato-patricia: Nossa história abre no estilo da Home, com a foto da Patricia tratada e novo fundo; rosto dela na assinatura da Home. **Falta o OK da Patricia para o fundo montado.**
 - [x] back-16-endereco-e-previa: endereço por campos com busca pelo CEP, e foto das peças no checkout. **O que falta está detalhado em `docs/PLANO-LANCAMENTO.md`.**
+- [x] back-17-frete-e-dados-de-entrega: frete no pedido, CPF e celular. Falta só o token da SuperFrete e o CEP da Patricia para os valores reais.
+- [x] back-18-compra-aprovada: animação de compra aprovada e espera automática do pagamento.
+- [x] back-19-data-de-entrega: frete só no fechamento, com o dia previsto de chegada. Ficou em 3 dias úteis para postar.
+- [x] back-20-banco-da-demo: banco fixo na demonstração; os pedidos não somem mais.
+- [x] front-21-perguntas-frequentes: seção na Home, com link no rodapé e na página da peça. **Faltam os textos da Patricia:** trocar só a lista em `app/templates/shop/_perguntas.html`.
+- [x] back-22-superfrete: comando `flask conferir-superfrete` e o guia `docs/SUPERFRETE.md`. Falta a conta da Patricia.
+- [x] back-23-etiqueta-no-painel: etiqueta e rastreio pelo painel (tem migration). Falta testar com a conta da Patricia.
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.
@@ -41,4 +49,5 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Horário de atendimento e cidade/estado do rodapé.
 - [ ] Nomes, preços e estoque reais das peças; fotos dos utilitários.
 - [ ] Etapas e prazos reais do "tempo de uma peça" (hoje: exemplo de 15 dias).
+- [ ] Perguntas e respostas das Perguntas frequentes (hoje: textos provisórios).
 - [ ] Conta Mercado Pago e conta SuperFrete da Patricia.

@@ -34,3 +34,13 @@
 {% macro testes(n=5) -%}
 <div class="testes" aria-hidden="true">{% for _ in range(n) %}<span></span>{% endfor %}</div>
 {%- endmacro %}
+
+{# [back-19] Linhas do resumo (sacola e checkout): preço cheio das peças e, se houver promoção, o desconto. #}
+{% macro linhas_pecas(items, total_cents) -%}
+{%- set soma = namespace(cheio=0) -%}
+{%- for i in items %}{% set soma.cheio = soma.cheio + i.product.price_cents * i.quantity %}{% endfor -%}
+<div class="resumo__linha"><span>Peças</span><span>{{ soma.cheio|brl }}</span></div>
+{%- if soma.cheio > total_cents %}
+<div class="resumo__linha resumo__desconto"><span>Desconto da promoção</span><span>− {{ (soma.cheio - total_cents)|brl }}</span></div>
+{%- endif %}
+{%- endmacro %}

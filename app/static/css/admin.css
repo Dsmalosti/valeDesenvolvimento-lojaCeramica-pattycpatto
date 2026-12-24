@@ -173,6 +173,17 @@ tbody tr:hover { background: var(--papel); }
 /* Pedido */
 .pedido { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
 .pedido .bloco + .bloco { margin-top: 12px; }
+/* [back-23] etiqueta e rastreio */
+.etiqueta { scroll-margin-top: 72px; }
+.etiqueta p + p { margin-top: 6px; }
+.etiqueta .codigo { font-weight: 600; font-variant-numeric: tabular-nums; user-select: all; overflow-wrap: anywhere; }
+.etiqueta__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.etiqueta__acoes .botao, .rastreio-mao .botao { min-height: 44px; font-size: 15px; }
+.etiqueta__acoes a.botao { color: var(--branco); }
+.rastreio-mao { margin: 10px 0; }
+.rastreio-mao summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.rastreio-mao summary::-webkit-details-marker { display: none; }
+.rastreio-mao .campo { margin-bottom: 10px; }
 .endereco { white-space: pre-line; line-height: 1.6; }
 .linha-tempo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 0; }
 .linha-tempo li { display: flex; gap: 10px; align-items: center; padding: 6px 0; color: var(--cafe-suave); }

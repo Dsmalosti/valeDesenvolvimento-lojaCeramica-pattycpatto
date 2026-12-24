@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, send_from_directory  # [back-06-demo-vercel] + send_from_directory
+from flask import Flask, abort, send_from_directory  # [back-06-demo-vercel] + send_from_directory  [back-20-banco-da-demo] + abort
 
 from config import config_by_name
 from .extensions import db, migrate, login_manager, csrf
@@ -22,6 +22,12 @@ def create_app(config_name: str = "development") -> Flask:
             # Mesmo endereço que os templates já usam, mas lendo as fotos da pasta temporária.
             @app.route("/static/uploads/products/<path:nome>")
             def foto_demo(nome):
+                # [back-20-banco-da-demo] a foto enviada pelo painel some quando o servidor desliga, mas a peça agora
+                # continua no banco: mostra a textura de argila em vez de imagem quebrada.
+                if not os.path.isfile(os.path.join(app.config["UPLOAD_FOLDER"], os.path.basename(nome))):
+                    if os.path.basename(nome) != nome:
+                        abort(404)
+                    return send_from_directory(os.path.join(app.static_folder, "img", "demo"), "textura-argila.webp")
                 return send_from_directory(app.config["UPLOAD_FOLDER"], nome, max_age=3600)
 
         @app.after_request
@@ -42,6 +48,7 @@ def create_app(config_name: str = "development") -> Flask:
     from .blueprints.auth import bp as auth_bp
     from .blueprints.admin import bp as admin_bp
     from .blueprints.payments import bp as payments_bp
+    from .blueprints.envios import bp as envios_bp  # [back-23-etiqueta-no-painel]
 
     app.register_blueprint(shop_bp)
     app.register_blueprint(cart_bp, url_prefix="/carrinho")
@@ -49,9 +56,11 @@ def create_app(config_name: str = "development") -> Flask:
     app.register_blueprint(auth_bp, url_prefix="/conta")
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(payments_bp, url_prefix="/pagamentos")
+    app.register_blueprint(envios_bp, url_prefix="/envios")  # [back-23-etiqueta-no-painel]
 
     # Webhooks vêm do gateway, não de formulário: sem CSRF.
     csrf.exempt(payments_bp)
+    csrf.exempt(envios_bp)  # [back-23-etiqueta-no-painel] aviso da SuperFrete, conferido pela assinatura
 
     from .services.cart_service import CartService
     from .services.category_service import CategoryService  # [back-10-categorias]
@@ -65,9 +74,12 @@ def create_app(config_name: str = "development") -> Flask:
         return {"cart_count": CartService().count(), "loja": app.config["LOJA"],
                 "categorias_loja": CategoryService().list_all}
 
-    from .utils.filters import brl, status_pedido
+    from .utils.filters import brl, chegada, cpf, status_pedido, telefone  # [back-17] + cpf, telefone  [back-19-data-de-entrega] + chegada
     app.add_template_filter(brl, "brl")
     app.add_template_filter(status_pedido, "status_pedido")  # [back-01-base-vitrine] novo
+    app.add_template_filter(cpf, "cpf")  # [back-17-frete-e-dados-de-entrega]
+    app.add_template_filter(telefone, "telefone")  # [back-17-frete-e-dados-de-entrega]
+    app.add_template_filter(chegada, "chegada")  # [back-19-data-de-entrega]
 
     from .cli import register_cli
     register_cli(app)

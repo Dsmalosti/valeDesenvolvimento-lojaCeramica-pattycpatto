@@ -4,13 +4,15 @@ import pytest
 from app.extensions import db
 from app.models import Order
 
-BOM = {"name": "Ana", "email": "ana@example.com", "cep": "01310100", "street": "Avenida  Paulista ",
+BOM = {"name": "Ana Lima", "email": "ana@example.com", "cpf": "529.982.247-25", "phone": "(11) 98765-4321", "shipping": "1", 
+       "cep": "01310100", "street": "Avenida  Paulista ",
        "number": "1000", "complement": "Apto 12", "district": "Bela Vista", "city": "São Paulo", "state": "SP"}
 
 
 @pytest.fixture
 def sacola(client):
     client.post("/carrinho/adicionar/1", data={"quantity": 2})
+    client.post("/checkout/frete", data={"cep": "01310-100"})  # [back-17]
     return client
 
 

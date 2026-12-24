@@ -25,6 +25,31 @@ def register_cli(app):
         db.session.commit()
         click.echo(f"Admin {email} pronto.")
 
+    # [back-22-superfrete] Novo comando: confere a conta da SuperFrete sem gastar nada. Não mostra o token nem dados da conta.
+    @app.cli.command("conferir-superfrete")
+    def conferir_superfrete():
+        """Diz se o token, o CEP e o cálculo de frete da SuperFrete estão certos."""
+        from .services.shipping_service import ShippingService
+        linhas = ShippingService().conferir()
+        for ok, texto in linhas:
+            click.echo(("[ok]    " if ok else "[falta] ") + texto)
+        if not all(ok for ok, _ in linhas):
+            raise SystemExit(1)
+
+    # [back-23-etiqueta-no-painel] Novo comando: rodar uma vez, com o site já no endereço definitivo.
+    @app.cli.command("ligar-avisos-superfrete")
+    def ligar_avisos_superfrete():
+        """Pede à SuperFrete para avisar o site quando um pacote for postado ou entregue."""
+        from .services.label_service import LabelError, LabelService
+        if not app.config["BASE_URL"].startswith("https://"):
+            raise click.ClickException("BASE_URL precisa ser o endereço do site, com https://.")
+        try:
+            segredo = LabelService().ligar_avisos()
+        except LabelError as erro:
+            raise click.ClickException(str(erro))
+        click.echo("Avisos ligados. Guarde no servidor, sem mandar para ninguém:")
+        click.echo("SUPERFRETE_WEBHOOK_SECRET=" + segredo)
+
     # [back-01-base-vitrine] Novo comando, só para a demonstração à cliente.
     # Cria as tabelas (se faltarem), as categorias, peças de exemplo com as fotos
     # de static/img/demo e alguns pedidos. Não roda em produção.

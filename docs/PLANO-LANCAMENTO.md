@@ -12,7 +12,7 @@ Como fica no dia a dia, dentro da proposta:
 4. Imprime a etiqueta e a declaração de conteúdo (DACE), cola na caixa e leva a um ponto de postagem.
 5. Cola o código de rastreio no painel. O site avisa a compradora por e-mail.
 
-- A proposta deixa a **etiqueta emitida direto do painel** fora desta etapa. A API da SuperFrete permite (criar, pagar, imprimir, webhook), então pode ser vendida depois.
+- A proposta deixa a **etiqueta emitida direto do painel** fora desta etapa. Foi feita na back-23, com o OK do Adauto; falta combinar se é cortesia ou cobrada à parte.
 - **Falta pedir o CPF da compradora.** Ele é obrigatório na declaração de conteúdo dos envios pelos Correios. Vamos pedir também o telefone. Os dois precisam de coluna nova no banco.
 - Sem nota fiscal, o envio leva a declaração de conteúdo eletrônica (DC-e), que a SuperFrete emite junto com a etiqueta. Se a Patricia precisa emitir nota, quem responde é um contador.
 - Toda peça precisa de peso e medidas da caixa no cadastro.
@@ -53,12 +53,18 @@ Hoje o site **não envia nenhum**, embora a tela do pedido prometa. Os previstos
 
 ## Ordem das branches
 
-1. `back-17-frete-e-dados-de-entrega`: CPF, telefone, frete no pedido e cálculo da SuperFrete (**migration**).
-2. `back-18-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
-3. `back-19-emails`: os cinco e-mails.
-4. `back-20-rastreio-e-area-da-cliente`: código no painel, meus pedidos (**migration**).
-5. `back-21-seguranca`: senha, login, logout, privacidade e trocas.
-6. Publicação definitiva com domínio e uma compra real de teste.
+1. `back-17-frete-e-dados-de-entrega`: CPF, telefone, frete no pedido e cálculo da SuperFrete (**migration**). **Feito**; falta o token e o CEP da Patricia.
+2. `back-18-compra-aprovada`: tela e animação de compra aprovada. **Feito.**
+3. `back-19-data-de-entrega`: frete só no fechamento, com o dia de chegada. **Feito**, com 3 dias úteis para postar (decisão do Adauto).
+4. `back-20-banco-da-demo`: banco fixo na demonstração da Vercel. **Feito.**
+5. `front-21-perguntas-frequentes`: seção na Home, com textos provisórios até a Patricia mandar os dela. **Feito.**
+6. `back-22-superfrete`: comando que confere a conta da SuperFrete. **Feito.**
+7. `back-23-etiqueta-no-painel`: etiqueta e rastreio pelo painel (tem **migration**; fora da proposta). **Feito**, falta a conta da Patricia.
+8. `back-24-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
+9. `back-25-emails`: os cinco e-mails.
+10. `back-26-area-da-cliente`: meus pedidos, com o rastreio.
+11. `back-27-seguranca`: senha, login, logout, privacidade e trocas.
+12. Publicação definitiva com domínio e uma compra real de teste.
 
 ## O que pedir à Patricia
 

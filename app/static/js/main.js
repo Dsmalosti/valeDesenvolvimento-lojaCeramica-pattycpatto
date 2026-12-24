@@ -274,33 +274,90 @@
       } finally { clearTimeout(tempo); }
     };
     cep.addEventListener('input', buscar);
-    // Já calculou o frete na sacola? O CEP vem de lá. Espera a página abrir: ao voltar de uma peça,
-    // o navegador devolve o que a pessoa tinha digitado, e isso não pode ser trocado.
-    window.addEventListener('pageshow', () => setTimeout(() => {
-      if (cep.value || campo('street').value) return;
-      try { cep.value = sessionStorage.getItem('cep') || ''; } catch (e) { /* navegação privada */ }
-      if (cep.value) buscar();
-    }));
   });
 
-  /* Frete na sacola: demonstração até a SuperFrete ser ligada no backend */
-  $$('[data-frete]').forEach(caixa => {
-    const cep = $('input', caixa), btn = $('button', caixa), opcoes = $('.frete__opcoes', caixa);
-    const totalEl = $('[data-total]'), pecas = totalEl ? +totalEl.dataset.total : 0;
-    const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    cep.addEventListener('input', () => { const d = cep.value.replace(/\D/g, '').slice(0, 8); cep.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; });
-    btn.addEventListener('click', () => {
-      const d = cep.value.replace(/\D/g, '');
-      if (d.length !== 8) { cep.focus(); cep.setCustomValidity('Digite os 8 números do CEP'); cep.reportValidity(); cep.setCustomValidity(''); return; }
-      try { sessionStorage.setItem('cep', cep.value); } catch (e) { /* [back-16] leva o CEP para o checkout */ }
-      const base = 1890 + (+d[0]) * 160;
-      const ops = [['PAC', base, 6 + (+d[0] % 4)], ['SEDEX', Math.round(base * 1.65), 2 + (+d[0] % 2)]];
-      opcoes.innerHTML = ops.map(([n, v, dias], i) =>
-        `<label><span><input type="radio" name="frete" value="${v}" ${i ? '' : 'checked'}> ${n} · até ${dias} dias úteis</span><b>${brl(v)}</b></label>`).join('')
-        + '<p class="frete__nota">Valores de demonstração. Na versão final, vêm da SuperFrete.</p>';
-      opcoes.hidden = false;
-      const atualizar = () => { const v = +($('input:checked', opcoes) || {}).value || 0; if (totalEl) totalEl.textContent = brl(pecas + v); };
-      $$('input', opcoes).forEach(r => r.addEventListener('change', atualizar)); atualizar();
-    });
+  /* [back-17] Entrega no checkout. Antes os valores eram inventados aqui; agora o servidor calcula
+     (POST /checkout/frete) e devolve as opções prontas. Aqui só mostra e soma no total.
+     [back-19] a sacola não calcula mais frete. */
+  const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const guardar = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* navegação privada */ } };
+  const lembrar = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const somarFrete = caixa => {
+    const marcada = $('[data-opcoes] input:checked', caixa), frete = marcada ? +marcada.dataset.cents : 0;
+    $('[data-valor-frete]').textContent = marcada ? brl(frete) : 'informe o CEP';
+    $('[data-barra-frete]').textContent = marcada ? 'com frete de ' + brl(frete) : 'sem o frete';
+    $$('[data-total]').forEach(t => { t.textContent = brl(+t.dataset.total + frete); });
+  };
+  const cotar = async (caixa, numeros) => {
+    const opcoes = $('[data-opcoes]', caixa), aviso = $('[data-frete-aviso]', caixa);
+    caixa.dataset.cep = numeros;
+    opcoes.innerHTML = ''; somarFrete(caixa);
+    if (numeros.length !== 8) { aviso.textContent = 'As opções aparecem quando você preenche o CEP.'; return; }
+    aviso.textContent = 'Calculando a entrega…';
+    try {
+      const r = await fetch(caixa.dataset.url, { method: 'POST', headers: { 'X-CSRFToken': caixa.dataset.token },
+        body: new URLSearchParams({ cep: numeros, escolhida: lembrar('entrega') }) });
+      if (!r.ok) throw new Error(r.status);
+      const html = await r.text();
+      if (caixa.dataset.cep !== numeros) return;        // a pessoa já trocou o CEP
+      opcoes.innerHTML = html; aviso.textContent = '';
+      somarFrete(caixa);
+    } catch (erro) {
+      if (caixa.dataset.cep !== numeros) return;
+      caixa.dataset.cep = '';                           // deixa tentar o mesmo CEP de novo
+      aviso.textContent = 'Não deu para calcular a entrega. Confira a internet e digite o CEP de novo.';
+    }
+  };
+  $$('[data-entrega]').forEach(caixa => caixa.addEventListener('change', e => {
+    if (e.target.name === 'shipping') { guardar('entrega', e.target.value); somarFrete(caixa); }
+  }));
+
+  // Checkout: calcula sozinho quando o CEP fica completo, inclusive ao voltar de outra página
+  $$('[data-entrega]').forEach(caixa => {
+    const cep = caixa.closest('form').elements.cep, numeros = () => cep.value.replace(/\D/g, '').slice(0, 8);
+    const conferir = () => { if (numeros() !== caixa.dataset.cep) cotar(caixa, numeros()); };
+    if ($('[data-opcoes]', caixa).children.length) { caixa.dataset.cep = numeros(); somarFrete(caixa); }
+    cep.addEventListener('input', conferir);
+    window.addEventListener('pageshow', () => setTimeout(() => { if (cep.value) conferir(); }, 30));
   });
+
+  /* [back-17] Máscaras de CPF e celular. No banco ficam só os números. */
+  const MASCARAS = {
+    cpf: d => {
+      d = d.slice(0, 11);
+      return d.slice(0, 3) + (d.length > 3 ? '.' + d.slice(3, 6) : '') + (d.length > 6 ? '.' + d.slice(6, 9) : '') + (d.length > 9 ? '-' + d.slice(9) : '');
+    },
+    celular: d => {
+      if (d.length > 11 && d.startsWith('55')) d = d.slice(2);   // +55 do preenchimento automático
+      d = d.slice(0, 11);
+      if (d.length < 3) return d;
+      const corte = d.length > 10 ? 7 : 6;
+      return `(${d.slice(0, 2)}) ${d.slice(2, corte)}${d.length > corte ? '-' + d.slice(corte) : ''}`;
+    },
+  };
+  $$('[data-mascara]').forEach(campo => {
+    const aplicar = () => { campo.value = MASCARAS[campo.dataset.mascara](campo.value.replace(/\D/g, '')); };
+    campo.addEventListener('input', e => { if (!/^delete/.test(e.inputType || '')) aplicar(); });
+    if (campo.value) aplicar();
+  });
+
+  /* [back-18] Pedido aguardando pagamento: pergunta ao site de tempos em tempos (por até 10 minutos) e, quando
+     o pagamento é confirmado, recarrega para mostrar a compra aprovada. Confere na hora em que a pessoa volta do banco. */
+  if ($('[data-aguarda]')) {
+    const inicio = Date.now();
+    let relogio;
+    const conferir = async () => {
+      clearTimeout(relogio);
+      if (!document.hidden) {
+        try {
+          const r = await fetch(location.href, { cache: 'no-store' });
+          if (r.ok && !(await r.text()).includes('data-aguarda')) { location.reload(); return; }
+        } catch (e) { /* sem internet: tenta de novo na próxima */ }
+      }
+      if (Date.now() - inicio < 10 * 60 * 1000) relogio = setTimeout(conferir, 4000);
+      else $('[data-aguarda-aviso]').textContent = 'Ainda não recebemos a confirmação. Se você já pagou, recarregue a página daqui a pouco ou fale com a Patricia.';
+    };
+    relogio = setTimeout(conferir, 3000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+  }
 })();
