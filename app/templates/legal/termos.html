@@ -1,0 +1,49 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_partes.html" import quem_vende with context %}
+{% set titulo, versao = "Termos de compra e uso", 1 %}
+{% set partes = [("loja", "Quem vende"), ("pecas", "As peças"), ("compra", "Compra e pagamento"), ("entrega", "Entrega"), ("trocas", "Trocas e desistência"),
+                 ("conta", "Sua conta"), ("imagens", "Fotos e textos"), ("lei", "Lei e reclamações")] %}
+{% block descricao %}As regras para comprar na loja {{ loja.nome }}: peças feitas à mão, pagamento, entrega, trocas e conta.{% endblock %}
+{% block resumo %}
+<p>As peças são feitas à mão, uma a uma. O valor total, com o frete, aparece antes de você pagar. Depois de receber, você tem 7 dias para desistir.</p>
+{% endblock %}
+{% block texto %}
+<section id="loja"><h2>Quem vende</h2>
+  <p>Ao comprar ou criar uma conta aqui, você concorda com estes termos. Eles não tiram nenhum direito que a lei dá a você.</p>
+  {{ quem_vende() }}
+</section>
+<section id="pecas"><h2>As peças</h2>
+  <p>Cada peça passa pela mão e pelo forno. Pequenas diferenças de cor, forma e textura entre a foto e a peça fazem parte do trabalho artesanal. Se a peça for diferente do que está descrito na página, você pode reclamar como defeito.</p>
+  <p>Os cuidados de uso estão na página da peça e nas <a href="{{ url_for('shop.index') }}#perguntas">perguntas frequentes</a>. Cerâmica quebra, e pedaços quebrados cortam. Deixe as peças pequenas longe de crianças.</p>
+</section>
+<section id="compra"><h2>Compra e pagamento</h2>
+  <ul>
+    <li>Para comprar, é preciso ter 18 anos ou estar com um responsável.</li>
+    <li>Antes de pagar, você confere peças, frete e total, e pode voltar para corrigir.</li>
+    <li>O pagamento é por Pix ou cartão, no ambiente do Mercado Pago.</li>
+    <li>As peças ficam guardadas por {{ config.MINUTOS_PARA_PAGAR }} minutos enquanto você paga. Depois disso, voltam para a loja.</li>
+    <li>A compra vale quando o pagamento é aprovado.</li>
+    <li>Promoções valem até o último dia informado ou enquanto houver estoque.</li>
+  </ul>
+  <p>Se uma peça paga não estiver mais disponível, a Patricia avisa. Você escolhe entre outra peça e o dinheiro de volta.</p>
+</section>
+<section id="entrega"><h2>Entrega</h2>
+  <p>A Patricia posta em até {{ config.DIAS_PARA_POSTAR }} dias úteis depois do pagamento aprovado. O dia previsto de chegada aparece antes do pagamento, junto com o valor do frete. O código de rastreio fica na página do pedido.</p>
+  <p>Confira o endereço com calma. Se o pacote voltar porque o endereço estava errado ou não havia quem recebesse, a Patricia combina com você um novo envio.</p>
+  <p>Se a entrega atrasar, fale com a gente. Você pode exigir a entrega, aceitar outra peça ou cancelar e receber tudo de volta.</p>
+</section>
+<section id="trocas"><h2>Trocas e desistência</h2>
+  <p>As regras completas estão em <a href="{{ url_for('shop.returns') }}">Trocas e devoluções</a> e fazem parte destes termos.</p>
+</section>
+<section id="conta"><h2>Sua conta</h2>
+  <p>A conta é opcional. Use dados verdadeiros e guarde bem a senha. Se desconfiar que alguém entrou, troque a senha: os outros aparelhos saem na hora. Para apagar a conta, é só pedir.</p>
+  <p>Podemos bloquear contas usadas para fraude ou para atacar o site. Seus pedidos pagos continuam valendo.</p>
+</section>
+<section id="imagens"><h2>Fotos e textos</h2>
+  <p>As criações, as fotos das peças, os textos e a marca são da loja. Algumas fotos de ambiente vêm de bancos de imagens. Pode compartilhar os links à vontade. Para usar as fotos em outro lugar, peça antes.</p>
+</section>
+<section id="lei"><h2>Lei e reclamações</h2>
+  <p>Vale a lei brasileira. Fale primeiro com a gente: respondemos em até 5 dias. Se não resolver, você pode procurar o Procon ou a Justiça da cidade onde mora.</p>
+  <p>Se estes termos mudarem, a compra segue a versão que estava no ar no dia em que foi feita. O tratamento dos seus dados está em <a href="{{ url_for('shop.privacy') }}">Privacidade</a>.</p>
+</section>
+{% endblock %}

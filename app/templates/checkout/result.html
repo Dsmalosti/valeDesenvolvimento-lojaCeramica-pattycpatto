@@ -69,6 +69,7 @@
         {% if current_user.is_authenticated and meu and not current_user.is_admin %}<a class="aprovado__zap" href="{{ url_for('auth.account') }}">Ver meus pedidos</a>{# [back-26] #}
         {% elif meu and not current_user.is_authenticated %}<p class="aprovado__conta">Quer acompanhar por aqui? <a href="{{ url_for('auth.register') }}">Crie uma conta</a> com o mesmo e-mail da compra.</p>{% endif %}
         <a class="aprovado__zap" href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a>
+        {# [back-28] a lei pede que dê para desistir por onde se comprou #}{% if meu %}<a class="aprovado__zap" href="{{ url_for('shop.returns', pedido=order.id) }}">Desistir, trocar ou devolver</a>{% endif %}
       </section>
     </div>
   </div>
@@ -102,6 +103,7 @@
       {% endif %}
       {% if s == 'delivered' %}<p class="acompanhar__fim">Alguma peça chegou quebrada? Mande uma foto para a Patricia.</p>{% endif %}
       <a class="aprovado__zap" href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a>
+      {% if s != 'cancelled' %}<a class="aprovado__zap" href="{{ url_for('shop.returns', pedido=order.id) }}">Desistir, trocar ou devolver</a>{% endif %}{# [back-28] #}
       {% if current_user.is_authenticated and not current_user.is_admin %}<a class="aprovado__zap" href="{{ url_for('auth.account') }}">Ver meus pedidos</a>{% endif %}
     </section>
     {{ suas_pecas() }}

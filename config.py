@@ -63,6 +63,15 @@ class Config:
         "whatsapp_exibicao": "(11) 98782-7888",
         "horario": "Segunda a sexta, das 9h às 18h",
         "cidade": "São Paulo, SP",
+        # [back-28-paginas-legais] novos: quem vende. A lei pede nome, CPF ou CNPJ e endereço à vista no site.
+        # Ficam no servidor, e não aqui, porque este repositório é público. Vazio = a página mostra o que falta.
+        "nome_legal": os.getenv("LOJA_NOME_LEGAL", ""),
+        "documento": os.getenv("LOJA_DOCUMENTO", ""),
+        "endereco": os.getenv("LOJA_ENDERECO", ""),
+        "email": os.getenv("LOJA_EMAIL_PUBLICO", ""),
+        "hospedagem": os.getenv("LOJA_HOSPEDAGEM", ""),
+        # Dia em que os textos foram aprovados, já revisados por advogado (ex.: 10/02/2027). Vazio = aparecem como rascunho.
+        "textos_aprovados": os.getenv("LOJA_TEXTOS_APROVADOS", ""),
     }
 
 

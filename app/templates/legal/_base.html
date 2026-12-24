@@ -1,0 +1,24 @@
+{# [back-28] Casca das páginas legais. Cada página define: titulo, partes (lista de id e título) e o bloco texto.
+   VERSÃO: mudou o que o site coleta, um serviço usado ou uma regra? Some 1 no número da página e avise as clientes. #}
+{% extends "base.html" %}
+{% from "_macros.html" import testes %}
+{% block title %}{{ titulo }} · {{ loja.nome }}{% endblock %}
+{% block content %}
+<article class="pagina legal" aria-labelledby="titulo">
+  {{ testes(16) }}
+  <h1 id="titulo" data-entra>{{ titulo }}</h1>
+  {% if loja.textos_aprovados %}<p class="legal__versao">Versão {{ versao }}, de {{ loja.textos_aprovados }}</p>
+  {% else %}<p class="legal__versao legal__versao--rascunho"><b>Rascunho.</b> Este texto ainda está em revisão.</p>{% endif %}
+  <div class="legal__corpo">
+    <nav class="legal__indice" aria-label="Nesta página">
+      {% for id, nome in partes %}<a href="#{{ id }}">{{ nome }}</a>
+      {% endfor %}
+    </nav>
+    <div class="legal__texto">
+      <div class="legal__resumo">{% block resumo %}{% endblock %}</div>
+      {% block texto %}{% endblock %}
+    </div>
+  </div>
+</article>
+<div style="height: var(--respiro)"></div>
+{% endblock %}

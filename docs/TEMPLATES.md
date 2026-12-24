@@ -13,7 +13,7 @@ Se o front precisar de uma variável nova numa página, pede ao backend e esta l
 |---|---|
 | `{{ valor_em_centavos \| brl }}` | `8900` vira `R$ 89,00` |
 | `{{ pedido.status \| status_pedido }}` | `paid` vira `Pago, a preparar` (lista em `app/utils/filters.py`) |
-| `loja` | Dados da loja (`config.py` > `LOJA`): `.nome`, `.subtitulo`, `.instagram`, `.whatsapp` (só números, para `wa.me`), `.whatsapp_exibicao`, `.horario`, `.cidade` |
+| `loja` | Dados da loja (`config.py` > `LOJA`): `.nome`, `.subtitulo`, `.instagram`, `.whatsapp` (só números, para `wa.me`), `.whatsapp_exibicao`, `.horario`, `.cidade`; e, vazios até a Patricia informar, `.nome_legal`, `.documento`, `.endereco`, `.email`, `.hospedagem`, `.textos_aprovados` (back-28) |
 | `cart_count` | Quantidade de itens na sacola (0 se vazia) |
 | `current_user` | Usuário logado: `.is_authenticated`, `.name`, `.email`, `.is_admin` |
 | `{{ csrf_token() }}` | Obrigatório em todo `<form method="post">`, num `<input type="hidden" name="csrf_token">` |
@@ -34,6 +34,8 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/produto/<slug>` | `shop.product_detail` | `shop/product.html` | `product` (fotos em `product.photos`, a capa primeiro; `product.image` continua sendo a capa), `related` (até 3 da mesma categoria) |
 | `/promocoes` | `shop.promotions` | `shop/promotions.html` | `grupos` (lista de `promo` e `products`, só as que estão no ar), `categories` |
 | `/sobre` | `shop.about` | `shop/about.html` | (nenhuma) |
+| `/privacidade`, `/termos` | `shop.privacy`, `shop.terms` | `legal/privacidade.html`, `legal/termos.html` | (nenhuma) |
+| `/trocas`, com `?pedido=<número>` | `shop.returns` | `legal/trocas.html` | `pedido` (número ou `None`, vai na mensagem do WhatsApp) |
 | `/carrinho/` | `cart.view` | `cart/cart.html` | `items`, `total_cents` |
 | `POST /carrinho/adicionar/<id>` | `cart.add` | redireciona para a sacola | |
 | `POST /carrinho/atualizar/<id>` | `cart.update` | redireciona para a sacola | campo `quantity` |

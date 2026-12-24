@@ -63,8 +63,9 @@ Prontos na back-25, mas só saem de verdade com o domínio e o Resend ligados:
 8. `back-24-pagamento-real`: Mercado Pago e as correções acima. **Feito**; falta testar com o token (`docs/MERCADO-PAGO.md`).
 9. `back-25-emails`: os cinco e-mails e a troca de senha. **Feito**; falta o domínio e a conta no Resend (`docs/EMAILS.md`).
 10. `back-26-area-da-cliente`: meus pedidos, com o rastreio. **Feito.**
-11. `back-27-seguranca`: login, sair, limites e cabeçalhos. **Feito** (`docs/SEGURANCA.md`). Privacidade, termos e trocas ficam para a próxima branch.
-12. Publicação definitiva com domínio e uma compra real de teste.
+11. `back-27-seguranca`: login, sair, limites e cabeçalhos. **Feito** (`docs/SEGURANCA.md`). 
+12. `back-28-paginas-legais`: privacidade, termos e trocas. **Feito em rascunho**; faltam os dados da Patricia e o advogado (`docs/TEXTOS-LEGAIS.md`).
+13. Publicação definitiva com domínio e uma compra real de teste.
 
 ## O que pedir à Patricia
 

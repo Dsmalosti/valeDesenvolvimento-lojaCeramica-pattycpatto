@@ -9,4 +9,6 @@
 <p style="margin:0">{{ order.shipping_address|e|replace('\n', '<br>'|safe) }}</p>
 {% if order.shipping_days %}<p style="margin:16px 0 0">Previsão de chegada: até {{ order.shipping_days|chegada(order.created_at) }}. Avisamos por aqui quando o pacote sair.</p>{% else %}<p style="margin:16px 0 0">Avisamos por aqui quando o pacote sair.</p>{% endif %}
 {{ botao(link, 'Ver o pedido') }}
+{# [back-28] a lei pede que as condições da compra fiquem com a pessoa #}
+<p style="margin:0;font-size:14px;color:#6B5F5B">Guarde este e-mail: ele é o resumo da sua compra. Você pode desistir em até 7 dias depois de receber. Veja <a href="{{ site }}/trocas?pedido={{ order.id }}" style="color:#3B5866">como trocar ou devolver</a> e os <a href="{{ site }}/termos" style="color:#3B5866">termos da compra</a>.</p>
 {% endblock %}

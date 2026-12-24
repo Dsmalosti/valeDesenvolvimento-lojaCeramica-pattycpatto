@@ -81,7 +81,15 @@
         <div><b>Atendimento</b>{{ loja.horario }}<br>{{ loja.cidade }}<br><a href="https://wa.me/{{ loja.whatsapp }}">WhatsApp {{ loja.whatsapp_exibicao }}</a></div>
         <div><b>Instagram</b><a href="https://instagram.com/{{ loja.instagram }}" rel="noopener">@{{ loja.instagram }}</a><br>Peças novas saem do forno por lá primeiro.</div>
       </div>
-      <p class="rodape__legal">© {{ loja.nome }} · {{ loja.subtitulo }}. Algumas fotos: Unsplash (créditos em static/img/demo).</p>
+      {# [back-28] páginas legais e quem vende (Decreto 7.962/2013, art. 2º) #}
+      <nav class="rodape__docs" aria-label="Regras da loja">
+        <a href="{{ url_for('shop.returns') }}">Trocas e devoluções</a>
+        <a href="{{ url_for('shop.privacy') }}">Privacidade</a>
+        <a href="{{ url_for('shop.terms') }}">Termos</a>
+      </nav>
+      {% set vendedor = [loja.nome_legal, loja.documento, loja.endereco, loja.email]|select|join(' · ') %}
+      {% if vendedor %}<p class="rodape__vendedor">{{ vendedor }}</p>{% endif %}
+      <p class="rodape__legal">© {{ loja.nome }} · {{ loja.subtitulo }}. Algumas fotos de ambiente: Unsplash e Pexels.</p>
     </div>
   </footer>
   {% endblock %}
