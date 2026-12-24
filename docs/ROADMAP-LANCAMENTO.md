@@ -13,10 +13,10 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] front-04-cores-e-logo: cores da proposta aplicadas (antes o site era quase só bege e marrom), logo provisório recortado do Instagram, contato em cartões.
 - [ ] Frete por CEP com SuperFrete (PAC e SEDEX) na sacola e no checkout.
 - [ ] Mercado Pago real (cartão e Pix) com webhook conferido e idempotente.
-- [ ] E-mail de confirmação do pedido.
+- [x] E-mail de confirmação do pedido (back-25). Falta ligar o Resend com o domínio.
 - [ ] Área da cliente: meus pedidos, endereço, status e código de rastreio.
 - [x] Código de rastreio no pedido, no painel (back-23).
-- [ ] Aviso à cliente com o rastreio (e-mails).
+- [x] Aviso à cliente com o rastreio (back-25).
 - [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [ ] Política de privacidade e trocas; aviso de cookies.

@@ -10,6 +10,7 @@ from flask import current_app
 
 from ..extensions import db
 from ..models import Order, OrderStatus
+from .email_service import EmailService  # [back-25-emails]
 from .shipping_service import ShippingService
 
 SITUACOES = {"pending", "released", "posted", "delivered", "cancelled"}
@@ -80,6 +81,7 @@ class LabelService:
         situacao = {"canceled": "cancelled"}.get(dados.get("status"), dados.get("status"))
         if situacao not in SITUACOES:
             raise LabelError(FALHOU)
+        antes = (order.status, order.tracking_code)  # [back-25-emails]
         order.label_status = situacao
         if dados.get("tracking"):
             order.tracking_code = str(dados["tracking"])[:40]
@@ -89,6 +91,7 @@ class LabelService:
         elif situacao == "delivered" and order.status in (OrderStatus.PAID, OrderStatus.SHIPPED):
             order.status = OrderStatus.DELIVERED
         db.session.commit()
+        self._avisar_envio(order, antes)  # [back-25-emails]
 
     def link_impressao(self, order: Order) -> str:
         if not order.label_id or order.label_status in ("pending", "cancelled"):
@@ -100,13 +103,24 @@ class LabelService:
             raise LabelError(FALHOU)
         return url
 
-    def salvar_rastreio(self, order: Order, codigo: str) -> None:
+    def salvar_rastreio(self, order: Order, codigo: str) -> bool:  # [back-25-emails] antes não devolvia nada. Agora: se a cliente foi avisada
         """Para etiqueta feita direto na SuperFrete ou nos Correios."""
         codigo = re.sub(r"\s", "", codigo or "").upper()
         if codigo and not re.fullmatch(r"[A-Z0-9-]{6,40}", codigo):
             raise LabelError("Confira o código de rastreio: ele tem só letras e números.")
+        antes = (order.status, order.tracking_code)  # [back-25-emails]
         order.tracking_code = codigo or None
         db.session.commit()
+        return self._avisar_envio(order, antes)  # [back-25-emails]
+
+    # [back-25-emails] novo: avisa a cliente quando o pacote sai, ou quando o código chega (ou é corrigido) depois
+    @staticmethod
+    def _avisar_envio(order: Order, antes: tuple) -> bool:
+        if order.status != OrderStatus.SHIPPED or (order.status, order.tracking_code) == antes:
+            return False
+        if antes[0] == OrderStatus.SHIPPED and not order.tracking_code:
+            return False  # o código foi apagado: nada a contar
+        return EmailService().pedido_enviado(order)
 
     # ---------- Aviso automático (webhook) ----------
     def receber_aviso(self, corpo: bytes, assinatura: str) -> bool:

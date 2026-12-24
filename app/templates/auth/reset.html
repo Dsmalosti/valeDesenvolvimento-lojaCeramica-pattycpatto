@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{# [back-25] Cria a senha nova. Só abre com o link do e-mail. Recebe: form #}
+{% block title %}Senha nova · {{ loja.nome }}{% endblock %}
+{% block rodape %}{% endblock %}
+{% block content %}
+<section class="forms-conta" aria-labelledby="titulo">
+  <div class="forms-conta__foto"><img src="{{ url_for('static', filename='img/demo/hero-mesa.webp') }}" alt="Mesa posta com peças de cerâmica" width="1600" height="1067"></div>
+  <div class="forms-conta__corpo">
+    <h1 id="titulo" data-entra>Criar senha nova</h1>
+    <p data-entra style="--i:1">Use pelo menos 8 caracteres.</p>
+    <form method="post" data-entra style="--i:2">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.password, autocomplete="new-password", minlength=8) }}
+      <button class="botao botao--largo">Salvar a senha</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

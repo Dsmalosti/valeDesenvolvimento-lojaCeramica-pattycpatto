@@ -1,0 +1,16 @@
+{% extends "emails/_base.html" %}
+{% from "emails/_partes.html" import botao, pecas %}
+{% block previa %}{{ 'Rastreio: ' ~ order.tracking_code if order.tracking_code else 'O pacote saiu do ateliê.' }}{% endblock %}
+{% block titulo %}Seu pacote está a caminho{% endblock %}
+{% block corpo %}
+<p style="margin:0">{{ 'Oi, ' ~ nome ~ '! ' if nome }}O pedido {{ order.id }} saiu do ateliê{{ ' por ' ~ order.shipping_service if order.shipping_service }}.</p>
+{% if order.tracking_code %}
+<p style="margin:20px 0 0">Código de rastreio:<br><b style="font-size:22px;letter-spacing:.04em">{{ order.tracking_code }}</b></p>
+{{ botao('https://rastreamento.correios.com.br/app/index.php', 'Rastrear nos Correios') }}
+<p style="margin:0;font-size:14px;color:#6B5F5B">Copie o código e cole na página dos Correios. Ele pode levar um dia para aparecer.</p>
+{% else %}
+<p style="margin:16px 0 0">Assim que o código de rastreio sair, mandamos por aqui.</p>
+{% endif %}
+{% if order.shipping_days %}<p style="margin:16px 0 0">Previsão de chegada: até {{ order.shipping_days|chegada(order.created_at) }}.</p>{% endif %}
+<p style="margin:16px 0 0">Ao abrir, confira as peças. Se alguma chegou quebrada, mande uma foto para a Patricia.</p>
+{% endblock %}

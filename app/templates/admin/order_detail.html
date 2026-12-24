@@ -47,6 +47,15 @@
         {% if order.customer_phone %}<br><a href="https://wa.me/55{{ order.customer_phone }}" target="_blank" rel="noopener">{{ order.customer_phone|telefone }}</a>{% endif %}
         {% if order.customer_cpf %}<br>CPF {{ order.customer_cpf|cpf }}{% endif %}</p>
       <p class="endereco" style="margin-top:8px">{{ order.shipping_address }}</p>
+      {# [back-25] e-mail da situação atual, de novo #}
+      {% if atual in ('paid', 'shipped') %}
+      {% if emails.ativo %}
+      <form method="post" action="{{ url_for('admin.email_resend', order_id=order.id) }}" style="margin-top:14px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="botao botao--claro">{{ 'Mandar a confirmação de novo' if atual == 'paid' else 'Mandar o rastreio de novo' }}</button>
+      </form>
+      {% else %}<p class="discreto" style="margin-top:14px">O envio de e-mails está desligado.</p>{% endif %}
+      {% endif %}
     </section>
     {% include "admin/_etiqueta.html" %}{# [back-23] #}
     <section class="bloco">

@@ -6,6 +6,7 @@ from flask_login import current_user
 from ...extensions import db
 from ...models import Order, OrderStatus, PaymentStatus  # [back-24-pagamento-real] + OrderStatus, PaymentStatus
 from ...services.cart_service import CartService
+from ...services.email_service import EmailService  # [back-25-emails]
 from ...services.order_service import OrderService, OutOfStockError
 from ...services.payment_service import PaymentService
 from ...services.payments import PaymentError  # [back-24-pagamento-real]
@@ -124,4 +125,4 @@ def result(order_id):
         except PaymentError:
             pass  # já foi para o registro; a página mostra "aguardando"
     recusado = order.status == OrderStatus.PENDING and any(p.status == PaymentStatus.REJECTED for p in order.payments)
-    return render_template("checkout/result.html", order=order, meu=meu, recusado=recusado)  # [back-24-pagamento-real] + recusado
+    return render_template("checkout/result.html", order=order, meu=meu, recusado=recusado, avisa_email=EmailService().ativo)  # [back-24-pagamento-real] + recusado  [back-25-emails] + avisa_email

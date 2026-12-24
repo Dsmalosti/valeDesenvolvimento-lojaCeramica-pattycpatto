@@ -1,0 +1,12 @@
+{% extends "emails/_base.html" %}
+{% from "emails/_partes.html" import botao, pecas %}
+{% block previa %}A Patricia já vai preparar suas peças.{% endblock %}
+{% block titulo %}Pagamento confirmado{% endblock %}
+{% block corpo %}
+<p style="margin:0">{{ 'Obrigada, ' ~ nome ~ '! ' if nome else 'Obrigada! ' }}O pedido {{ order.id }} já está com a Patricia, que vai embalar suas peças.</p>
+{{ pecas(order) }}
+<p style="margin:0 0 4px"><b>Vai para</b></p>
+<p style="margin:0">{{ order.shipping_address|e|replace('\n', '<br>'|safe) }}</p>
+{% if order.shipping_days %}<p style="margin:16px 0 0">Previsão de chegada: até {{ order.shipping_days|chegada(order.created_at) }}. Avisamos por aqui quando o pacote sair.</p>{% else %}<p style="margin:16px 0 0">Avisamos por aqui quando o pacote sair.</p>{% endif %}
+{{ botao(link, 'Ver o pedido') }}
+{% endblock %}

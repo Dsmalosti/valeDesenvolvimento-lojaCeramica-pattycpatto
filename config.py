@@ -42,6 +42,12 @@ class Config:
     # [back-19-data-de-entrega] novo: dias úteis que a Patricia leva para embalar e postar. Entra na data prevista de chegada.
     DIAS_PARA_POSTAR = int(os.getenv("DIAS_PARA_POSTAR") or 3)
 
+    # [back-25-emails] novo: e-mails pelo Resend. "fake" não manda nada: no computador, cada e-mail vira um arquivo em instance/emails.
+    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "fake")
+    RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+    EMAIL_REMETENTE = os.getenv("EMAIL_REMETENTE", "")  # precisa ser do domínio confirmado no Resend
+    LOJA_EMAIL = os.getenv("LOJA_EMAIL", "")  # onde a Patricia recebe as vendas e as respostas das clientes
+
     # [back-01-base-vitrine] Dados da loja usados no topo, rodapé e botão de WhatsApp.
     # Antes não existia: o nome "Cerâmica Pat" estava escrito direto no base.html.
     LOJA = {
@@ -65,6 +71,7 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     PAYMENT_PROVIDER = "fake"
     SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
+    EMAIL_PROVIDER, LOJA_EMAIL = "fake", "patricia@example.com"  # [back-25-emails] teste nunca manda e-mail
 
 
 class ProductionConfig(Config):
@@ -73,6 +80,7 @@ class ProductionConfig(Config):
     REMEMBER_COOKIE_SECURE = True
     # [back-17-frete-e-dados-de-entrega] no site de verdade nunca cobrar frete inventado por esquecimento
     SHIPPING_PROVIDER = os.getenv("SHIPPING_PROVIDER", "superfrete")
+    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "resend")  # [back-25-emails]
 
 
 # [back-05-deploy-render] novo: site de demonstração publicado (Render grátis).
@@ -83,6 +91,7 @@ class DemoConfig(ProductionConfig):
     PAGAMENTO_SIMULADO = True  # [back-24-pagamento-real] a demonstração não cobra ninguém
     PAYMENT_PROVIDER = "fake"
     SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
+    EMAIL_PROVIDER = "fake"  # [back-25-emails] a demonstração não manda e-mail para ninguém
     # [back-06-demo-vercel] antes o banco ficava sempre em instance/ e as fotos em static/uploads.
     # A Vercel só deixa gravar na pasta temporária: o index.py informa qual é em DEMO_PASTA.
     DEMO_PASTA = os.getenv("DEMO_PASTA", "")

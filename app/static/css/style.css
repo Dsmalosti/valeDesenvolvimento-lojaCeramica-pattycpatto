@@ -504,7 +504,8 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .forms-conta__corpo { padding: 72px clamp(24px, 6vw, 96px); max-width: 620px; }
 .forms-conta__corpo h1 { font-size: var(--t-2); margin-bottom: 12px; }
 .forms-conta__corpo > p { margin-bottom: 32px; color: var(--cafe-suave); }
-.forms-conta__corpo .troca { margin-top: 24px; }
+.forms-conta__corpo .troca { margin-top: 12px; }
+.forms-conta__corpo .troca a { display: inline-block; padding: 11px 0; } /* [back-25] alvo de 44 px para o dedo (antes: 22 px, com margem de 24) */
 
 .resultado { max-width: 640px; padding: 80px var(--margem); margin: 0 auto; }
 .resultado h1 { font-size: var(--t-2); margin: 32px 0 16px; }

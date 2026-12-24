@@ -74,6 +74,25 @@ def register_cli(app):
         if not all(ok for ok, _ in linhas):
             raise SystemExit(1)
 
+    # [back-25-emails] Novo comando: confere a configuração. Só manda e-mail se você pedir com --para.
+    @app.cli.command("conferir-email")
+    @click.option("--para", help="Manda um e-mail de teste para este endereço.")
+    def conferir_email(para):
+        """Diz se o envio de e-mails está configurado: flask conferir-email --para voce@dominio"""
+        from .services.email_service import EmailService
+        c, servico = app.config, EmailService()
+        linhas = [(c["EMAIL_PROVIDER"] == "resend", "EMAIL_PROVIDER=resend"),
+                  (bool(c["RESEND_API_KEY"]), "RESEND_API_KEY preenchida"),
+                  ("@" in c["EMAIL_REMETENTE"], "EMAIL_REMETENTE com um e-mail do domínio da loja"),
+                  ("@" in c["LOJA_EMAIL"], "LOJA_EMAIL com o e-mail da Patricia"),
+                  (c["BASE_URL"].startswith("https://"), "BASE_URL com https:// (os links dos e-mails usam ela)")]
+        if para:
+            linhas.append((servico.conta_criada(User(id=0, name="Teste", email=para)), "E-mail de teste aceito para envio"))
+        for ok, texto in linhas:
+            click.echo(("[ok]    " if ok else "[falta] ") + texto)
+        if not all(ok for ok, _ in linhas):
+            raise SystemExit(1)
+
     # [back-01-base-vitrine] Novo comando, só para a demonstração à cliente.
     # Cria as tabelas (se faltarem), as categorias, peças de exemplo com as fotos
     # de static/img/demo e alguns pedidos. Não roda em produção.
