@@ -1,8 +1,9 @@
-from flask import flash, redirect, render_template, request, url_for  # [back-23-etiqueta-no-painel] + request
+from flask import abort, flash, redirect, render_template, request, url_for  # [back-23-etiqueta-no-painel] + request  [back-29-apagar-dados-da-cliente] + abort
 
 from ...extensions import db
 from ...models import Category, Order, OrderStatus, Product, ProductImage, Promotion  # [back-03-fotos-e-medidas] + ProductImage  [back-12-promocoes] + Promotion
 from ...services.category_service import CategoryService  # [back-10-categorias]
+from ...services.customer_service import CustomerError, CustomerService  # [back-29-apagar-dados-da-cliente]
 from ...services.email_service import EmailService  # [back-25-emails]
 from ...services.label_service import LabelError, LabelService  # [back-23-etiqueta-no-painel]
 from ...services.payment_service import PaymentService  # [back-24-pagamento-real]
@@ -232,6 +233,39 @@ def order_detail(order_id):
     return render_template("admin/order_detail.html", order=order, form=form, etiquetas=LabelService(),  # [back-23-etiqueta-no-painel] + etiquetas
                            avisos=PaymentService.avisos(order),  # [back-24-pagamento-real] + avisos
                            emails=EmailService())  # [back-25-emails] + emails
+
+
+# ---------- Clientes ----------
+# [back-29-apagar-dados-da-cliente] novas rotas: a lista de clientes, e a página de uma delas com o "apagar os dados".
+# O endereço da página leva o número da conta ou de um pedido, nunca o e-mail: endereço fica no histórico e nos registros.
+@bp.route("/clientes")
+@admin_required
+def customers():
+    return render_template("admin/customers.html", clientes=CustomerService().listar())
+
+
+@bp.route("/clientes/conta/<int:user_id>", methods=["GET", "POST"])
+@bp.route("/clientes/pedido/<int:order_id>", methods=["GET", "POST"])
+@admin_required
+def customer(user_id=None, order_id=None):
+    servico = CustomerService()
+    if request.method == "POST":
+        if not request.form.get("confirmo"):
+            flash("Marque que foi a própria cliente quem pediu. Nada foi apagado.")
+            return redirect(request.path)
+        try:
+            servico.apagar(user_id, order_id)
+            flash("Dados apagados. Agora avise a pessoa que já foi feito.")
+            return redirect(url_for("admin.customers"))
+        except CustomerError as erro:
+            flash(str(erro))
+    cliente = servico.buscar(user_id, order_id)
+    if cliente is None:
+        if request.method == "POST":
+            return redirect(url_for("admin.customers"))
+        abort(404)
+    return render_template("admin/customer.html", cliente=cliente, impedimentos=servico.impedimentos(cliente),
+                           na_garantia=servico.na_garantia(cliente))
 
 
 # [back-25-emails] nova: manda de novo o e-mail da situação atual (a cliente não achou, ou o envio falhou)

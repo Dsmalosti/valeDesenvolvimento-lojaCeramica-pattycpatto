@@ -21,6 +21,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Scan completo do Claude Security (nunca rodou) e `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [x] Páginas de privacidade, termos e trocas em rascunho (back-28). Sem aviso de cookies: a loja só usa o essencial.
+- [x] Apagar os dados de uma cliente pelo painel (back-29).
 - [ ] Dados da Patricia e revisão de um advogado nos textos legais (`docs/TEXTOS-LEGAIS.md`).
 - [x] back-05-deploy-render: receita da demonstração grátis no Render (`docs/DEPLOY-RENDER.md`); falta publicar.
 - [x] back-06-demo-vercel: demonstração no ar em https://pattycpatto-demo.vercel.app (Render sem espaço; ver `docs/DEPLOY-VERCEL.md`).

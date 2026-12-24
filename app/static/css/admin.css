@@ -286,3 +286,15 @@ tbody tr:hover { background: var(--papel); }
 /* Campo de data tem largura mínima própria e vazava do quadro no celular */
 .form-promo .lado-a-lado { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
 .form-promo .lado-a-lado .campo, .form-promo .campo input { min-width: 0; }
+
+/* [back-29] Clientes: busca e apagar os dados */
+.busca-lista { max-width: 420px; }
+.apagar__lista { margin: 14px 0; display: grid; gap: 10px; }
+.apagar__lista dt { font-weight: 600; font-size: 14px; }
+.apagar__lista dd { margin: 0; }
+.apagar form { margin: 16px 0; }
+.apagar__confirmo { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; margin-bottom: 8px; cursor: pointer; }
+.apagar__confirmo input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--petroleo); }
+.apagar .segura { width: 100%; min-height: 48px; font-size: 15px; }
+.apagar .aviso-fotos p { margin: 6px 0 0; }
+@media (max-width: 900px) { .pedido:has(.apagar) { grid-template-columns: minmax(0, 1fr); } }

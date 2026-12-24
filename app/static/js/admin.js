@@ -23,6 +23,22 @@
     $$('tr[data-status]').forEach(tr => { tr.hidden = !!b.dataset.f && tr.dataset.status !== b.dataset.f; });
   })));
 
+  /* [back-29] Procurar numa tabela, sem mandar nada ao servidor. Ignora acento e maiúscula. */
+  const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  $$('[data-busca]').forEach(campo => {
+    const tabela = $(campo.dataset.busca), vazia = $('[data-busca-vazia]');
+    if (!tabela) return;
+    campo.closest('[data-busca-caixa]').hidden = false;
+    const filtrar = () => {
+      const q = simples(campo.value);
+      let sobrou = 0;
+      $$('tbody tr', tabela).forEach(tr => { tr.hidden = !simples(tr.cells[0].textContent).includes(q); sobrou += !tr.hidden; });
+      tabela.hidden = !sobrou; vazia.hidden = !!sobrou;
+    };
+    campo.addEventListener('input', filtrar);
+    if (campo.value) filtrar();   // voltou pelo navegador com o campo preenchido
+  });
+
   /* Segurar para confirmar (transição 2): só desativa se segurar até encher */
   /* O botão pode estar fora do formulário (atributo form="id"), como na galeria de fotos.
      data-segura traz a pergunta de quem usa "reduzir movimento"; data-feito, o texto do fim. */
@@ -33,7 +49,8 @@
     let pronto = false;
     form.addEventListener('submit', e => { if (!pronto) e.preventDefault(); });
     if (calmo) { form.addEventListener('submit', e => { if (!confirm(form.dataset.segura || 'Tirar esta peça da loja?')) e.preventDefault(); else pronto = true; }, true); return; }
-    const segurar = e => { e.preventDefault(); if (!bt.classList.contains('feito')) { bt.classList.add('segurando'); tx.textContent = 'Continue segurando…'; } };
+    /* [back-29] + reportValidity: se falta marcar algo obrigatório, avisa em vez de encher */
+    const segurar = e => { e.preventDefault(); if (bt.type === 'submit' && !form.reportValidity()) return; if (!bt.classList.contains('feito')) { bt.classList.add('segurando'); tx.textContent = 'Continue segurando…'; } };
     const soltar = () => { if (bt.classList.contains('segurando')) { bt.classList.remove('segurando'); tx.textContent = TEXTO; } };
     bt.addEventListener('pointerdown', segurar);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bt.addEventListener(ev, soltar));

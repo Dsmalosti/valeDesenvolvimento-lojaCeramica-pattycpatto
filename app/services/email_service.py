@@ -100,6 +100,8 @@ class EmailService:
         return f"{tipo}-{order.id}-{int(fim)}"
 
     def _enviar(self, para: str, assunto: str, modelo: str, chave: str, **dados) -> bool:
+        if not para:  # [back-29-apagar-dados-da-cliente] novo: pedido com os dados apagados não tem para quem mandar
+            return False
         if not self.ativo:
             if not self.config.get("DEMO"):
                 current_app.logger.error("E-mail: %s não saiu, falta configurar o envio.", modelo)
