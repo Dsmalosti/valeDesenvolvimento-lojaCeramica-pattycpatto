@@ -4,6 +4,8 @@ from ...extensions import db
 from ...models import Category, Order, OrderStatus, Product, ProductImage, Promotion  # [back-03-fotos-e-medidas] + ProductImage  [back-12-promocoes] + Promotion
 from ...services.category_service import CategoryService  # [back-10-categorias]
 from ...services.label_service import LabelError, LabelService  # [back-23-etiqueta-no-painel]
+from ...services.payment_service import PaymentService  # [back-24-pagamento-real]
+from ...services.payments import PaymentError  # [back-24-pagamento-real]
 from ...services.metrics_service import MetricsService  # [back-08-metricas-painel]
 from ...services.order_service import OrderService
 from ...services.product_service import ProductService  # [back-10-categorias] slugify saiu: agora é usado no CategoryService
@@ -27,7 +29,8 @@ def dashboard():
     # [back-01-base-vitrine] novo: peças ativas acabando (estoque 0 a 2), para o painel inicial.
     low_stock = (Product.query.filter_by(is_active=True).filter(Product.stock <= 2)
                  .order_by(Product.stock, Product.name).all())
-    return render_template("admin/dashboard.html", stats=stats, recent=recent, low_stock=low_stock)
+    return render_template("admin/dashboard.html", stats=stats, recent=recent, low_stock=low_stock,
+                           atencao=PaymentService().pedidos_com_aviso())  # [back-24-pagamento-real] + atencao
 
 
 # [back-08-metricas-painel] nova rota: tela "Vendas", só leitura (as contas ficam no MetricsService).
@@ -218,7 +221,21 @@ def order_detail(order_id):
         OrderService().update_status(order, OrderStatus(form.status.data))
         flash("Status atualizado.")
         return redirect(url_for("admin.order_detail", order_id=order.id))
-    return render_template("admin/order_detail.html", order=order, form=form, etiquetas=LabelService())  # [back-23-etiqueta-no-painel] + etiquetas
+    return render_template("admin/order_detail.html", order=order, form=form, etiquetas=LabelService(),  # [back-23-etiqueta-no-painel] + etiquetas
+                           avisos=PaymentService.avisos(order))  # [back-24-pagamento-real] + avisos
+
+
+# [back-24-pagamento-real] nova: pergunta ao Mercado Pago como está o pagamento deste pedido
+@bp.route("/pedidos/<int:order_id>/pagamento/conferir", methods=["POST"])
+@admin_required
+def payment_check(order_id):
+    order = db.get_or_404(Order, order_id)
+    try:
+        PaymentService().conferir(order)
+        flash("Pagamento conferido no Mercado Pago.")
+    except PaymentError:
+        flash("O Mercado Pago não respondeu. Tente de novo em instantes.")
+    return redirect(url_for("admin.order_detail", order_id=order_id))
 
 
 # [back-23-etiqueta-no-painel] novas rotas: gerar, atualizar e imprimir a etiqueta, e colar um código de rastreio.

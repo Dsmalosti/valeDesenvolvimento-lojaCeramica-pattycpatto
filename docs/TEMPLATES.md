@@ -39,7 +39,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `POST /carrinho/atualizar/<id>` | `cart.update` | redireciona para a sacola | campo `quantity` |
 | `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `cpf`, `phone`, `shipping`, `cep`, `street`, `number`, `complement`, `district`, `city`, `state`), `items`, `total_cents` (só as peças), `opcoes` (entregas: `id`, `name`, `cents`, `days`), `escolhida`, `erro_frete`, `frete_demo` |
 | `POST /checkout/frete` | `checkout.shipping_options` | `checkout/_frete.html` (só o pedaço) | campos `cep` e `escolhida`; recebe `opcoes`, `erro_frete`, `frete_demo` |
-| `/checkout/pedido/<id>` | `checkout.result` | `checkout/result.html` | `order`, `meu` (se falso, não mostrar nome, peças nem valores) |
+| `/checkout/pedido/<id>` | `checkout.result` | `checkout/result.html` | `order`, `meu` (se falso, não mostrar nome, peças nem valores), `recusado` (último pagamento não passou) |
 | `/conta/entrar` | `auth.login` | `auth/login.html` | `form` (`email`, `password`) |
 | `/conta/cadastro` | `auth.register` | `auth/register.html` | `form` (`name`, `email`, `password`) |
 | `/conta/sair` | `auth.logout` | redireciona | (ainda GET; deve virar POST) |
@@ -48,7 +48,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 
 | Rota | Endpoint | Template | Variáveis |
 |---|---|---|---|
-| `/admin/` | `admin.dashboard` | `admin/dashboard.html` | `stats`, `recent` (últimos pedidos), `low_stock` (estoque ≤ 2) |
+| `/admin/` | `admin.dashboard` | `admin/dashboard.html` | `stats`, `recent` (últimos pedidos), `low_stock` (estoque ≤ 2), `atencao` (lista de pedido e aviso) |
 | `/admin/vendas` | `admin.metrics` | `admin/metrics.html` | `m` (`mes`, `nao_pagos`, `mais_vendidas`, `paradas`, `categorias`, `voltaram`; ver `docs/mudancas/back-08-metricas-painel.md`) |
 | `/admin/produtos` | `admin.products` | `admin/products/list.html` | `products` |
 | `/admin/produtos/novo` e `/admin/produtos/<id>` | `admin.product_form` | `admin/products/form.html` | `form` (`name`, `description`, `price`, `stock`, `category_id`, `fotos` (várias), `weight_g`, `height_cm`, `width_cm`, `length_cm`, `is_active`), `product` (galeria em `product.images`, a primeira é a capa) |
@@ -62,4 +62,4 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/admin/promocoes/nova` e `/admin/promocoes/<id>` | `admin.promotion_form` | `admin/promotion_form.html` | `form` (`name`, `percent`, `starts_on`, `ends_on`, `product_ids`), `promo`, `products`, `categories` |
 | `POST /admin/promocoes/<id>/excluir` | `admin.promotion_delete` | redireciona para a lista | |
 | `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |
-| `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`), `etiquetas` (LabelService, usado em `admin/_etiqueta.html`) |
+| `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`), `etiquetas` (LabelService, usado em `admin/_etiqueta.html`), `avisos` (textos do que resolver no pagamento) |

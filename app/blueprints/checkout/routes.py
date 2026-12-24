@@ -1,11 +1,14 @@
-from flask import flash, redirect, render_template, request, session, url_for  # [back-17] + request  [back-18-compra-aprovada] + session
+import time  # [back-24-pagamento-real]
+
+from flask import abort, flash, redirect, render_template, request, session, url_for  # [back-17] + request  [back-18-compra-aprovada] + session
 from flask_login import current_user
 
 from ...extensions import db
-from ...models import Order
+from ...models import Order, OrderStatus, PaymentStatus  # [back-24-pagamento-real] + OrderStatus, PaymentStatus
 from ...services.cart_service import CartService
 from ...services.order_service import OrderService, OutOfStockError
 from ...services.payment_service import PaymentService
+from ...services.payments import PaymentError  # [back-24-pagamento-real]
 from ...services.shipping_service import ShippingError, ShippingService  # [back-17-frete-e-dados-de-entrega]
 from . import bp
 from .forms import CheckoutForm
@@ -37,6 +40,7 @@ def start():
                         "address": form.endereco},  # [back-16-endereco-e-previa] antes: form.address.data
                 user=current_user if current_user.is_authenticated else None,
                 shipping=entrega,  # [back-17-frete-e-dados-de-entrega]
+                meus=session.get("pedidos", []),  # [back-24-pagamento-real]
             )
         except OutOfStockError as exc:
             flash(str(exc))
@@ -44,7 +48,7 @@ def start():
         cart.clear()
         # [back-18-compra-aprovada] lembra, neste navegador, quais pedidos são desta pessoa (os 20 últimos)
         session["pedidos"] = (session.get("pedidos", []) + [order.id])[-20:]
-        return redirect(PaymentService().start_checkout(order))
+        return _pagar(order)  # [back-24-pagamento-real] antes: se o Mercado Pago falhasse, a página dava erro com a sacola já vazia
 
     # [back-17-frete-e-dados-de-entrega] o formulário voltou com erro: mostra as entregas de novo, já com a escolhida marcada
     opcoes, erro_frete = [], None
@@ -75,6 +79,35 @@ def shipping_options():
                            escolhida=request.form.get("escolhida"), frete_demo=frete.is_demo)
 
 
+# [back-24-pagamento-real] novas: levar para o pagamento, e tentar de novo num pedido que ficou sem pagar
+def _pagar(order):
+    try:
+        return redirect(PaymentService().start_checkout(order))
+    except PaymentError as erro:
+        flash(str(erro))
+        return redirect(url_for("checkout.result", order_id=order.id))
+
+
+@bp.route("/pedido/<int:order_id>/pagar", methods=["POST"])
+def pay_again(order_id):
+    order = db.get_or_404(Order, order_id)
+    if not _e_meu(order):
+        abort(404)
+    if order.status != OrderStatus.PENDING:
+        return redirect(url_for("checkout.result", order_id=order.id))
+    try:
+        OrderService().conferir_estoque([(i.product, i.quantity) for i in order.items], session.get("pedidos", []) + [order.id])
+    except OutOfStockError as erro:
+        flash(str(erro))
+        return redirect(url_for("checkout.result", order_id=order.id))
+    return _pagar(order)
+
+
+def _e_meu(order) -> bool:
+    return order.id in session.get("pedidos", []) or (
+        current_user.is_authenticated and (current_user.is_admin or order.user_id == current_user.id))
+
+
 @bp.route("/pedido/<int:order_id>")
 def result(order_id):
     # O status exibido vem do banco (atualizado pelo webhook), não da URL de retorno.
@@ -82,6 +115,13 @@ def result(order_id):
     # [back-18-compra-aprovada] antes: qualquer um que trocasse o número no endereço via o nome e o total do pedido.
     # Agora os dados só aparecem para quem comprou (neste navegador ou logado) e para a Patricia.
     # Os outros veem só a situação, porque o banco pode abrir a volta do Pix em outro navegador.
-    meu = order.id in session.get("pedidos", []) or (
-        current_user.is_authenticated and (current_user.is_admin or order.user_id == current_user.id))
-    return render_template("checkout/result.html", order=order, meu=meu)
+    meu = _e_meu(order)  # [back-24-pagamento-real] a conta foi para _e_meu, usada também em pay_again
+    # [back-24-pagamento-real] novo: não depende só do aviso. A página pergunta ao Mercado Pago, no máximo a cada 20 segundos.
+    if meu and order.status == OrderStatus.PENDING and time.time() - session.get("conferido", 0) > 20:
+        session["conferido"] = int(time.time())
+        try:
+            PaymentService().conferir(order)
+        except PaymentError:
+            pass  # já foi para o registro; a página mostra "aguardando"
+    recusado = order.status == OrderStatus.PENDING and any(p.status == PaymentStatus.REJECTED for p in order.payments)
+    return render_template("checkout/result.html", order=order, meu=meu, recusado=recusado)  # [back-24-pagamento-real] + recusado

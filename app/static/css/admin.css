@@ -173,6 +173,12 @@ tbody tr:hover { background: var(--papel); }
 /* Pedido */
 .pedido { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
 .pedido .bloco + .bloco { margin-top: 12px; }
+/* [back-24] no celular a tabela de peças empurrava os cartões para fora da margem */
+.pedido > div { min-width: 0; }
+@media (max-width: 520px) { .pedido .bloco { padding: 18px 14px; } .pedido table th, .pedido table td { padding-left: 5px; padding-right: 5px; } }
+/* [back-24] aviso de pagamento que precisa de atenção */
+.aviso-pedido { margin: 0 0 12px; font-weight: 500; }
+.aviso-pedido a { font-weight: 600; }
 /* [back-23] etiqueta e rastreio */
 .etiqueta { scroll-margin-top: 72px; }
 .etiqueta p + p { margin-top: 6px; }

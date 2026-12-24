@@ -69,14 +69,29 @@
 <section class="resultado" aria-labelledby="titulo" {% if order.status.value == 'pending' %}data-aguarda{% endif %}>
   {{ testes(10) }}
   {% if order.status.value == 'pending' %}
+    {# [back-24] + pagamento recusado e o botão para pagar de novo (antes, quem fechava a página não tinha como voltar) #}
+    {% if recusado %}
+    <h1 id="titulo">O pagamento não foi aprovado</h1>
+    <p role="status" data-aguarda-aviso>Nada foi cobrado. Tente com outro cartão ou com Pix.</p>
+    {% else %}
     <h1 id="titulo">Pedido {{ order.id }} aguardando pagamento</h1>
-    <p role="status" data-aguarda-aviso>Assim que o Mercado Pago confirmar, esta página muda sozinha. No Pix, isso leva poucos segundos.</p>
+    <p role="status" data-aguarda-aviso>Assim que o Mercado Pago confirmar, esta página muda sozinha. No Pix, isso leva poucos segundos. Cartão em análise pode demorar mais.</p>
+    {% endif %}
   {% else %}
     <h1 id="titulo">Pedido {{ order.id }}</h1>
     <p>Situação: {{ order.status|status_pedido }}.</p>
   {% endif %}
   {% if meu %}<p style="margin-top:16px"><b>Total: {{ order.total_cents|brl }}</b>{% if order.shipping_service %}, com entrega {{ order.shipping_service }}{% endif %}</p>{% endif %}
+  {% if meu and order.status.value == 'pending' %}
+  <form method="post" action="{{ url_for('checkout.pay_again', order_id=order.id) }}" class="resultado__pagar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="botao">{{ 'Tentar de novo' if recusado else 'Ir para o pagamento' }}</button>
+  </form>
+  {% if not recusado %}<p class="frete__nota">Já pagou? Não precisa pagar outra vez, é só esperar.</p>{% endif %}
+  <p style="margin-top:20px"><a href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a></p>
+  {% else %}
   <a class="botao" href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a>
+  {% endif %}
   <p style="margin-top:20px"><a href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a></p>
 </section>
 {% endif %}

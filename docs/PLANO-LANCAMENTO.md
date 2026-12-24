@@ -60,7 +60,7 @@ Hoje o site **não envia nenhum**, embora a tela do pedido prometa. Os previstos
 5. `front-21-perguntas-frequentes`: seção na Home, com textos provisórios até a Patricia mandar os dela. **Feito.**
 6. `back-22-superfrete`: comando que confere a conta da SuperFrete. **Feito.**
 7. `back-23-etiqueta-no-painel`: etiqueta e rastreio pelo painel (tem **migration**; fora da proposta). **Feito**, falta a conta da Patricia.
-8. `back-24-pagamento-real`: Mercado Pago em modo de teste e as correções acima.
+8. `back-24-pagamento-real`: Mercado Pago e as correções acima. **Feito**; falta testar com o token (`docs/MERCADO-PAGO.md`).
 9. `back-25-emails`: os cinco e-mails.
 10. `back-26-area-da-cliente`: meus pedidos, com o rastreio.
 11. `back-27-seguranca`: senha, login, logout, privacidade e trocas.

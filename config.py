@@ -17,6 +17,9 @@ class Config:
     PAYMENT_PROVIDER = os.getenv("PAYMENT_PROVIDER", "fake")
     MERCADOPAGO_ACCESS_TOKEN = os.getenv("MERCADOPAGO_ACCESS_TOKEN", "")
     MERCADOPAGO_WEBHOOK_SECRET = os.getenv("MERCADOPAGO_WEBHOOK_SECRET", "")
+    PAGAMENTO_SIMULADO = True  # [back-24-pagamento-real] novo: False no site de verdade (ProductionConfig)
+    # [back-24-pagamento-real] novo: tempo para pagar. Enquanto isso, a peça fica guardada. O Mercado Pago aceita no mínimo 30.
+    MINUTOS_PARA_PAGAR = max(30, int(os.getenv("MINUTOS_PARA_PAGAR", "60")))
     BASE_URL = os.getenv("BASE_URL", "http://localhost:5000")
 
     # [back-17-frete-e-dados-de-entrega] novo: frete. "fake" = valores inventados; "superfrete" = valores reais.
@@ -65,6 +68,7 @@ class TestingConfig(Config):
 
 
 class ProductionConfig(Config):
+    PAGAMENTO_SIMULADO = False  # [back-24-pagamento-real]
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
     # [back-17-frete-e-dados-de-entrega] no site de verdade nunca cobrar frete inventado por esquecimento
@@ -76,6 +80,7 @@ class ProductionConfig(Config):
 # a cada reinício do servidor o banco nasce de novo com as peças de exemplo.
 class DemoConfig(ProductionConfig):
     DEMO = True
+    PAGAMENTO_SIMULADO = True  # [back-24-pagamento-real] a demonstração não cobra ninguém
     PAYMENT_PROVIDER = "fake"
     SHIPPING_PROVIDER = "fake"  # [back-17-frete-e-dados-de-entrega]
     # [back-06-demo-vercel] antes o banco ficava sempre em instance/ e as fotos em static/uploads.
