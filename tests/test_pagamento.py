@@ -281,6 +281,7 @@ def test_comando_confere_a_conta_sem_mostrar_dados(app, mp):
 
 def test_site_de_verdade_nunca_aprova_de_graca(client, app, monkeypatch):
     monkeypatch.setattr("config.ProductionConfig.SECRET_KEY", "chave-so-do-teste")  # [back-27-seguranca] sem chave própria, o site não sobe mais
+    monkeypatch.setattr("config.ProductionConfig.PROXIES", 1)  # [back-30-correcoes-do-scan] agora é obrigatória
     assert create_app("production").config["PAGAMENTO_SIMULADO"] is False
     comprar(client)
     numero = pedido().payments[0].external_id

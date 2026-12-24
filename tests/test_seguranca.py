@@ -215,5 +215,6 @@ def test_site_de_verdade_nao_sobe_com_a_chave_publica(monkeypatch):
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
         create_app("production")
     monkeypatch.setattr(ProductionConfig, "SECRET_KEY", "chave-so-do-teste")
+    monkeypatch.setattr(ProductionConfig, "PROXIES", 1)  # [back-30-correcoes-do-scan] agora é obrigatória
     r = create_app("production").test_client().get("/static/css/style.css")
     assert r.headers["Strict-Transport-Security"] == "max-age=31536000"

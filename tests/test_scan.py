@@ -175,3 +175,15 @@ def test_link_de_email_nao_aceita_copia_escondida(client):
 def test_link_de_email_comum_continua_igual(app):
     assert app.jinja_env.filters["mailto"]("ana.lima@example.com") == "mailto:ana.lima@example.com"
     assert app.jinja_env.filters["mailto"]("ana+loja@example.com") == "mailto:ana%2Bloja@example.com"
+
+
+# ---------- F5 e F7: limites que se desligavam sozinhos ----------
+def test_site_de_verdade_nao_sobe_sem_a_proxies(monkeypatch):
+    monkeypatch.setattr(ProductionConfig, "SECRET_KEY", "chave-so-do-teste")
+    monkeypatch.setattr(ProductionConfig, "PROXIES", 0)
+    with pytest.raises(RuntimeError, match="PROXIES"):
+        create_app("production")
+    monkeypatch.setattr(ProductionConfig, "PROXIES", 1)
+    app = create_app("production")
+    with app.test_request_context(environ_base={"REMOTE_ADDR": "10.0.0.1"}):
+        assert limites.ip() == "10.0.0.1"

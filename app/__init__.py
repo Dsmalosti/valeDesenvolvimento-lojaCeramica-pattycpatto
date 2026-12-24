@@ -16,6 +16,10 @@ def create_app(config_name: str = "development") -> Flask:
     # [back-27-seguranca] antes só a demonstração conferia. O site de verdade subia com a chave pública, sem avisar.
     if app.config.get("SESSION_COOKIE_SECURE") and app.config["SECRET_KEY"] in ("", "dev-inseguro", "troque-esta-chave"):
         raise RuntimeError("Defina SECRET_KEY no ambiente para publicar o site.")
+    # [back-30-correcoes-do-scan] novo: sem PROXIES, os limites por endereço se desligavam sem avisar, e qualquer um podia
+    # bloquear a entrada de outra pessoa errando a senha dela. A demonstração continua podendo subir sem.
+    if app.config.get("SESSION_COOKIE_SECURE") and not app.config.get("DEMO") and app.config["PROXIES"] < 1:
+        raise RuntimeError("Defina PROXIES no ambiente para publicar o site (veja docs/SEGURANCA.md).")
     if app.config.get("DEMO"):
         # [back-06-demo-vercel] antes criava sempre instance/; na Vercel essa pasta é só leitura.
         os.makedirs(app.config["DEMO_PASTA"] or app.instance_path, exist_ok=True)
