@@ -1,6 +1,6 @@
 from flask import current_app  # [back-19-data-de-entrega]
 
-from .prazos import dia_em_brasilia, por_extenso, somar_dias_uteis  # [back-19-data-de-entrega]
+from .prazos import dia_em_brasilia, em_brasilia, por_extenso, somar_dias_uteis  # [back-19-data-de-entrega]
 
 
 def brl(cents: int) -> str:
@@ -41,3 +41,8 @@ def telefone(numeros: str) -> str:
 def chegada(dias_dos_correios: int, comprado_em=None) -> str:
     total = current_app.config["DIAS_PARA_POSTAR"] + dias_dos_correios
     return por_extenso(somar_dias_uteis(dia_em_brasilia(comprado_em), total))
+
+
+# [back-26-area-da-cliente] novo: o banco guarda a hora em UTC. Antes o painel mostrava 3 horas a mais que o relógio da Patricia.
+def data_hora(quando, formato: str = "%d/%m/%Y às %H:%M") -> str:
+    return em_brasilia(quando).strftime(formato) if quando else ""

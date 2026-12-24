@@ -4,7 +4,7 @@
 {% set ordem = ['pending', 'paid', 'shipped', 'delivered'] %}
 {% set atual = order.status.value %}
 <div class="cabeca">
-  <div><h1>Pedido #{{ order.id }}</h1><p>{{ order.created_at.strftime('%d/%m/%Y às %H:%M') if order.created_at }} · <span class="status status--{{ atual }}">{{ order.status|status_pedido }}</span></p></div>
+  <div><h1>Pedido #{{ order.id }}</h1><p>{{ order.created_at|data_hora }} · <span class="status status--{{ atual }}">{{ order.status|status_pedido }}</span></p></div>
   <a class="botao botao--claro" href="{{ url_for('admin.orders') }}">← Pedidos</a>
 </div>
 {# [back-24] o que a Patricia precisa resolver no pagamento #}

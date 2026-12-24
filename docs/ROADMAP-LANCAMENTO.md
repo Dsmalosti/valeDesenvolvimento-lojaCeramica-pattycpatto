@@ -14,7 +14,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [ ] Frete por CEP com SuperFrete (PAC e SEDEX) na sacola e no checkout.
 - [ ] Mercado Pago real (cartão e Pix) com webhook conferido e idempotente.
 - [x] E-mail de confirmação do pedido (back-25). Falta ligar o Resend com o domínio.
-- [ ] Área da cliente: meus pedidos, endereço, status e código de rastreio.
+- [x] Área da cliente: meus pedidos, endereço, status e código de rastreio (back-26).
 - [x] Código de rastreio no pedido, no painel (back-23).
 - [x] Aviso à cliente com o rastreio (back-25).
 - [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.

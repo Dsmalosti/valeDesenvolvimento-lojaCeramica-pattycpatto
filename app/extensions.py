@@ -9,4 +9,4 @@ login_manager = LoginManager()
 csrf = CSRFProtect()
 
 login_manager.login_view = "auth.login"
-login_manager.login_message = "Faça login para continuar."
+login_manager.login_message = "Entre na sua conta para continuar."

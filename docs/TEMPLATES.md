@@ -40,6 +40,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/checkout/` | `checkout.start` | `checkout/checkout.html` | `form` (`name`, `email`, `cpf`, `phone`, `shipping`, `cep`, `street`, `number`, `complement`, `district`, `city`, `state`), `items`, `total_cents` (só as peças), `opcoes` (entregas: `id`, `name`, `cents`, `days`), `escolhida`, `erro_frete`, `frete_demo` |
 | `POST /checkout/frete` | `checkout.shipping_options` | `checkout/_frete.html` (só o pedaço) | campos `cep` e `escolhida`; recebe `opcoes`, `erro_frete`, `frete_demo` |
 | `/checkout/pedido/<id>` | `checkout.result` | `checkout/result.html` | `order`, `meu` (se falso, não mostrar nome, peças nem valores), `recusado` (último pagamento não passou), `avisa_email` (o site manda e-mail?) |
+| `/conta/` | `auth.account` | `auth/account.html` | `pedidos` (só os da conta, do mais novo para o mais antigo). Pede login; a Patricia vai para o painel |
 | `/conta/entrar` | `auth.login` | `auth/login.html` | `form` (`email`, `password`) |
 | `/conta/cadastro` | `auth.register` | `auth/register.html` | `form` (`name`, `email`, `password`) |
 | `/conta/sair` | `auth.logout` | redireciona | (ainda GET; deve virar POST) |
@@ -68,3 +69,8 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 
 - `auth/forgot.html`: `form`, `enviado`, `ativo`. `auth/reset.html`: `form`.
 - `emails/*.html` recebem `loja`, `assunto`, `site` e, conforme o e-mail, `nome`, `order`, `link`, `a_mais`. Não recebem as variáveis das páginas (`cart_count`, `url_for`...). Ver `docs/EMAILS.md`.
+
+## Área da cliente (back-26)
+
+- Filtro `data_hora`: mostra a data no horário de Brasília (`{{ order.created_at|data_hora('%d/%m/%Y') }}`). Use sempre ele: o banco guarda em UTC.
+- `/conta/entrar?next=/caminho` volta para a página depois do login. Só aceita caminho do próprio site.

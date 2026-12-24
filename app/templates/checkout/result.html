@@ -2,6 +2,24 @@
 {% from "_macros.html" import foto_url, testes %}
 {% block title %}Pedido {{ order.id }} · {{ loja.nome }}{% endblock %}
 {% block content %}
+{# [back-26] antes este bloco só existia na tela de compra aprovada #}
+{% macro suas_pecas() %}
+      <section class="aprovado__bloco" style="--i: 0" aria-labelledby="t-pecas">
+        <h2 id="t-pecas">Suas peças</h2>
+        {% for i in order.items %}
+        <div class="resumo__peca" style="--i: {{ loop.index }}">
+          <img src="{{ foto_url(i.product) }}" alt="" width="64" height="80">
+          <span class="resumo__nome"><b>{{ i.product_name }}</b><small>{{ i.quantity }} {{ 'unidade' if i.quantity == 1 else 'unidades' }}</small></span>
+          <span>{{ (i.unit_price_cents * i.quantity)|brl }}</span>
+        </div>
+        {% endfor %}
+        {% if order.shipping_service %}<div class="resumo__linha"><span>Entrega {{ order.shipping_service }}</span><span>{{ order.shipping_cents|brl }}</span></div>{% endif %}
+        <div class="resumo__linha resumo__total"><span>{{ 'Total' if order.status.value == 'cancelled' else 'Total pago' }}</span><span>{{ order.total_cents|brl }}</span></div>
+        {# [back-26] + endereço #}
+        {% if order.status.value != 'cancelled' %}<h3 class="aprovado__sub">Entrega em</h3>
+        <p class="aprovado__endereco">{{ order.shipping_address }}</p>{% endif %}
+      </section>
+{% endmacro %}
 {% set zap = 'https://wa.me/' ~ loja.whatsapp ~ '?text=' ~ ('Oi, Patricia! É sobre o pedido ' ~ order.id ~ '.')|urlencode %}
 {% if order.status.value == 'paid' %}
 {# [back-18] Compra aprovada. A animação (classe "festa" no <html>) toca uma vez por pedido; ao recarregar,
@@ -38,19 +56,7 @@
   <div class="aprovado__corpo">
     <div class="testes" aria-hidden="true">{% for n in range(10) %}<span style="--n: {{ n }}"></span>{% endfor %}</div>
     <div class="aprovado__blocos">
-      {% if meu %}
-      <section class="aprovado__bloco" style="--i: 0" aria-labelledby="t-pecas">
-        <h2 id="t-pecas">Suas peças</h2>
-        {% for i in order.items %}
-        <div class="resumo__peca" style="--i: {{ loop.index }}">
-          <img src="{{ foto_url(i.product) }}" alt="" width="64" height="80">
-          <span class="resumo__nome"><b>{{ i.product_name }}</b><small>{{ i.quantity }} {{ 'unidade' if i.quantity == 1 else 'unidades' }}</small></span>
-          <span>{{ (i.unit_price_cents * i.quantity)|brl }}</span>
-        </div>
-        {% endfor %}
-        {% if order.shipping_service %}<div class="resumo__linha"><span>Entrega {{ order.shipping_service }}</span><span>{{ order.shipping_cents|brl }}</span></div>{% endif %}
-        <div class="resumo__linha resumo__total"><span>Total pago</span><span>{{ order.total_cents|brl }}</span></div>
-      </section>
+      {% if meu %}{{ suas_pecas() }}
       {% endif %}
       <section class="aprovado__bloco aprovado__bloco--agua" style="--i: 1" aria-labelledby="t-passos">
         <h2 id="t-passos">O que acontece agora</h2>
@@ -60,11 +66,48 @@
           <li style="--i: 3"><b>O pacote vai para os Correios</b>{% if meu and order.shipping_days %}<span>{{ order.shipping_service }}. Chega até {{ order.shipping_days|chegada(order.created_at) }}.</span>{% endif %}</li>
         </ol>
         <a class="botao" href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a>
+        {% if current_user.is_authenticated and meu and not current_user.is_admin %}<a class="aprovado__zap" href="{{ url_for('auth.account') }}">Ver meus pedidos</a>{# [back-26] #}
+        {% elif meu and not current_user.is_authenticated %}<p class="aprovado__conta">Quer acompanhar por aqui? <a href="{{ url_for('auth.register') }}">Crie uma conta</a> com o mesmo e-mail da compra.</p>{% endif %}
         <a class="aprovado__zap" href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a>
       </section>
     </div>
   </div>
 </section>
+{% elif meu and order.status.value in ('shipped', 'delivered', 'cancelled') %}
+{# [back-26] Pedido enviado, entregue ou cancelado. Antes: só "Situação: Enviado". #}
+{% set s = order.status.value %}
+<section class="pagina acompanhar" aria-labelledby="titulo">
+  {{ testes(10) }}
+  <h1 id="titulo">{{ {'shipped': 'Seu pacote está a caminho', 'delivered': 'Pedido entregue', 'cancelled': 'Pedido cancelado'}[s] }}</h1>
+  <p class="acompanhar__sub">Pedido {{ order.id }}, feito em {{ order.created_at|data_hora('%d/%m/%Y') }}</p>
+  <div class="aprovado__blocos">
+    <section class="aprovado__bloco aprovado__bloco--agua" aria-labelledby="t-passos">
+      {% if s == 'cancelled' %}
+      <h2 id="t-passos">O que aconteceu</h2>
+      {% if order.payments|selectattr('status.value', 'equalto', 'refunded')|list %}
+      <p>O pagamento foi devolvido pelo Mercado Pago. O dia em que o valor aparece depende do seu banco ou cartão.</p>
+      {% else %}<p>Este pedido não vai ser enviado. Se ficou alguma dúvida, chame a Patricia.</p>{% endif %}
+      {% else %}
+      {% if order.tracking_code %}
+      <h2 id="t-passos">Rastreio</h2>
+      <p class="rastreio"><b data-codigo>{{ order.tracking_code }}</b><button type="button" class="rastreio__copiar" data-copiar="{{ order.tracking_code }}" hidden>Copiar</button></p>
+      {% if s == 'shipped' %}<a class="botao" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">Rastrear nos Correios</a>
+      <p class="frete__nota">Copie o código e cole na página dos Correios. Ele pode levar um dia para aparecer.</p>{% endif %}
+      {% else %}<h2 id="t-passos">Onde está</h2>{% if s == 'shipped' %}<p>O código de rastreio aparece aqui assim que sair.</p>{% endif %}{% endif %}
+      <ol class="passos">
+        <li class="feito"><b>Pagamento aprovado</b></li>
+        <li class="feito"><b>Pacote enviado</b>{% if order.shipping_service %}<span>{{ order.shipping_service }}</span>{% endif %}</li>
+        <li class="{{ 'feito' if s == 'delivered' }}"><b>{{ 'Entregue' if s == 'delivered' else 'Entrega' }}</b>{% if s == 'shipped' and order.shipping_days %}<span>Chega até {{ order.shipping_days|chegada(order.created_at) }}.</span>{% endif %}</li>
+      </ol>
+      {% endif %}
+      {% if s == 'delivered' %}<p class="acompanhar__fim">Alguma peça chegou quebrada? Mande uma foto para a Patricia.</p>{% endif %}
+      <a class="aprovado__zap" href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a>
+      {% if current_user.is_authenticated and not current_user.is_admin %}<a class="aprovado__zap" href="{{ url_for('auth.account') }}">Ver meus pedidos</a>{% endif %}
+    </section>
+    {{ suas_pecas() }}
+  </div>
+</section>
+<div style="height: var(--respiro)"></div>
 {% else %}
 {# [back-18] data-aguarda: enquanto o pagamento não é confirmado, o main.js confere sozinho e abre a tela de aprovado #}
 <section class="resultado" aria-labelledby="titulo" {% if order.status.value == 'pending' %}data-aguarda{% endif %}>
@@ -93,6 +136,8 @@
   {% else %}
   <a class="botao" href="{{ url_for('shop.catalog') }}">Continuar olhando as peças</a>
   {% endif %}
+  {# [back-26] link do e-mail aberto em outro aparelho: sem entrar, só a situação aparece #}
+  {% if not meu and not current_user.is_authenticated %}<p style="margin-top:20px">Este pedido é seu? <a href="{{ url_for('auth.login', next=request.path) }}">Entre na sua conta</a> para ver os detalhes.</p>{% endif %}
   <p style="margin-top:20px"><a href="{{ zap }}" target="_blank" rel="noopener">Falar com a Patricia sobre este pedido</a></p>
 </section>
 {% endif %}

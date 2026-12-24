@@ -9,7 +9,7 @@
       <td><a class="nome-link" href="{{ url_for('admin.order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
       <td>{{ o.customer_name }}</td>
       <td><span class="status status--{{ o.status.value }}">{{ o.status|status_pedido }}</span></td>
-      <td class="esconde-movel discreto">{{ o.created_at.strftime('%d/%m/%Y %H:%M') if o.created_at }}</td>
+      <td class="esconde-movel discreto">{{ o.created_at|data_hora('%d/%m/%Y %H:%M') }}</td>
       <td class="num">{{ o.total_cents|brl }}</td>
     </tr>
     {% endfor %}
