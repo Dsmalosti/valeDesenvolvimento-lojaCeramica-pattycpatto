@@ -111,6 +111,8 @@ def pay_again(order_id):
         abort(404)
     if order.status != OrderStatus.PENDING:
         return redirect(url_for("checkout.result", order_id=order.id))
+    if not tentar("pagar", str(order.id), 10, 10):  # [back-30-correcoes-do-scan] novo: cada clique pode criar uma cobrança no Mercado Pago
+        abort(429)
     try:
         OrderService().conferir_estoque([(i.product, i.quantity) for i in order.items], session.get("pedidos", []) + [order.id])
     except OutOfStockError as erro:
@@ -140,7 +142,8 @@ def result(order_id):
     # Os outros veem só a situação, porque o banco pode abrir a volta do Pix em outro navegador.
     meu = _e_meu(order)  # [back-24-pagamento-real] a conta foi para _e_meu, usada também em pay_again
     # [back-24-pagamento-real] novo: não depende só do aviso. A página pergunta ao Mercado Pago, no máximo a cada 20 segundos.
-    if meu and order.status == OrderStatus.PENDING and time.time() - session.get("conferido", 0) > 20:
+    if meu and order.status == OrderStatus.PENDING and time.time() - session.get("conferido", 0) > 20 \
+            and tentar("conferir", str(order.id), 1, 20 / 60):  # [back-30-correcoes-do-scan] + tentar: o "conferido" fica no navegador, e bastava repetir um cookie antigo
         session["conferido"] = int(time.time())
         try:
             PaymentService().conferir(order)

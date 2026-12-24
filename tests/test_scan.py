@@ -136,3 +136,25 @@ def test_fechamento_com_erro_tambem_conta_no_limite_do_frete(client, monkeypatch
     html = r.get_data(as_text=True)
     assert len(chamadas) == 60
     assert r.status_code == 200 and "Muitos cálculos de entrega" in html and "Ana Lima" in html  # não perde o que digitou
+
+
+# ---------- F6: gastar a cota do Mercado Pago ----------
+def test_cookie_antigo_nao_repete_a_consulta(client, mp, monkeypatch):
+    comprar(client)
+    with client.session_transaction() as s:
+        antiga = dict(s)
+    for _ in range(5):
+        with client.session_transaction() as s:
+            s.clear()
+            s.update(antiga)
+        assert client.get("/checkout/pedido/1").status_code == 200
+    assert mp.buscas == 1
+    agora = limites.time.time()
+    monkeypatch.setattr(limites.time, "time", lambda: agora + 21)
+    client.get("/checkout/pedido/1")
+    assert mp.buscas == 2
+
+
+def test_tentar_pagar_de_novo_tem_limite(client, mp):
+    comprar(client)
+    assert [client.post("/checkout/pedido/1/pagar").status_code for _ in range(11)] == [302] * 10 + [429]
