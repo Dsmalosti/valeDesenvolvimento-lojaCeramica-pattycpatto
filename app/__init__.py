@@ -16,6 +16,10 @@ def create_app(config_name: str = "development") -> Flask:
     # [back-27-seguranca] antes só a demonstração conferia. O site de verdade subia com a chave pública, sem avisar.
     if app.config.get("SESSION_COOKIE_SECURE") and app.config["SECRET_KEY"] in ("", "dev-inseguro", "troque-esta-chave"):
         raise RuntimeError("Defina SECRET_KEY no ambiente para publicar o site.")
+    # [back-30-correcoes-do-scan] novo: sem PROXIES, os limites por endereço se desligavam sem avisar, e qualquer um podia
+    # bloquear a entrada de outra pessoa errando a senha dela. A demonstração continua podendo subir sem.
+    if app.config.get("SESSION_COOKIE_SECURE") and not app.config.get("DEMO") and app.config["PROXIES"] < 1:
+        raise RuntimeError("Defina PROXIES no ambiente para publicar o site (veja docs/SEGURANCA.md).")
     if app.config.get("DEMO"):
         # [back-06-demo-vercel] antes criava sempre instance/; na Vercel essa pasta é só leitura.
         os.makedirs(app.config["DEMO_PASTA"] or app.instance_path, exist_ok=True)
@@ -65,7 +69,7 @@ def create_app(config_name: str = "development") -> Flask:
     csrf.exempt(payments_bp)
     csrf.exempt(envios_bp)  # [back-23-etiqueta-no-painel] aviso da SuperFrete, conferido pela assinatura
 
-    from .services.cart_service import CartService
+    from .services.cart_service import MAXIMO, CartService  # [back-30-correcoes-do-scan] + MAXIMO
     from .services.category_service import CategoryService  # [back-10-categorias]
 
     @app.context_processor
@@ -75,14 +79,15 @@ def create_app(config_name: str = "development") -> Flask:
         # (antes "Biojoias" e "Utilitários" estavam escritos direto nos templates). É uma função, para
         # só consultar o banco nas páginas que mostram o menu.
         return {"cart_count": CartService().count(), "loja": app.config["LOJA"],
-                "categorias_loja": CategoryService().list_all}
+                "categorias_loja": CategoryService().list_all, "maximo_por_peca": MAXIMO}  # [back-30-correcoes-do-scan] + maximo_por_peca
 
-    from .utils.filters import brl, chegada, cpf, data_hora, status_pedido, telefone  # [back-17] + cpf, telefone  [back-19-data-de-entrega] + chegada
+    from .utils.filters import brl, chegada, cpf, data_hora, mailto, status_pedido, telefone  # [back-30] + mailto  [back-17] + cpf, telefone  [back-19-data-de-entrega] + chegada
     app.add_template_filter(brl, "brl")
     app.add_template_filter(status_pedido, "status_pedido")  # [back-01-base-vitrine] novo
     app.add_template_filter(cpf, "cpf")  # [back-17-frete-e-dados-de-entrega]
     app.add_template_filter(telefone, "telefone")  # [back-17-frete-e-dados-de-entrega]
     app.add_template_filter(data_hora, "data_hora")  # [back-26-area-da-cliente]
+    app.add_template_filter(mailto, "mailto")  # [back-30-correcoes-do-scan]
     app.add_template_filter(chegada, "chegada")  # [back-19-data-de-entrega]
 
     from .cli import register_cli

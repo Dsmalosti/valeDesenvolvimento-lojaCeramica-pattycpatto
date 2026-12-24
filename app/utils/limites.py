@@ -20,8 +20,8 @@ def ip() -> str | None:
     return request.remote_addr
 
 
-def tentar(nome: str, quem: str | None, maximo: int, minutos: int) -> bool:
-    """Conta mais uma tentativa. Devolve False quando passou do limite."""
+def tentar(nome: str, quem: str | None, maximo: int, minutos: float, quantas: int = 1) -> bool:  # [back-30-correcoes-do-scan] + quantas
+    """Conta mais uma tentativa (ou mais de uma, com quantas=). Devolve False quando passou do limite."""
     if quem is None:
         return True
     contas, agora = current_app.extensions.setdefault("limites", {}), time.time()
@@ -30,9 +30,9 @@ def tentar(nome: str, quem: str | None, maximo: int, minutos: int) -> bool:
             for chave in [c for c, vezes in contas.items() if vezes[-1] < agora - 3600]:
                 del contas[chave]
         recentes = [t for t in contas.get((nome, quem), []) if t > agora - minutos * 60]
-        if len(recentes) >= maximo:
+        if len(recentes) + quantas > maximo:
             return False
-        contas[(nome, quem)] = recentes + [agora]
+        contas[(nome, quem)] = recentes + [agora] * quantas
         return True
 
 

@@ -30,7 +30,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="qtd">
         <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
-        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantidade" inputmode="numeric">
+        <input type="number" name="quantity" value="1" min="1" max="{{ [product.stock, maximo_por_peca]|min }}" aria-label="Quantidade" inputmode="numeric">
         <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
       </div>
       <button class="botao bp"><span class="enche"></span><span class="tx">Pôr na sacola</span></button>

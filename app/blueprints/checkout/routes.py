@@ -7,7 +7,7 @@ from ...extensions import db
 from ...models import Order, OrderStatus, PaymentStatus  # [back-24-pagamento-real] + OrderStatus, PaymentStatus
 from ...services.cart_service import CartService
 from ...services.email_service import EmailService  # [back-25-emails]
-from ...services.order_service import OrderService, OutOfStockError
+from ...services.order_service import MuitosPedidosError, OrderService, OutOfStockError  # [back-30-correcoes-do-scan] + MuitosPedidosError
 from ...services.payment_service import PaymentService
 from ...services.payments import PaymentError  # [back-24-pagamento-real]
 from ...services.shipping_service import ShippingError, ShippingService  # [back-17-frete-e-dados-de-entrega]
@@ -40,7 +40,8 @@ def start():
 
     if valido and entrega:
         # [back-27-seguranca] novo: cada pedido guarda peças por 60 minutos. Sem limite, um robô deixava a loja "esgotada".
-        if not tentar("pedido", ip(), 20, 60):
+        # [back-30-correcoes-do-scan] + "pecas": 30 unidades por hora. Contar só os pedidos deixava um pedido grande segurar tudo.
+        if not (tentar("pedido", ip(), 20, 60) and tentar("pecas", ip(), 30, 60, sum(i["quantity"] for i in items))):
             abort(429)
         try:
             order = OrderService().create_from_cart(
@@ -52,7 +53,7 @@ def start():
                 shipping=entrega,  # [back-17-frete-e-dados-de-entrega]
                 meus=session.get("pedidos", []),  # [back-24-pagamento-real]
             )
-        except OutOfStockError as exc:
+        except (OutOfStockError, MuitosPedidosError) as exc:  # [back-30-correcoes-do-scan] + MuitosPedidosError
             flash(str(exc))
             return redirect(url_for("cart.view"))
         cart.clear()
@@ -64,6 +65,9 @@ def start():
     opcoes, erro_frete = [], None
     if form.is_submitted() and not form.cep.errors:
         try:
+            # [back-30-correcoes-do-scan] novo: o mesmo limite de /frete. Por aqui dava para gastar a cota da SuperFrete à vontade.
+            if not tentar("frete", ip(), 60, 10):
+                raise ShippingError("Muitos cálculos de entrega seguidos. Espere alguns minutos e tente de novo.")
             opcoes = frete.quote(form.cep.data, items)
             if not entrega:
                 erro_frete = "Confira a entrega escolhida antes de ir para o pagamento."
@@ -107,6 +111,8 @@ def pay_again(order_id):
         abort(404)
     if order.status != OrderStatus.PENDING:
         return redirect(url_for("checkout.result", order_id=order.id))
+    if not tentar("pagar", str(order.id), 10, 10):  # [back-30-correcoes-do-scan] novo: cada clique pode criar uma cobrança no Mercado Pago
+        abort(429)
     try:
         OrderService().conferir_estoque([(i.product, i.quantity) for i in order.items], session.get("pedidos", []) + [order.id])
     except OutOfStockError as erro:
@@ -136,7 +142,8 @@ def result(order_id):
     # Os outros veem só a situação, porque o banco pode abrir a volta do Pix em outro navegador.
     meu = _e_meu(order)  # [back-24-pagamento-real] a conta foi para _e_meu, usada também em pay_again
     # [back-24-pagamento-real] novo: não depende só do aviso. A página pergunta ao Mercado Pago, no máximo a cada 20 segundos.
-    if meu and order.status == OrderStatus.PENDING and time.time() - session.get("conferido", 0) > 20:
+    if meu and order.status == OrderStatus.PENDING and time.time() - session.get("conferido", 0) > 20 \
+            and tentar("conferir", str(order.id), 1, 20 / 60):  # [back-30-correcoes-do-scan] + tentar: o "conferido" fica no navegador, e bastava repetir um cookie antigo
         session["conferido"] = int(time.time())
         try:
             PaymentService().conferir(order)

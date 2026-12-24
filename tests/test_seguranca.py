@@ -151,11 +151,15 @@ def test_cadastro_frete_e_pedidos_tem_limite(novo):
     def cadastro(i):
         return novo().post("/conta/cadastro", data={"name": "Bia", "email": f"b{i}@example.com", "password": SENHA}).status_code
     assert [cadastro(i) for i in range(11)] == [302] * 10 + [429]
+    # [back-30-correcoes-do-scan] antes: 21 pedidos da mesma pessoa. Agora ela só pode ter 3 sem pagar, então cada um é de alguém.
+    from tests.test_scan import cpf, estoque
+    estoque(50)
     pedidos, fretes = [], []
-    for _ in range(21):
+    for n in range(21):
+        c = novo()
         c.post("/carrinho/adicionar/1", data={"quantity": 1})
         fretes.append(c.post("/checkout/frete", data={"cep": "01310-100"}).status_code)
-        pedidos.append(c.post("/checkout/", data=BOM).status_code)
+        pedidos.append(c.post("/checkout/", data={**BOM, "cpf": cpf(n + 1)}).status_code)
     assert pedidos == [302] * 20 + [429] and Order.query.count() == 20
     fretes += [c.post("/checkout/frete", data={"cep": "01310-100"}).status_code for _ in range(40)]
     assert fretes == [200] * 60 + [429]
@@ -211,5 +215,6 @@ def test_site_de_verdade_nao_sobe_com_a_chave_publica(monkeypatch):
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
         create_app("production")
     monkeypatch.setattr(ProductionConfig, "SECRET_KEY", "chave-so-do-teste")
+    monkeypatch.setattr(ProductionConfig, "PROXIES", 1)  # [back-30-correcoes-do-scan] agora é obrigatória
     r = create_app("production").test_client().get("/static/css/style.css")
     assert r.headers["Strict-Transport-Security"] == "max-age=31536000"

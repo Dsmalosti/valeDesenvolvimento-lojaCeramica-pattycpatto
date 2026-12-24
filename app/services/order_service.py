@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone  # [back-24-pagamento-real]
 
 from flask import current_app  # [back-24-pagamento-real]
-from sqlalchemy import func  # [back-24-pagamento-real]
+from sqlalchemy import func, or_  # [back-24-pagamento-real]  [back-30] + or_
 
 from ..extensions import db
 from ..models import Order, OrderItem, OrderStatus, Product  # [back-24-pagamento-real] + Product
@@ -12,6 +12,14 @@ VENDIDO = (OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
 
 
 class OutOfStockError(Exception):
+    pass
+
+
+# [back-30-correcoes-do-scan] novo: cada pedido sem pagar guarda peças. Sem limite, uma pessoa só deixava a loja "esgotada".
+MAXIMO_SEM_PAGAR = 3
+
+
+class MuitosPedidosError(Exception):
     pass
 
 
@@ -38,6 +46,7 @@ class OrderService:
         )
         total = 0
         self.conferir_estoque([(i["product"], i["quantity"]) for i in cart_items], meus)  # [back-24-pagamento-real] antes: a conta era feita aqui, sem olhar quem está pagando
+        self._conferir_sem_pagar(customer.get("cpf"), meus)  # [back-30-correcoes-do-scan] novo
         for item in cart_items:
             product, qty = item["product"], item["quantity"]
             order.items.append(OrderItem(
@@ -75,13 +84,26 @@ class OrderService:
         db.session.commit()
         return antes if antes in so_de and antes != novo else None  # [back-25-emails]
 
+    # [back-30-correcoes-do-scan] novos
+    @staticmethod
+    def _ainda_guardando() -> tuple:
+        """Pedidos sem pagar que ainda seguram peças."""
+        inicio = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=current_app.config["MINUTOS_PARA_PAGAR"])
+        return Order.status == OrderStatus.PENDING, Order.created_at >= inicio
+
+    def _conferir_sem_pagar(self, cpf: str | None, meus: list[int]) -> None:
+        """Pelo CPF ou pelo navegador. O e-mail fica de fora: quem soubesse o de outra pessoa conseguiria travar as compras dela."""
+        dela = [Order.id.in_(list(meus))] + ([Order.customer_cpf == cpf] if cpf else [])
+        if Order.query.filter(*self._ainda_guardando(), or_(*dela)).count() >= MAXIMO_SEM_PAGAR:
+            raise MuitosPedidosError(f"Você já tem {MAXIMO_SEM_PAGAR} pedidos esperando pagamento. Pague um deles ou espere até "
+                                     f"{current_app.config['MINUTOS_PARA_PAGAR']} minutos. Se precisar, chame a Patricia no WhatsApp.")
+
     # [back-24-pagamento-real] novo: a peça fica guardada para quem está pagando. Antes, duas pessoas podiam pagar a última.
     def conferir_estoque(self, pecas: list, meus: list[int] = ()) -> None:
         ids = sorted(p.id for p, _ in pecas)
         Product.query.filter(Product.id.in_(ids)).order_by(Product.id).with_for_update().populate_existing().all()
-        inicio = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=current_app.config["MINUTOS_PARA_PAGAR"])
         guardadas = dict(db.session.query(OrderItem.product_id, func.sum(OrderItem.quantity)).join(Order)
-                         .filter(Order.status == OrderStatus.PENDING, Order.created_at >= inicio,
+                         .filter(*self._ainda_guardando(),  # [back-30-correcoes-do-scan] a mesma conta, agora num lugar só
                                  OrderItem.product_id.in_(ids), Order.id.notin_(list(meus)))
                          .group_by(OrderItem.product_id).all())
         for product, qty in pecas:

@@ -85,7 +85,7 @@
       {% if m.voltaram %}
       <table><tbody>
         {% for c in m.voltaram %}
-        <tr><td><b>{{ c.nome }}</b><a class="linha-nota email" href="mailto:{{ c.email }}">{{ c.email }}</a></td>
+        <tr><td><b>{{ c.nome }}</b><a class="linha-nota email" href="{{ c.email|mailto }}">{{ c.email }}</a></td>
           <td class="num">{{ c.pedidos }} compras<span class="linha-nota">{{ c.total_cents|brl }}</span></td></tr>
         {% endfor %}
       </tbody></table>
@@ -103,7 +103,7 @@
       {% for o in m.nao_pagos.pedidos[:10] %}
       <tr data-href="{{ url_for('admin.order_detail', order_id=o.id) }}">
         <td><a class="nome-link" href="{{ url_for('admin.order_detail', order_id=o.id) }}">{{ o.customer_name }}</a>
-          <a class="linha-nota email" href="mailto:{{ o.customer_email }}">{{ o.customer_email }}</a></td>
+          <a class="linha-nota email" href="{{ o.customer_email|mailto }}">{{ o.customer_email }}</a></td>
         <td class="num">{{ o.total_cents|brl }}<span class="linha-nota">pedido #{{ o.id }}</span></td>
       </tr>
       {% endfor %}
