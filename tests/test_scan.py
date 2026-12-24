@@ -60,3 +60,66 @@ def test_sacola_tem_limite_de_pecas_diferentes(client):
     assert "30 peças diferentes" in r.get_data(as_text=True)
     with client.session_transaction() as s:
         assert len(s["cart"]) == 30
+
+
+# ---------- F1: segurar o estoque com pedidos que ninguém paga ----------
+def test_no_maximo_5_de_cada_peca(client):
+    estoque(50)
+    html = client.post("/carrinho/adicionar/1", data={"quantity": 99}, follow_redirects=True).get_data(as_text=True)
+    assert "até 5 unidades de cada peça" in html and 'max="5"' in html
+    client.post("/carrinho/atualizar/1", data={"quantity": 40})
+    fechar(client, 3)
+    assert Order.query.one().items[0].quantity == 5
+
+
+def test_sacola_antiga_com_muitas_unidades(client):
+    estoque(50)
+    with client.session_transaction() as s:
+        s["cart"] = {"1": 99}
+    client.post("/checkout/frete", data={"cep": "01310-100"})
+    client.post("/checkout/", data=BOM)
+    assert Order.query.one().items[0].quantity == 5
+
+
+def test_a_pagina_da_peca_nao_oferece_mais_que_o_estoque_nem_que_5(client):
+    assert 'max="3"' in client.get("/produto/vaso-azul").get_data(as_text=True)
+    estoque(50)
+    assert 'max="5"' in client.get("/produto/vaso-azul").get_data(as_text=True)
+
+
+def test_mesma_pessoa_so_tem_3_pedidos_sem_pagar(client, app):
+    estoque(50)
+    for _ in range(3):
+        fechar(client)
+    r = fechar(client, cpf=cpf(1))  # mesmo navegador, outro CPF
+    assert r.location == "/carrinho/" and Order.query.count() == 3
+    assert "3 pedidos esperando pagamento" in client.get("/carrinho/").get_data(as_text=True)
+    assert fechar(app.test_client()).location == "/carrinho/"  # outro navegador, mesmo CPF
+    assert Order.query.count() == 3
+    fechar(app.test_client(), cpf=cpf(2))  # outra pessoa compra normalmente
+    assert Order.query.count() == 4
+
+
+def test_pedido_pago_ou_vencido_libera_a_vaga(client):
+    from datetime import timedelta
+
+    from app.services.order_service import OrderService
+    estoque(50)
+    for _ in range(3):
+        fechar(client)
+    OrderService().mark_paid(db.session.get(Order, 1))
+    fechar(client)
+    assert Order.query.count() == 4
+    db.session.get(Order, 2).created_at -= timedelta(hours=2)
+    db.session.commit()
+    fechar(client)
+    assert Order.query.count() == 5
+
+
+def test_um_endereco_nao_segura_a_loja_inteira(app):
+    estoque(500)
+    codigos = [fechar(app.test_client(), 5, cpf=cpf(n)).status_code for n in range(1, 8)]
+    assert codigos == [302] * 6 + [429]  # 30 unidades por hora
+    outro = app.test_client()
+    outro.environ_base["REMOTE_ADDR"] = "10.0.0.9"
+    assert fechar(outro, 5, cpf=cpf(99)).status_code == 302

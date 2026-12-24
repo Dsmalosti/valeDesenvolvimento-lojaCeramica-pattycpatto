@@ -7,7 +7,7 @@ from ...extensions import db
 from ...models import Order, OrderStatus, PaymentStatus  # [back-24-pagamento-real] + OrderStatus, PaymentStatus
 from ...services.cart_service import CartService
 from ...services.email_service import EmailService  # [back-25-emails]
-from ...services.order_service import OrderService, OutOfStockError
+from ...services.order_service import MuitosPedidosError, OrderService, OutOfStockError  # [back-30-correcoes-do-scan] + MuitosPedidosError
 from ...services.payment_service import PaymentService
 from ...services.payments import PaymentError  # [back-24-pagamento-real]
 from ...services.shipping_service import ShippingError, ShippingService  # [back-17-frete-e-dados-de-entrega]
@@ -40,7 +40,8 @@ def start():
 
     if valido and entrega:
         # [back-27-seguranca] novo: cada pedido guarda peças por 60 minutos. Sem limite, um robô deixava a loja "esgotada".
-        if not tentar("pedido", ip(), 20, 60):
+        # [back-30-correcoes-do-scan] + "pecas": 30 unidades por hora. Contar só os pedidos deixava um pedido grande segurar tudo.
+        if not (tentar("pedido", ip(), 20, 60) and tentar("pecas", ip(), 30, 60, sum(i["quantity"] for i in items))):
             abort(429)
         try:
             order = OrderService().create_from_cart(
@@ -52,7 +53,7 @@ def start():
                 shipping=entrega,  # [back-17-frete-e-dados-de-entrega]
                 meus=session.get("pedidos", []),  # [back-24-pagamento-real]
             )
-        except OutOfStockError as exc:
+        except (OutOfStockError, MuitosPedidosError) as exc:  # [back-30-correcoes-do-scan] + MuitosPedidosError
             flash(str(exc))
             return redirect(url_for("cart.view"))
         cart.clear()

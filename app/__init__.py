@@ -65,7 +65,7 @@ def create_app(config_name: str = "development") -> Flask:
     csrf.exempt(payments_bp)
     csrf.exempt(envios_bp)  # [back-23-etiqueta-no-painel] aviso da SuperFrete, conferido pela assinatura
 
-    from .services.cart_service import CartService
+    from .services.cart_service import MAXIMO, CartService  # [back-30-correcoes-do-scan] + MAXIMO
     from .services.category_service import CategoryService  # [back-10-categorias]
 
     @app.context_processor
@@ -75,7 +75,7 @@ def create_app(config_name: str = "development") -> Flask:
         # (antes "Biojoias" e "Utilitários" estavam escritos direto nos templates). É uma função, para
         # só consultar o banco nas páginas que mostram o menu.
         return {"cart_count": CartService().count(), "loja": app.config["LOJA"],
-                "categorias_loja": CategoryService().list_all}
+                "categorias_loja": CategoryService().list_all, "maximo_por_peca": MAXIMO}  # [back-30-correcoes-do-scan] + maximo_por_peca
 
     from .utils.filters import brl, chegada, cpf, data_hora, status_pedido, telefone  # [back-17] + cpf, telefone  [back-19-data-de-entrega] + chegada
     app.add_template_filter(brl, "brl")

@@ -3,7 +3,7 @@ from flask import session
 from ..models import Product
 
 SESSION_KEY = "cart"
-MAXIMO = 99  # [back-27-seguranca] quantidade máxima de cada peça na sacola
+MAXIMO = 5  # [back-27-seguranca] quantidade máxima de cada peça na sacola  [back-30-correcoes-do-scan] antes: 99
 MAXIMO_PECAS = 30  # [back-30-correcoes-do-scan] novo: quantas peças diferentes cabem na sacola
 
 
@@ -23,8 +23,11 @@ class CartService:
         if key not in cart and len(cart) >= MAXIMO_PECAS:
             return f"Cabem até {MAXIMO_PECAS} peças diferentes em cada pedido. Para mais, chame a Patricia no WhatsApp."
         # [back-27-seguranca] antes: aceitava número negativo, e uma peça com -2 unidades virava desconto no total do pedido.
-        cart[key] = min(cart.get(key, 0) + max(quantity, 1), MAXIMO)
+        pedida = cart.get(key, 0) + max(quantity, 1)
+        cart[key] = min(pedida, MAXIMO)
         session.modified = True
+        if pedida > MAXIMO:  # [back-30-correcoes-do-scan] novo: antes cortava sem avisar
+            return f"Cada pedido leva até {MAXIMO} unidades de cada peça. Para mais, chame a Patricia no WhatsApp."
         return True
 
     def update(self, product_id: int, quantity: int) -> None:
@@ -43,7 +46,7 @@ class CartService:
 
     def items(self) -> list[dict]:
         # [back-30-correcoes-do-scan] antes: uma consulta ao banco por peça. Agora uma só, para a sacola toda.
-        guardado = {int(pid): qty for pid, qty in list(session.get(SESSION_KEY, {}).items())[:MAXIMO_PECAS]}
+        guardado = {int(pid): min(qty, MAXIMO) for pid, qty in list(session.get(SESSION_KEY, {}).items())[:MAXIMO_PECAS]}
         pecas = {p.id: p for p in Product.query.filter(Product.id.in_(guardado))} if guardado else {}
         result = []
         for pid, qty in guardado.items():
