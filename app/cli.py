@@ -50,6 +50,30 @@ def register_cli(app):
         click.echo("Avisos ligados. Guarde no servidor, sem mandar para ninguém:")
         click.echo("SUPERFRETE_WEBHOOK_SECRET=" + segredo)
 
+    # [back-24-pagamento-real] Novo comando: confere a conta do Mercado Pago sem cobrar nada. Não mostra o token nem dados da conta.
+    @app.cli.command("conferir-mercadopago")
+    def conferir_mercadopago():
+        """Diz se o token, o segredo dos avisos e o endereço do site estão certos."""
+        from .services.payments import PaymentError
+        from .services.payments.mercadopago_gateway import MercadoPagoGateway
+        c = app.config
+        linhas = [(c["PAYMENT_PROVIDER"] == "mercadopago", "PAYMENT_PROVIDER=mercadopago"),
+                  (bool(c["MERCADOPAGO_ACCESS_TOKEN"]), "MERCADOPAGO_ACCESS_TOKEN preenchido"),
+                  (bool(c["MERCADOPAGO_WEBHOOK_SECRET"]), "MERCADOPAGO_WEBHOOK_SECRET preenchido (sem ele, os avisos são recusados)"),
+                  (c["BASE_URL"].startswith("https://"), "BASE_URL com https:// (sem isso, o Mercado Pago não avisa o site)")]
+        if c["MERCADOPAGO_ACCESS_TOKEN"]:
+            try:
+                conta = MercadoPagoGateway(c).conta()
+                teste = c["MERCADOPAGO_ACCESS_TOKEN"].startswith("TEST-") or "test_user" in (conta.get("tags") or [])
+                linhas.append((True, "Conta " + ("de TESTE: nenhum dinheiro de verdade" if teste else "REAL: as compras cobram de verdade")))
+                linhas.append((conta.get("site_id") == "MLB", "Conta do Brasil"))
+            except PaymentError:
+                linhas.append((False, "O Mercado Pago não aceitou o token"))
+        for ok, texto in linhas:
+            click.echo(("[ok]    " if ok else "[falta] ") + texto)
+        if not all(ok for ok, _ in linhas):
+            raise SystemExit(1)
+
     # [back-01-base-vitrine] Novo comando, só para a demonstração à cliente.
     # Cria as tabelas (se faltarem), as categorias, peças de exemplo com as fotos
     # de static/img/demo e alguns pedidos. Não roda em produção.

@@ -7,6 +7,8 @@
   <div><h1>Pedido #{{ order.id }}</h1><p>{{ order.created_at.strftime('%d/%m/%Y às %H:%M') if order.created_at }} · <span class="status status--{{ atual }}">{{ order.status|status_pedido }}</span></p></div>
   <a class="botao botao--claro" href="{{ url_for('admin.orders') }}">← Pedidos</a>
 </div>
+{# [back-24] o que a Patricia precisa resolver no pagamento #}
+{% for a in avisos %}<p class="aviso-fotos aviso-pedido" role="alert">{{ a }}</p>{% endfor %}
 <div class="pedido">
   <div>
     <section class="bloco">
@@ -25,8 +27,17 @@
     </section>
     <section class="bloco">
       <h2 class="secao-tit">Pagamento</h2>
-      {% for p in order.payments %}<p>{{ 'Mercado Pago' if p.provider == 'mercadopago' else p.provider }} · {{ {'approved':'aprovado','pending':'pendente','rejected':'recusado','refunded':'devolvido'}.get(p.status.value, p.status.value) }} <span class="discreto">({{ p.external_id }})</span></p>
+      {% for p in order.payments %}<p>{{ 'Mercado Pago' if p.provider == 'mercadopago' else p.provider }} · {{ {'approved':'aprovado','pending':'pendente','rejected':'recusado','refunded':'devolvido'}.get(p.status.value, p.status.value) }}{# [back-24] antes: ({{ p.external_id }}). Agora o número que ela acha no Mercado Pago, um por tentativa #}</p>
+      {% for t in ((p.raw_response or {}).get('pagamentos') or {}).values() %}
+      <p class="linha-nota">{{ {'credit_card':'Cartão de crédito','debit_card':'Cartão de débito','prepaid_card':'Cartão pré-pago','bank_transfer':'Pix','account_money':'Saldo do Mercado Pago'}.get(t.meio, 'Outro meio') }}, {{ t.centavos|brl }}, {{ {'approved':'aprovado','pending':'pendente','rejected':'recusado','refunded':'devolvido'}[t.situacao] }}{% if t.situacao == 'approved' and t.devolvido %} ({{ t.devolvido|brl }} devolvidos){% endif %}. Número {{ t.id }}{% if t.teste %}. Pagamento de teste{% endif %}</p>
+      {% endfor %}
       {% else %}<p class="discreto">Nenhum pagamento registrado ainda.</p>{% endfor %}
+      {% if order.payments|selectattr('provider', 'equalto', 'mercadopago')|list %}
+      <form method="post" action="{{ url_for('admin.payment_check', order_id=order.id) }}" style="margin-top:14px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="botao botao--claro">Conferir no Mercado Pago</button>
+      </form>
+      {% endif %}
     </section>
   </div>
   <div>

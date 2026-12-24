@@ -39,6 +39,7 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] front-21-perguntas-frequentes: seção na Home, com link no rodapé e na página da peça. **Faltam os textos da Patricia:** trocar só a lista em `app/templates/shop/_perguntas.html`.
 - [x] back-22-superfrete: comando `flask conferir-superfrete` e o guia `docs/SUPERFRETE.md`. Falta a conta da Patricia.
 - [x] back-23-etiqueta-no-painel: etiqueta e rastreio pelo painel (tem migration). Falta testar com a conta da Patricia.
+- [x] back-24-pagamento-real: Mercado Pago conferindo valor, devolução e última peça. Falta testar com o token de teste (`docs/MERCADO-PAGO.md`).
 - [ ] Métricas, pacote 2 (precisa de campo novo no banco): lucro por peça, tempo até enviar, "avise-me quando voltar".
 - [ ] Métricas, pacote 3 (precisa registrar visitas, LGPD): mais vistas, buscas sem resultado, origem da visita.
 - [ ] Deploy definitivo (Render pago + Postgres + disco para as fotos), domínio, HTTPS, backup.

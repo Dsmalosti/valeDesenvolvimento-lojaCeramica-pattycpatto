@@ -6,6 +6,11 @@
   <a class="botao" href="{{ url_for('admin.product_form') }}">+ Nova peça</a>
 </div>
 
+{# [back-24] pagamento que precisa de decisão da Patricia; some quando ela resolve #}
+{% for o, texto in atencao %}
+<p class="aviso-fotos aviso-pedido"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}">Pedido {{ o.id }}</a>: {{ texto }}</p>
+{% endfor %}
+
 <div class="hoje">
   <section class="bloco bloco--foco">
     <h2>Pedidos pagos para preparar</h2>
@@ -38,7 +43,7 @@
         {% for p in low_stock %}
         <tr data-href="{{ url_for('admin.product_form', product_id=p.id) }}">
           <td><a class="nome-link" href="{{ url_for('admin.product_form', product_id=p.id) }}">{{ p.name }}</a></td>
-          <td class="num estoque-baixo">{{ p.stock }} {{ 'peça' if p.stock == 1 else 'peças' }}</td>
+          <td class="num estoque-baixo">{% if p.stock < 0 %}vendida a mais{% else %}{{ p.stock }} {{ 'peça' if p.stock == 1 else 'peças' }}{% endif %}{# [back-24] + vendida a mais #}</td>
         </tr>
         {% endfor %}
         </tbody>

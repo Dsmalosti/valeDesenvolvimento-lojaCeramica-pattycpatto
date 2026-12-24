@@ -1,5 +1,13 @@
+from datetime import datetime, timedelta, timezone  # [back-24-pagamento-real]
+
+from flask import current_app  # [back-24-pagamento-real]
+from sqlalchemy import func  # [back-24-pagamento-real]
+
 from ..extensions import db
-from ..models import Order, OrderItem, OrderStatus
+from ..models import Order, OrderItem, OrderStatus, Product  # [back-24-pagamento-real] + Product
+
+# [back-24-pagamento-real] novo: nestas situações a peça já saiu do estoque
+VENDIDO = (OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
 
 
 class OutOfStockError(Exception):
@@ -8,7 +16,7 @@ class OutOfStockError(Exception):
 
 class OrderService:
     def create_from_cart(self, cart_items: list[dict], customer: dict, user=None,
-                         shipping: dict | None = None) -> Order:  # [back-17-frete-e-dados-de-entrega] + shipping (opção do ShippingService)
+                         shipping: dict | None = None, meus: list[int] = ()) -> Order:  # [back-24-pagamento-real] + meus (pedidos desta mesma pessoa)   # [back-17-frete-e-dados-de-entrega] + shipping (opção do ShippingService)
         if not cart_items:
             raise ValueError("Carrinho vazio.")
 
@@ -28,10 +36,9 @@ class OrderService:
             status=OrderStatus.PENDING,
         )
         total = 0
+        self.conferir_estoque([(i["product"], i["quantity"]) for i in cart_items], meus)  # [back-24-pagamento-real] antes: a conta era feita aqui, sem olhar quem está pagando
         for item in cart_items:
             product, qty = item["product"], item["quantity"]
-            if product.stock < qty:
-                raise OutOfStockError(f"Estoque insuficiente para {product.name}.")
             order.items.append(OrderItem(
                 product=product, product_name=product.name,
                 unit_price_cents=product.final_cents, quantity=qty,  # [back-12-promocoes] antes: price_cents (preço cheio)
@@ -44,13 +51,39 @@ class OrderService:
 
     def mark_paid(self, order: Order) -> None:
         """Chamado quando o gateway confirma o pagamento. Baixa o estoque uma única vez."""
-        if order.status != OrderStatus.PENDING:
-            return
-        for item in order.items:
-            item.product.stock -= item.quantity
-        order.status = OrderStatus.PAID
+        self._mudar(order, OrderStatus.PAID, so_de=(OrderStatus.PENDING,))
+
+    # [back-24-pagamento-real] novo: o dinheiro voltou. Se a peça ainda não saiu, o pedido é cancelado e ela volta para a loja.
+    def mark_refunded(self, order: Order) -> None:
+        self._mudar(order, OrderStatus.CANCELLED, so_de=(OrderStatus.PENDING, OrderStatus.PAID))
+
+    # [back-24-pagamento-real] novo: com a trava, dois avisos ao mesmo tempo não baixam o estoque duas vezes.
+    def _mudar(self, order: Order, novo: OrderStatus, so_de=tuple(OrderStatus)) -> None:
+        order = db.session.get(Order, order.id, with_for_update=True, populate_existing=True)
+        if order.status in so_de:
+            # Pode ficar abaixo de zero se a peça foi vendida a mais: o painel avisa a Patricia.
+            sentido = (order.status in VENDIDO) - (novo in VENDIDO)  # -1 sai do estoque, +1 volta
+            for item in sorted(order.items, key=lambda i: i.product_id):
+                if sentido:
+                    item.product.stock = Product.stock + sentido * item.quantity
+            order.status = novo
         db.session.commit()
 
+    # [back-24-pagamento-real] novo: a peça fica guardada para quem está pagando. Antes, duas pessoas podiam pagar a última.
+    def conferir_estoque(self, pecas: list, meus: list[int] = ()) -> None:
+        ids = sorted(p.id for p, _ in pecas)
+        Product.query.filter(Product.id.in_(ids)).order_by(Product.id).with_for_update().populate_existing().all()
+        inicio = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=current_app.config["MINUTOS_PARA_PAGAR"])
+        guardadas = dict(db.session.query(OrderItem.product_id, func.sum(OrderItem.quantity)).join(Order)
+                         .filter(Order.status == OrderStatus.PENDING, Order.created_at >= inicio,
+                                 OrderItem.product_id.in_(ids), Order.id.notin_(list(meus)))
+                         .group_by(OrderItem.product_id).all())
+        for product, qty in pecas:
+            if product.stock < qty:
+                raise OutOfStockError(f"Estoque insuficiente para {product.name}.")
+            if product.stock - guardadas.get(product.id, 0) < qty:
+                raise OutOfStockError(f"{product.name}: outra pessoa está pagando agora. Se ela desistir, a peça volta "
+                                      f"em até {current_app.config['MINUTOS_PARA_PAGAR']} minutos.")
+
     def update_status(self, order: Order, status: OrderStatus) -> None:
-        order.status = status
-        db.session.commit()
+        self._mudar(order, status)  # [back-24-pagamento-real] antes só trocava a situação. Agora marcar "Pago" baixa o estoque, e cancelar devolve.
