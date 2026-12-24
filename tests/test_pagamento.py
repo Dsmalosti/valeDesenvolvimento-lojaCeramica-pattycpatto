@@ -11,6 +11,7 @@ from app.models import Order, OrderStatus, Payment, PaymentStatus, Product
 from app.services.order_service import OrderService
 from app.services.payment_service import PaymentService
 from app.services.payments import mercadopago_gateway
+from app.utils import limites  # [back-30-correcoes-do-scan]
 from tests.test_frete import BOM
 
 
@@ -187,13 +188,14 @@ def test_so_quem_comprou_abre_o_pagamento(client, mp, app):
     assert app.test_client().post("/checkout/pedido/1/pagar").status_code == 404
 
 
-def test_pagina_do_pedido_confere_sozinha_sem_exagerar(client, mp, app):
+def test_pagina_do_pedido_confere_sozinha_sem_exagerar(client, mp, app, monkeypatch):
     comprar(client)
     client.get("/checkout/pedido/1"), client.get("/checkout/pedido/1")
     assert mp.buscas == 1
     mp.pagar(11, "approved")
-    with client.session_transaction() as s:
-        s["conferido"] = 0
+    # [back-30-correcoes-do-scan] antes: zerava o horário guardado no cookie, que era a própria falha. Agora passam 21 segundos.
+    agora = limites.time.time()
+    monkeypatch.setattr(limites.time, "time", lambda: agora + 21)
     assert "Compra aprovada" in client.get("/checkout/pedido/1").get_data(as_text=True)
     app.test_client().get("/checkout/pedido/1")
     assert mp.buscas == 2  # visitante não dispara consulta

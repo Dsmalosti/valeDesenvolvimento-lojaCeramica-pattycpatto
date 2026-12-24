@@ -18,7 +18,9 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] Código de rastreio no pedido, no painel (back-23).
 - [x] Aviso à cliente com o rastreio (back-25).
 - [x] Segurança: logout por POST, limite de tentativas, cookies de produção, `?next=` só do próprio site (back-26 e back-27).
-- [ ] Scan completo do Claude Security (nunca rodou) e `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
+- [x] Scan completo do Claude Security (24/12) e correções (back-30).
+- [ ] Rodar o scan de novo antes do lançamento e definir `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
+- [ ] Contagem de tentativas no banco (migration), se a hospedagem usar vários servidores.
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [x] Páginas de privacidade, termos e trocas em rascunho (back-28). Sem aviso de cookies: a loja só usa o essencial.
 - [x] Apagar os dados de uma cliente pelo painel (back-29).

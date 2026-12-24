@@ -15,6 +15,7 @@ Se o front precisar de uma variável nova numa página, pede ao backend e esta l
 | `{{ pedido.status \| status_pedido }}` | `paid` vira `Pago, a preparar` (lista em `app/utils/filters.py`) |
 | `loja` | Dados da loja (`config.py` > `LOJA`): `.nome`, `.subtitulo`, `.instagram`, `.whatsapp` (só números, para `wa.me`), `.whatsapp_exibicao`, `.horario`, `.cidade`; e, vazios até a Patricia informar, `.nome_legal`, `.documento`, `.endereco`, `.email`, `.hospedagem`, `.textos_aprovados` (back-28) |
 | `cart_count` | Quantidade de itens na sacola (0 se vazia) |
+| `maximo_por_peca` | Quantas unidades de cada peça cabem num pedido (5) |
 | `current_user` | Usuário logado: `.is_authenticated`, `.name`, `.email`, `.is_admin` |
 | `{{ csrf_token() }}` | Obrigatório em todo `<form method="post">`, num `<input type="hidden" name="csrf_token">` |
 
