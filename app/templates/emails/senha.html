@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% from "emails/_partes.html" import botao, pecas %}
+{% block previa %}O link vale por 1 hora.{% endblock %}
+{% block titulo %}Trocar a sua senha{% endblock %}
+{% block corpo %}
+<p style="margin:0">{{ 'Oi, ' ~ nome ~ '! ' if nome }}Recebemos um pedido para trocar a senha da sua conta. O link vale por 1 hora e funciona uma vez só.</p>
+{{ botao(link, 'Criar senha nova') }}
+<p style="margin:0;font-size:14px;color:#6B5F5B">Não foi você? Pode ignorar este e-mail: a senha continua a mesma.</p>
+{% endblock %}

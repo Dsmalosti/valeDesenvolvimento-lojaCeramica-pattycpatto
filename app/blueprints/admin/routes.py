@@ -3,6 +3,7 @@ from flask import flash, redirect, render_template, request, url_for  # [back-23
 from ...extensions import db
 from ...models import Category, Order, OrderStatus, Product, ProductImage, Promotion  # [back-03-fotos-e-medidas] + ProductImage  [back-12-promocoes] + Promotion
 from ...services.category_service import CategoryService  # [back-10-categorias]
+from ...services.email_service import EmailService  # [back-25-emails]
 from ...services.label_service import LabelError, LabelService  # [back-23-etiqueta-no-painel]
 from ...services.payment_service import PaymentService  # [back-24-pagamento-real]
 from ...services.payments import PaymentError  # [back-24-pagamento-real]
@@ -218,11 +219,22 @@ def order_detail(order_id):
     # [back-01-base-vitrine] antes o rótulo era o valor em inglês (s.value).
     form.status.choices = [(s.value, status_pedido(s)) for s in OrderStatus]
     if form.validate_on_submit():
-        OrderService().update_status(order, OrderStatus(form.status.data))
-        flash("Status atualizado.")
+        avisou = OrderService().update_status(order, OrderStatus(form.status.data))
+        flash("Situação salva. A cliente foi avisada por e-mail." if avisou else "Situação salva.")  # [back-25-emails] antes: "Status atualizado."
         return redirect(url_for("admin.order_detail", order_id=order.id))
     return render_template("admin/order_detail.html", order=order, form=form, etiquetas=LabelService(),  # [back-23-etiqueta-no-painel] + etiquetas
-                           avisos=PaymentService.avisos(order))  # [back-24-pagamento-real] + avisos
+                           avisos=PaymentService.avisos(order),  # [back-24-pagamento-real] + avisos
+                           emails=EmailService())  # [back-25-emails] + emails
+
+
+# [back-25-emails] nova: manda de novo o e-mail da situação atual (a cliente não achou, ou o envio falhou)
+@bp.route("/pedidos/<int:order_id>/email", methods=["POST"])
+@admin_required
+def email_resend(order_id):
+    order = db.get_or_404(Order, order_id)
+    flash("E-mail enviado para a cliente." if EmailService().reenviar(order)
+          else "O e-mail não saiu. Tente de novo em instantes ou chame a cliente no WhatsApp.")
+    return redirect(url_for("admin.order_detail", order_id=order_id))
 
 
 # [back-24-pagamento-real] nova: pergunta ao Mercado Pago como está o pagamento deste pedido
@@ -288,8 +300,9 @@ def label_print(order_id):
 def tracking_save(order_id):
     order = db.get_or_404(Order, order_id)
     try:
-        LabelService().salvar_rastreio(order, request.form.get("codigo", ""))
-        flash("Código de rastreio salvo." if order.tracking_code else "Código de rastreio apagado.")
+        avisou = LabelService().salvar_rastreio(order, request.form.get("codigo", ""))
+        flash(("Código de rastreio salvo." + (" A cliente foi avisada por e-mail." if avisou else ""))  # [back-25-emails] + aviso
+              if order.tracking_code else "Código de rastreio apagado.")
     except LabelError as erro:
         flash(str(erro))
     return _volta_ao_pedido(order_id)

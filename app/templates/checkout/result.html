@@ -33,6 +33,7 @@
     </svg>
     <h1 id="titulo">Compra aprovada</h1>
     <p>{% if meu %}Obrigada, {{ order.customer_name.split(' ')[0] }}! {% endif %}O pedido {{ order.id }} já está com a Patricia.</p>
+    {# [back-25] #}{% if meu and avisa_email %}<p class="aprovado__email">A confirmação vai para {{ order.customer_email }}. Se não achar, olhe no spam.</p>{% endif %}
   </div>
   <div class="aprovado__corpo">
     <div class="testes" aria-hidden="true">{% for n in range(10) %}<span style="--n: {{ n }}"></span>{% endfor %}</div>

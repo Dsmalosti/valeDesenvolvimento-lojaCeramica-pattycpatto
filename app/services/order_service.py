@@ -5,6 +5,7 @@ from sqlalchemy import func  # [back-24-pagamento-real]
 
 from ..extensions import db
 from ..models import Order, OrderItem, OrderStatus, Product  # [back-24-pagamento-real] + Product
+from .email_service import EmailService  # [back-25-emails]
 
 # [back-24-pagamento-real] novo: nestas situações a peça já saiu do estoque
 VENDIDO = (OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
@@ -51,15 +52,19 @@ class OrderService:
 
     def mark_paid(self, order: Order) -> None:
         """Chamado quando o gateway confirma o pagamento. Baixa o estoque uma única vez."""
-        self._mudar(order, OrderStatus.PAID, so_de=(OrderStatus.PENDING,))
+        # [back-25-emails] antes só mudava a situação. Os e-mails saem uma vez, na hora em que o pedido vira "pago".
+        if self._mudar(order, OrderStatus.PAID, so_de=(OrderStatus.PENDING,)):
+            EmailService().pedido_pago(order)
+            EmailService().nova_venda(order)
 
     # [back-24-pagamento-real] novo: o dinheiro voltou. Se a peça ainda não saiu, o pedido é cancelado e ela volta para a loja.
     def mark_refunded(self, order: Order) -> None:
         self._mudar(order, OrderStatus.CANCELLED, so_de=(OrderStatus.PENDING, OrderStatus.PAID))
 
     # [back-24-pagamento-real] novo: com a trava, dois avisos ao mesmo tempo não baixam o estoque duas vezes.
-    def _mudar(self, order: Order, novo: OrderStatus, so_de=tuple(OrderStatus)) -> None:
+    def _mudar(self, order: Order, novo: OrderStatus, so_de=tuple(OrderStatus)) -> OrderStatus | None:  # [back-25-emails] antes não devolvia nada. Agora: a situação anterior, se mudou
         order = db.session.get(Order, order.id, with_for_update=True, populate_existing=True)
+        antes = order.status  # [back-25-emails]
         if order.status in so_de:
             # Pode ficar abaixo de zero se a peça foi vendida a mais: o painel avisa a Patricia.
             sentido = (order.status in VENDIDO) - (novo in VENDIDO)  # -1 sai do estoque, +1 volta
@@ -68,6 +73,7 @@ class OrderService:
                     item.product.stock = Product.stock + sentido * item.quantity
             order.status = novo
         db.session.commit()
+        return antes if antes in so_de and antes != novo else None  # [back-25-emails]
 
     # [back-24-pagamento-real] novo: a peça fica guardada para quem está pagando. Antes, duas pessoas podiam pagar a última.
     def conferir_estoque(self, pecas: list, meus: list[int] = ()) -> None:
@@ -85,5 +91,11 @@ class OrderService:
                 raise OutOfStockError(f"{product.name}: outra pessoa está pagando agora. Se ela desistir, a peça volta "
                                       f"em até {current_app.config['MINUTOS_PARA_PAGAR']} minutos.")
 
-    def update_status(self, order: Order, status: OrderStatus) -> None:
-        self._mudar(order, status)  # [back-24-pagamento-real] antes só trocava a situação. Agora marcar "Pago" baixa o estoque, e cancelar devolve.
+    def update_status(self, order: Order, status: OrderStatus) -> bool:  # [back-25-emails] antes não devolvia nada. Agora: se a cliente foi avisada
+        antes = self._mudar(order, status)  # [back-24-pagamento-real] antes só trocava a situação. Agora marcar "Pago" baixa o estoque, e cancelar devolve.
+        # [back-25-emails] só quando o pedido anda para a frente: corrigir uma situação errada não manda e-mail de novo
+        if status == OrderStatus.PAID and antes == OrderStatus.PENDING:
+            return EmailService().pedido_pago(order)
+        if status == OrderStatus.SHIPPED and antes in (OrderStatus.PENDING, OrderStatus.PAID):
+            return EmailService().pedido_enviado(order)
+        return False

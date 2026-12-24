@@ -1,0 +1,12 @@
+{% extends "emails/_base.html" %}
+{% from "emails/_partes.html" import botao, pecas %}
+{% block previa %}{{ order.total_cents|brl }}, pagamento confirmado.{% endblock %}
+{% block titulo %}Você vendeu!{% endblock %}
+{% block corpo %}
+<p style="margin:0">O pedido {{ order.id }} foi pago. É só embalar e fazer a etiqueta.</p>
+{% if a_mais %}<p style="margin:16px 0 0;padding:12px 14px;background:#F3E1CF">Atenção: {{ a_mais|join(', ') }} foi vendida a mais. Combine com a cliente ou devolva o dinheiro.</p>{% endif %}
+{{ pecas(order) }}
+{% if order.shipping_service %}<p style="margin:0">Poste até {{ 0|chegada(order.created_at) }}.</p>{% endif %}
+{{ botao(link, 'Abrir o pedido no painel') }}
+{% endblock %}
+{% block rodape %}Aviso automático da sua loja. O endereço da cliente está no painel.{% endblock %}

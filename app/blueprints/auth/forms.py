@@ -12,6 +12,15 @@ class LoginForm(FlaskForm):
     password = PasswordField("Senha", validators=[DataRequired(OBRIGATORIO)])
 
 
+# [back-25-emails] novos: "Esqueci minha senha"
+class ForgotForm(FlaskForm):
+    email = StringField("E-mail", validators=[DataRequired(OBRIGATORIO), Email(EMAIL_INVALIDO)])
+
+
+class ResetForm(FlaskForm):
+    password = PasswordField("Senha nova", validators=[DataRequired(OBRIGATORIO), Length(min=8, message="A senha precisa de pelo menos 8 caracteres.")])
+
+
 class RegisterForm(FlaskForm):
     name = StringField("Nome", validators=[DataRequired(OBRIGATORIO), Length(max=120, message="Use até 120 letras.")])
     email = StringField("E-mail", validators=[DataRequired(OBRIGATORIO), Email(EMAIL_INVALIDO)])

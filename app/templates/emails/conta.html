@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% from "emails/_partes.html" import botao, pecas %}
+{% block previa %}Use este e-mail para entrar na loja.{% endblock %}
+{% block titulo %}{{ 'Oi, ' ~ nome ~ '! ' if nome }}Sua conta está pronta{% endblock %}
+{% block corpo %}
+<p style="margin:0">Na próxima compra, entre com este e-mail e a senha que você escolheu. Seu nome já vem preenchido.</p>
+{{ botao(link, 'Ver as peças') }}
+<p style="margin:0;font-size:14px;color:#6B5F5B">Não foi você quem criou a conta? Responda este e-mail que a gente apaga.</p>
+{% endblock %}

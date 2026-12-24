@@ -38,14 +38,14 @@ Os dois ficaram fora do valor do projeto, "a definir próximo ao lançamento".
 
 ## 4. E-mails
 
-Hoje o site **não envia nenhum**, embora a tela do pedido prometa. Os previstos:
+Prontos na back-25, mas só saem de verdade com o domínio e o Resend ligados:
 
 | Quando | Para quem | Na proposta? |
 |---|---|---|
 | Pagamento confirmado, com peças e endereço | compradora | sim |
 | Pedido enviado, com link de rastreio | compradora | o código na área da cliente, sim; o e-mail é extra |
 | Conta criada | compradora | extra |
-| Esqueci a senha (hoje não existe) | compradora | extra, mas necessário |
+| Esqueci a senha | compradora | extra, mas necessário |
 | Nova venda | Patricia | extra, mas necessário |
 
 - Serviço sugerido: Resend, grátis até 3.000 e-mails por mês e 100 por dia. Funciona sem biblioteca nova.
@@ -61,7 +61,7 @@ Hoje o site **não envia nenhum**, embora a tela do pedido prometa. Os previstos
 6. `back-22-superfrete`: comando que confere a conta da SuperFrete. **Feito.**
 7. `back-23-etiqueta-no-painel`: etiqueta e rastreio pelo painel (tem **migration**; fora da proposta). **Feito**, falta a conta da Patricia.
 8. `back-24-pagamento-real`: Mercado Pago e as correções acima. **Feito**; falta testar com o token (`docs/MERCADO-PAGO.md`).
-9. `back-25-emails`: os cinco e-mails.
+9. `back-25-emails`: os cinco e-mails e a troca de senha. **Feito**; falta o domínio e a conta no Resend (`docs/EMAILS.md`).
 10. `back-26-area-da-cliente`: meus pedidos, com o rastreio.
 11. `back-27-seguranca`: senha, login, logout, privacidade e trocas.
 12. Publicação definitiva com domínio e uma compra real de teste.

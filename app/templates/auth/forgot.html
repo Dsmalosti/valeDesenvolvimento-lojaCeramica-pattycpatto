@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{# [back-25] Pede o e-mail para trocar a senha. Recebe: form, enviado, ativo (o site consegue mandar e-mail?) #}
+{% block title %}Esqueci minha senha · {{ loja.nome }}{% endblock %}
+{% block rodape %}{% endblock %}
+{% block content %}
+<section class="forms-conta" aria-labelledby="titulo">
+  <div class="forms-conta__foto"><img src="{{ url_for('static', filename='img/demo/hero-mesa.webp') }}" alt="Mesa posta com peças de cerâmica" width="1600" height="1067"></div>
+  <div class="forms-conta__corpo">
+    {% if enviado %}
+    <h1 id="titulo">Confira seu e-mail</h1>
+    <p role="status">Se {{ form.email.data }} tiver uma conta aqui, o link para criar outra senha chega em instantes. Ele vale por 1 hora. Se não achar, olhe no spam.</p>
+    <p class="troca"><a href="{{ url_for('auth.login') }}">Voltar para entrar</a></p>
+    {% elif ativo %}
+    <h1 id="titulo" data-entra>Esqueceu a senha?</h1>
+    <p data-entra style="--i:1">Mandamos um link para você criar outra.</p>
+    <form method="post" data-entra style="--i:2">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+      <button class="botao botao--largo">Mandar o link</button>
+    </form>
+    <p class="troca">Lembrou? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+    {% else %}
+    <h1 id="titulo" data-entra>Esqueceu a senha?</h1>
+    <p data-entra style="--i:1">Chame a Patricia no WhatsApp que ela ajuda. Para comprar, você não precisa de conta.</p>
+    <a class="botao botao--largo" href="https://wa.me/{{ loja.whatsapp }}?text={{ 'Oi, Patricia! Esqueci a senha da minha conta na loja.'|urlencode }}" target="_blank" rel="noopener">Falar com a Patricia</a>
+    <p class="troca">Lembrou? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
