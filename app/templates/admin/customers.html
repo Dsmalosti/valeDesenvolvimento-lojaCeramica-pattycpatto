@@ -1,0 +1,28 @@
+{# [back-29-apagar-dados-da-cliente] Quem tem conta ou já comprou. Recebe: clientes (lista do CustomerService). #}
+{% extends "admin/base_admin.html" %}
+{% block title %}Clientes{% endblock %}
+{% block admin_content %}
+<div class="cabeca"><div><h1>Clientes</h1><p>Quem tem conta na loja ou já fez um pedido.</p></div></div>
+{% if clientes %}
+{# A busca é feita aqui na página: o nome procurado não vai para o endereço. Sem JavaScript, a lista aparece inteira. #}
+<label class="campo busca-lista" data-busca-caixa hidden><span>Procurar por nome ou e-mail</span><input type="search" data-busca="#clientes" autocomplete="off"></label>
+{% endif %}
+<div class="tabela-caixa">
+  {% if clientes %}
+  <table id="clientes">
+    <thead><tr><th>Cliente</th><th class="esconde-movel">Conta na loja</th><th class="num">Pedidos</th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+    {% set link = url_for('admin.customer', user_id=c.conta) if c.conta else url_for('admin.customer', order_id=c.pedido) %}
+    <tr data-href="{{ link }}">
+      <td><a class="nome-link" href="{{ link }}">{{ c.nome }}</a><span class="linha-nota email">{{ c.email }}</span></td>
+      <td class="esconde-movel">{{ 'Sim' if c.conta else 'Não' }}</td>
+      <td class="num">{{ c.pedidos }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="vazio" data-busca-vazia hidden>Ninguém com esse nome ou e-mail.</p>
+  {% else %}<p class="vazio">Nenhuma cliente ainda. Elas aparecem aqui quando criam conta ou fazem um pedido.</p>{% endif %}
+</div>
+{% endblock %}

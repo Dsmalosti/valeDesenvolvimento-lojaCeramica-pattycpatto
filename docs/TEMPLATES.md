@@ -66,6 +66,8 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `POST /admin/promocoes/<id>/excluir` | `admin.promotion_delete` | redireciona para a lista | |
 | `/admin/pedidos` | `admin.orders` | `admin/orders.html` | `orders` |
 | `/admin/pedidos/<id>` | `admin.order_detail` | `admin/order_detail.html` | `order`, `form` (`status`), `etiquetas` (LabelService, usado em `admin/_etiqueta.html`), `avisos` (textos do que resolver no pagamento), `emails` (EmailService) |
+| `/admin/clientes` | `admin.customers` | `admin/customers.html` | `clientes` (cada uma com `nome`, `email`, `pedidos` e o número da `conta` ou de um `pedido`) |
+| `/admin/clientes/conta/<id>` e `/admin/clientes/pedido/<id>` | `admin.customer` | `admin/customer.html` | `cliente` (`conta`, `email`, `nome`, `pedidos`, `de_outra_conta`), `impedimentos`, `na_garantia`. O POST com `confirmo` apaga os dados |
 
 ## E-mails e troca de senha (back-25)
 

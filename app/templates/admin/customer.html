@@ -1,0 +1,53 @@
+{# [back-29-apagar-dados-da-cliente] Uma cliente: o que a loja guarda e o "apagar os dados".
+   Recebe: cliente (conta, email, nome, pedidos, de_outra_conta), impedimentos (textos), na_garantia (números de pedidos). #}
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ cliente.nome }}{% endblock %}
+{% macro numeros(ids) %}{{ 'o pedido' if ids|length == 1 else 'os pedidos' }} {{ ids|join(', ') }}{% endmacro %}
+{% block admin_content %}
+<div class="cabeca">
+  <div><h1>{{ cliente.nome }}</h1><p class="email">{{ cliente.email }}{% if cliente.conta %} · conta criada em {{ cliente.conta.created_at|data_hora('%d/%m/%Y') }}{% else %} · comprou sem criar conta{% endif %}</p></div>
+  <a class="botao botao--claro" href="{{ url_for('admin.customers') }}">← Clientes</a>
+</div>
+<div class="pedido">
+  <section aria-labelledby="t-pedidos">
+    <h2 class="secao-tit" id="t-pedidos">Pedidos</h2>
+    <div class="tabela-caixa">
+      {% if cliente.pedidos %}
+      <table>
+        <thead><tr><th>Pedido</th><th>Situação</th><th class="esconde-movel">Data</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for o in cliente.pedidos %}
+        <tr data-href="{{ url_for('admin.order_detail', order_id=o.id) }}">
+          <td><a class="nome-link" href="{{ url_for('admin.order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
+          <td><span class="status status--{{ o.status.value }}">{{ o.status|status_pedido }}</span></td>
+          <td class="esconde-movel discreto">{{ o.created_at|data_hora('%d/%m/%Y') }}</td>
+          <td class="num">{{ o.total_cents|brl }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="vazio">Tem conta, mas ainda não comprou.</p>{% endif %}
+    </div>
+    {% if cliente.de_outra_conta %}<p class="aviso-fotos">Este e-mail também está n{{ numeros(cliente.de_outra_conta|map(attribute='id')|list) }}, feito com a conta de outra pessoa. Ele não é apagado por aqui.</p>{% endif %}
+  </section>
+  <section class="bloco apagar" aria-labelledby="t-apagar">
+    <h2 class="secao-tit" id="t-apagar">Apagar os dados</h2>
+    <p>Use quando a cliente pedir. É um direito dela pela lei de proteção de dados (LGPD).</p>
+    {% if impedimentos %}
+    <div class="aviso-fotos"><b>Ainda não dá para apagar</b>{% for i in impedimentos %}<p>{{ i }}</p>{% endfor %}</div>
+    {% else %}
+    <dl class="apagar__lista">
+      <div><dt>Some para sempre</dt><dd>{% if cliente.conta %}A conta{% if cliente.pedidos %} e, nos pedidos, nome{% endif %}{% else %}Nome{% endif %}{% if cliente.pedidos %}, e-mail, CPF, celular, endereço e rastreio{% endif %}.</dd></div>
+      {% if cliente.pedidos %}<div><dt>Continua guardado</dt><dd>Peças, valores, data e situação de cada pedido. A tela Vendas não muda.{% if cliente.pedidos|selectattr('status.value', 'equalto', 'pending')|list %} O que ela não pagou fica como Cancelado.{% endif %}</dd></div>{% endif %}
+    </dl>
+    {% if na_garantia %}<p class="aviso-fotos">A garantia de 90 dias ainda pode valer para {{ numeros(na_garantia) }}. Sem os dados, fica difícil atender uma reclamação. Conte isso à cliente antes.</p>{% endif %}
+    <form method="post" data-segura="Apagar os dados desta cliente? Não dá para desfazer." data-feito="Apagando…">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="apagar__confirmo"><input type="checkbox" name="confirmo" value="1" required><span>Confirmei que foi a própria cliente quem pediu, pelo e-mail ou celular que ela usou na loja.</span></label>
+      <button class="segura" title="Segure para apagar os dados"><span>Segure para apagar</span></button>
+    </form>
+    <p class="discreto">O site não apaga o que ficou em outros lugares: conversas do WhatsApp, e-mails, SuperFrete e Mercado Pago. Se ela pedir, apague lá também.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

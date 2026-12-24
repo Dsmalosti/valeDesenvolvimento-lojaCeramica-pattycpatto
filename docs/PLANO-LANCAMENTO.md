@@ -65,7 +65,8 @@ Prontos na back-25, mas só saem de verdade com o domínio e o Resend ligados:
 10. `back-26-area-da-cliente`: meus pedidos, com o rastreio. **Feito.**
 11. `back-27-seguranca`: login, sair, limites e cabeçalhos. **Feito** (`docs/SEGURANCA.md`). 
 12. `back-28-paginas-legais`: privacidade, termos e trocas. **Feito em rascunho**; faltam os dados da Patricia e o advogado (`docs/TEXTOS-LEGAIS.md`).
-13. Publicação definitiva com domínio e uma compra real de teste.
+13. `back-29-apagar-dados-da-cliente`: lista de clientes e exclusão de dados no painel. **Feito.**
+14. Publicação definitiva com domínio e uma compra real de teste.
 
 ## O que pedir à Patricia
 

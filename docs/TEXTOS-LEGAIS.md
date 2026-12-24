@@ -29,13 +29,16 @@ O Decreto 7.962/2013 (art. 2º) manda mostrar nome, CPF ou CNPJ e endereço. Que
 
 1. A desistência é pedida por um botão no site que abre o WhatsApp. O Decreto (art. 5º, § 1º) pede que possa ser "pela mesma ferramenta" da compra. Basta?
 2. Peça feita sob encomenda também tem os 7 dias? O texto não faz exceção.
-3. Pedidos ficam guardados por 5 anos (CDC, art. 27). Está certo também para os que nunca foram pagos?
+3. Pedidos ficam guardados por 5 anos (CDC, art. 27). Está certo também para os que nunca foram pagos? E se a cliente pedir a exclusão antes disso, a loja pode apagar nome, CPF e endereço, como o painel faz, ou precisa guardar por causa da garantia ou do imposto?
 4. O Resend guarda e-mails nos Estados Unidos. O texto de transferência para fora do país basta?
 5. Precisa indicar um encarregado de dados, ou basta o canal de contato (Resolução CD/ANPD 2/2022)?
 
+## Quando uma cliente pede para apagar os dados
+
+No painel: Clientes > nome dela > Apagar os dados (`back-29`). Antes, confirme que quem pediu é ela, pelo e-mail ou celular que ela usou na loja. Some a conta e, nos pedidos, nome, e-mail, CPF, celular, endereço e rastreio. Ficam peças, valores, data e situação. Conversas do WhatsApp, e-mails, SuperFrete e Mercado Pago são apagados em cada lugar. Cópias de segurança do banco guardam os dados até vencerem.
+
 ## O que o site ainda não faz sozinho
 
-- **Apagar conta e dados.** O pedido chega pela Patricia, e alguém técnico apaga no banco.
 - **Apagar pedidos com mais de 5 anos.** O primeiro caso só aparece em 2031.
 - **Lembrar qual versão a cliente aceitou.** Guarde um PDF de cada versão aprovada (imprimir a página já sai limpo).
 

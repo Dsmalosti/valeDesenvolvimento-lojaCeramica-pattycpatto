@@ -123,6 +123,7 @@ class MetricsService:
         # [back-17-frete-e-dados-de-entrega] antes: func.sum(Order.total_cents), com o frete
         email, qtd, total = (func.lower(Order.customer_email), func.count(Order.id),
                              func.sum(Order.total_cents - Order.shipping_cents))
-        linhas = (db.session.query(func.max(Order.customer_name), email, qtd, total).filter(self._e_venda())
+        # [back-29-apagar-dados-da-cliente] + customer_email != "": senão os pedidos com dados apagados pareceriam uma cliente só
+        linhas = (db.session.query(func.max(Order.customer_name), email, qtd, total).filter(self._e_venda(), Order.customer_email != "")
                   .group_by(email).having(qtd >= 2).order_by(qtd.desc(), total.desc()).limit(limite).all())
         return [{"nome": n, "email": e, "pedidos": int(q), "total_cents": int(t)} for n, e, q, t in linhas]
