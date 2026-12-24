@@ -43,7 +43,7 @@
   <div>
     <section class="bloco">
       <h2 class="secao-tit">Enviar para</h2>
-      <p><b>{{ order.customer_name }}</b>{% if order.customer_email %}<br><a href="mailto:{{ order.customer_email }}">{{ order.customer_email }}</a>{% endif %}{# [back-29] + if: os dados podem ter sido apagados #}
+      <p><b>{{ order.customer_name }}</b>{% if order.customer_email %}<br><a href="{{ order.customer_email|mailto }}">{{ order.customer_email }}</a>{% endif %}{# [back-29] + if: os dados podem ter sido apagados #}
         {% if order.customer_phone %}<br><a href="https://wa.me/55{{ order.customer_phone }}" target="_blank" rel="noopener">{{ order.customer_phone|telefone }}</a>{% endif %}
         {% if order.customer_cpf %}<br>CPF {{ order.customer_cpf|cpf }}{% endif %}</p>
       <p class="endereco" style="margin-top:8px">{{ order.shipping_address }}</p>

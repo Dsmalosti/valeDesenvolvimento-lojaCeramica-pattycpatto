@@ -1,3 +1,5 @@
+from urllib.parse import quote  # [back-30-correcoes-do-scan]
+
 from flask import current_app  # [back-19-data-de-entrega]
 
 from .prazos import dia_em_brasilia, em_brasilia, por_extenso, somar_dias_uteis  # [back-19-data-de-entrega]
@@ -7,6 +9,12 @@ def brl(cents: int) -> str:
     """1234567 -> 'R$ 12.345,67'"""
     value = f"{cents / 100:,.2f}"
     return "R$ " + value.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+# [back-30-correcoes-do-scan] novo: um e-mail como "a?bcc=outro@..." punha outra pessoa em cópia quando a Patricia clicava.
+def mailto(email: str) -> str:
+    """O endereço do link de e-mail, sem deixar que ele traga outros campos (cópia, assunto, texto)."""
+    return "mailto:" + quote(email, safe="@")
 
 
 # [back-01-base-vitrine] Novo: o painel mostrava o status em inglês ("pending", "paid").

@@ -1,4 +1,6 @@
 """[back-30-correcoes-do-scan] As falhas achadas pelo Claude Security em 24/12/2026. Cada teste repete um ataque."""
+from datetime import timedelta
+
 import pytest
 from sqlalchemy import event
 
@@ -101,8 +103,6 @@ def test_mesma_pessoa_so_tem_3_pedidos_sem_pagar(client, app):
 
 
 def test_pedido_pago_ou_vencido_libera_a_vaga(client):
-    from datetime import timedelta
-
     from app.services.order_service import OrderService
     estoque(50)
     for _ in range(3):
@@ -158,3 +158,20 @@ def test_cookie_antigo_nao_repete_a_consulta(client, mp, monkeypatch):
 def test_tentar_pagar_de_novo_tem_limite(client, mp):
     comprar(client)
     assert [client.post("/checkout/pedido/1/pagar").status_code for _ in range(11)] == [302] * 10 + [429]
+
+
+# ---------- F8: e-mail que põe outra pessoa em cópia ----------
+def test_link_de_email_nao_aceita_copia_escondida(client):
+    fechar(client, email="a?bcc=x%40evil@example.com")
+    assert Order.query.one().customer_email == "a?bcc=x%40evil@example.com"
+    Order.query.one().created_at -= timedelta(days=2)  # a lista "não pagaram" só mostra depois de algumas horas
+    db.session.commit()
+    client.post("/conta/entrar", data={"email": "admin@teste.com", "password": "senha12345"})
+    for tela in ("/admin/pedidos/1", "/admin/vendas"):
+        html = client.get(tela).get_data(as_text=True)
+        assert "mailto:a?" not in html and 'href="mailto:a%3Fbcc%3Dx%2540evil@example.com"' in html
+
+
+def test_link_de_email_comum_continua_igual(app):
+    assert app.jinja_env.filters["mailto"]("ana.lima@example.com") == "mailto:ana.lima@example.com"
+    assert app.jinja_env.filters["mailto"]("ana+loja@example.com") == "mailto:ana%2Bloja@example.com"
