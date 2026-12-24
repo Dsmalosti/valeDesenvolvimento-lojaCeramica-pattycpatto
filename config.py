@@ -12,6 +12,11 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "app", "static", "uploads", "products")
+    # [back-27-seguranca] novos
+    SESSION_COOKIE_SAMESITE = REMEMBER_COOKIE_SAMESITE = "Lax"  # outro site não envia formulário usando a sessão da pessoa
+    WTF_CSRF_TIME_LIMIT = None  # antes: 1 hora. Quem demorava no fechamento perdia o que digitou. Continua preso à sessão
+    # Quantos intermediários existem entre a visita e o site (0 = não sei). Serve para limitar tentativas por endereço.
+    PROXIES = int(os.getenv("PROXIES") or 0)
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB por upload
 
     PAYMENT_PROVIDER = os.getenv("PAYMENT_PROVIDER", "fake")
@@ -107,6 +112,7 @@ class DemoConfig(ProductionConfig):
         SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 240,
                                      "connect_args": {"prepare_threshold": None, "connect_timeout": 10}}
     if DEMO_PASTA:
+        PROXIES = 1  # [back-27-seguranca] a Vercel é um intermediário só, e apaga o endereço que a visita tentar inventar
         UPLOAD_FOLDER = os.path.join(DEMO_PASTA, "fotos")
 
 

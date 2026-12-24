@@ -24,7 +24,7 @@
 {% if order.status.value == 'paid' %}
 {# [back-18] Compra aprovada. A animação (classe "festa" no <html>) toca uma vez por pedido; ao recarregar,
    a tela já abre pronta. Sem JavaScript ou com "reduzir movimento" ligado, também. Estilo: .aprovado no style.css #}
-<script>
+<script nonce="{{ nonce() }}">
   (function () {
     try {
       var chave = 'festa-{{ order.id }}';

@@ -17,7 +17,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] Área da cliente: meus pedidos, endereço, status e código de rastreio (back-26).
 - [x] Código de rastreio no pedido, no painel (back-23).
 - [x] Aviso à cliente com o rastreio (back-25).
-- [ ] Segurança: logout por POST, rate limit no login, cookies de produção, `?next=` só do próprio site.
+- [x] Segurança: logout por POST, limite de tentativas, cookies de produção, `?next=` só do próprio site (back-26 e back-27).
+- [ ] Scan completo do Claude Security (nunca rodou) e `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
 - [ ] Política de privacidade e trocas; aviso de cookies.
 - [x] back-05-deploy-render: receita da demonstração grátis no Render (`docs/DEPLOY-RENDER.md`); falta publicar.

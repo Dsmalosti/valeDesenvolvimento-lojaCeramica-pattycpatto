@@ -11,6 +11,7 @@ from ...services.order_service import OrderService, OutOfStockError
 from ...services.payment_service import PaymentService
 from ...services.payments import PaymentError  # [back-24-pagamento-real]
 from ...services.shipping_service import ShippingError, ShippingService  # [back-17-frete-e-dados-de-entrega]
+from ...utils.limites import ip, tentar  # [back-27-seguranca]
 from . import bp
 from .forms import CheckoutForm
 
@@ -38,6 +39,9 @@ def start():
     entrega = frete.chosen(form.cep.data, items, form.shipping.data) if form.is_submitted() else None
 
     if valido and entrega:
+        # [back-27-seguranca] novo: cada pedido guarda peças por 60 minutos. Sem limite, um robô deixava a loja "esgotada".
+        if not tentar("pedido", ip(), 20, 60):
+            abort(429)
         try:
             order = OrderService().create_from_cart(
                 items, {"name": form.name.data, "email": form.email.data,
@@ -75,6 +79,8 @@ def start():
 # É POST para o CEP não ficar registrado em endereços e históricos.
 @bp.route("/frete", methods=["POST"])
 def shipping_options():
+    if not tentar("frete", ip(), 60, 10):  # [back-27-seguranca] cada consulta gasta a cota da SuperFrete
+        abort(429)
     frete = ShippingService()
     opcoes, erro = [], None
     try:

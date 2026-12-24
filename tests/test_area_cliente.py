@@ -89,7 +89,7 @@ def test_sair_fecha_os_pedidos_neste_aparelho(novo):
     entrar(c)
     n = comprar(c)
     assert "Vaso" not in html(c, f"/checkout/pedido/{n}") and "Total:" in html(c, f"/checkout/pedido/{n}")
-    c.get("/conta/sair")
+    c.post("/conta/sair")
     assert "Total:" not in html(c, f"/checkout/pedido/{n}")
     for url in ("/conta/entrar", f"/checkout/pedido/{n}"):  # o "voltar" do navegador não pode mostrar uma cópia
         assert c.get(url).headers["Cache-Control"] == "no-store"

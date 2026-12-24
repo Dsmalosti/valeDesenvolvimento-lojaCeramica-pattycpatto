@@ -6,7 +6,10 @@
 <section class="pagina conta" aria-labelledby="titulo">
   <div class="conta__topo">
     <h1 id="titulo">Meus pedidos</h1>
-    <p>{{ current_user.name }}<br><a href="{{ url_for('auth.logout') }}">Sair da conta</a></p>
+    <div class="conta__quem">{{ current_user.name }}
+      {# [back-27] antes: um link #}
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sair da conta</button></form>
+    </div>
   </div>
   {% if pedidos %}
   <ul class="conta__lista">

@@ -12,12 +12,12 @@ def view():
 
 @bp.route("/adicionar/<int:product_id>", methods=["POST"])
 def add(product_id):
-    CartService().add(product_id, int(request.form.get("quantity", 1)))
+    CartService().add(product_id, request.form.get("quantity", 1, type=int))  # [back-27-seguranca] antes: int(...), que dava erro 500 com texto
     flash("Produto adicionado ao carrinho.")
     return redirect(url_for("cart.view"))
 
 
 @bp.route("/atualizar/<int:product_id>", methods=["POST"])
 def update(product_id):
-    CartService().update(product_id, int(request.form.get("quantity", 0)))
+    CartService().update(product_id, request.form.get("quantity", 0, type=int))  # [back-27-seguranca]
     return redirect(url_for("cart.view"))

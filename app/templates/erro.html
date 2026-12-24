@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import testes %}
+{# [back-27] Página de aviso. Recebe: titulo, texto. #}
+{% block title %}{{ titulo }} · {{ loja.nome }}{% endblock %}
+{% block content %}
+<section class="resultado" aria-labelledby="titulo">
+  {{ testes(10) }}
+  <h1 id="titulo">{{ titulo }}</h1>
+  <p>{{ texto }}</p>
+  <a class="botao" href="{{ url_for('shop.index') }}">Voltar para a loja</a>
+</section>
+{% endblock %}

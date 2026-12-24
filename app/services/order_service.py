@@ -85,6 +85,8 @@ class OrderService:
                                  OrderItem.product_id.in_(ids), Order.id.notin_(list(meus)))
                          .group_by(OrderItem.product_id).all())
         for product, qty in pecas:
+            if qty < 1:  # [back-27-seguranca] novo: última barreira contra quantidade negativa, que diminuía o total
+                raise OutOfStockError(f"Confira a quantidade de {product.name}.")
             if product.stock < qty:
                 raise OutOfStockError(f"Estoque insuficiente para {product.name}.")
             if product.stock - guardadas.get(product.id, 0) < qty:

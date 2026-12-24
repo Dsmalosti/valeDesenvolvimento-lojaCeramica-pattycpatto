@@ -76,7 +76,7 @@ O WhatsApp fica sempre à mão (botão flutuante e bloco "Fale com a Patricia").
 - Horário, cidade, nomes, preços e estoque das peças são provisórios (a Patricia vai confirmar). Falta o logo em arquivo.
 - Fotos dos utilitários e da mesa são de banco de imagens até chegarem as dela.
 - Frete na sacola é de demonstração; SuperFrete, Mercado Pago real, e-mail e área da cliente com rastreio estão no roadmap.
-- Logout ainda é GET; uploads precisam de storage externo se o deploy tiver disco efêmero.
+- Uploads precisam de storage externo se o deploy tiver disco efêmero.
 
 ## Formato do resumo ao fim de cada branch
 

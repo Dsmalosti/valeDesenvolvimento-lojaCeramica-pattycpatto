@@ -4,6 +4,7 @@ from flask import Flask, abort, send_from_directory  # [back-06-demo-vercel] + s
 
 from config import config_by_name
 from .extensions import db, migrate, login_manager, csrf
+from .protecao import proteger  # [back-27-seguranca]
 
 
 def create_app(config_name: str = "development") -> Flask:
@@ -11,10 +12,11 @@ def create_app(config_name: str = "development") -> Flask:
     app.config.from_object(config_by_name.get(config_name, config_by_name["development"]))
 
     # [back-05-deploy-render] novo: só na demonstração publicada.
+    # A chave padrão está no repositório público: com ela, qualquer um forjaria o login do painel.
+    # [back-27-seguranca] antes só a demonstração conferia. O site de verdade subia com a chave pública, sem avisar.
+    if app.config.get("SESSION_COOKIE_SECURE") and app.config["SECRET_KEY"] in ("", "dev-inseguro", "troque-esta-chave"):
+        raise RuntimeError("Defina SECRET_KEY no ambiente para publicar o site.")
     if app.config.get("DEMO"):
-        # A chave padrão está no repositório público: com ela, qualquer um forjaria o login do painel.
-        if app.config["SECRET_KEY"] in ("", "dev-inseguro", "troque-esta-chave"):
-            raise RuntimeError("Defina SECRET_KEY no ambiente para publicar a demonstração.")
         # [back-06-demo-vercel] antes criava sempre instance/; na Vercel essa pasta é só leitura.
         os.makedirs(app.config["DEMO_PASTA"] or app.instance_path, exist_ok=True)
 
@@ -39,6 +41,7 @@ def create_app(config_name: str = "development") -> Flask:
     migrate.init_app(app, db)
     login_manager.init_app(app)
     csrf.init_app(app)
+    proteger(app)  # [back-27-seguranca]
 
     from . import models  # noqa: F401  (registra os modelos no SQLAlchemy)
 

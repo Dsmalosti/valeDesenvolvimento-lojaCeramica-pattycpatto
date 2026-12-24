@@ -43,7 +43,7 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 | `/conta/` | `auth.account` | `auth/account.html` | `pedidos` (só os da conta, do mais novo para o mais antigo). Pede login; a Patricia vai para o painel |
 | `/conta/entrar` | `auth.login` | `auth/login.html` | `form` (`email`, `password`) |
 | `/conta/cadastro` | `auth.register` | `auth/register.html` | `form` (`name`, `email`, `password`) |
-| `/conta/sair` | `auth.logout` | redireciona | (ainda GET; deve virar POST) |
+| `/conta/sair` | `auth.logout` | redireciona | só POST, com `csrf_token` (back-27) |
 
 ## Painel (`/admin`, só admin)
 
@@ -74,3 +74,9 @@ Mensagens de aviso: o backend usa `flash(texto)` (sem categoria); o `base.html` 
 
 - Filtro `data_hora`: mostra a data no horário de Brasília (`{{ order.created_at|data_hora('%d/%m/%Y') }}`). Use sempre ele: o banco guarda em UTC.
 - `/conta/entrar?next=/caminho` volta para a página depois do login. Só aceita caminho do próprio site.
+
+## Segurança (back-27)
+
+- Script escrito dentro da página precisa de `<script nonce="{{ nonce() }}">`. Sem isso, o navegador não roda. Prefira arquivo em `static/js/`. `onclick="..."` também não funciona.
+- Imagem, script ou consulta de outro site só funciona se o endereço entrar na lista de `app/protecao.py`.
+- `erro.html`: `titulo`, `texto`.

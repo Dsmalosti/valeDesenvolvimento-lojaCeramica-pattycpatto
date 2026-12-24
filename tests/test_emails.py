@@ -122,7 +122,7 @@ def test_trocar_a_senha_funciona_uma_vez(client, caixa):
     achado = pedir_link(client, caixa, headers={"Host": "site-falso.example"})  # o endereço forjado não entra no link
     link = achado.group(2)
     pagina = client.get(link)
-    assert pagina.status_code == 200 and pagina.headers["Referrer-Policy"] == "no-referrer"
+    assert pagina.status_code == 200 and pagina.headers["Referrer-Policy"] == "same-origin"
     assert client.post(link, data={"password": "curta"}).status_code == 200
     assert client.post(link, data={"password": "senha-nova-123"}).location.endswith("/conta/entrar")
     assert User.query.filter_by(email="admin@teste.com").first().check_password("senha-nova-123")

@@ -1,3 +1,4 @@
+import hashlib  # [back-27-seguranca]
 from datetime import datetime, timezone
 
 from flask_login import UserMixin
@@ -24,7 +25,19 @@ class User(UserMixin, db.Model):
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
 
+    # [back-27-seguranca] novos: a sessão leva um pedaço da senha embaralhada. Trocou a senha, os outros aparelhos saem da conta.
+    # Antes a sessão guardava só o número da conta e continuava valendo. Não muda o banco.
+    @property
+    def marca_da_senha(self) -> str:
+        return hashlib.sha256(self.password_hash.encode()).hexdigest()[:20]
+
+    def get_id(self) -> str:
+        return f"{self.id}.{self.marca_da_senha}"
+
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    # [back-27-seguranca] antes: db.session.get(User, int(user_id))
+    numero, _, marca = user_id.partition(".")
+    user = db.session.get(User, int(numero)) if numero.isdigit() else None
+    return user if user and user.marca_da_senha == marca else None
