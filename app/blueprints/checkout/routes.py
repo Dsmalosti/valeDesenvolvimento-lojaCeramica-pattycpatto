@@ -65,6 +65,9 @@ def start():
     opcoes, erro_frete = [], None
     if form.is_submitted() and not form.cep.errors:
         try:
+            # [back-30-correcoes-do-scan] novo: o mesmo limite de /frete. Por aqui dava para gastar a cota da SuperFrete à vontade.
+            if not tentar("frete", ip(), 60, 10):
+                raise ShippingError("Muitos cálculos de entrega seguidos. Espere alguns minutos e tente de novo.")
             opcoes = frete.quote(form.cep.data, items)
             if not entrega:
                 erro_frete = "Confira a entrega escolhida antes de ir para o pagamento."

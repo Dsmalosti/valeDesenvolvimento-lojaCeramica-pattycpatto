@@ -123,3 +123,16 @@ def test_um_endereco_nao_segura_a_loja_inteira(app):
     outro = app.test_client()
     outro.environ_base["REMOTE_ADDR"] = "10.0.0.9"
     assert fechar(outro, 5, cpf=cpf(99)).status_code == 302
+
+
+# ---------- F4: gastar a cota da SuperFrete ----------
+def test_fechamento_com_erro_tambem_conta_no_limite_do_frete(client, monkeypatch):
+    chamadas = []
+    original = shipping_service.ShippingService._fake
+    monkeypatch.setattr(shipping_service.ShippingService, "_fake", lambda s, cep: chamadas.append(cep) or original(s, cep))
+    client.post("/carrinho/adicionar/1")
+    for n in range(70):
+        r = client.post("/checkout/", data={"cep": f"{1310000 + n:08d}", "name": "Ana Lima"})
+    html = r.get_data(as_text=True)
+    assert len(chamadas) == 60
+    assert r.status_code == 200 and "Muitos cálculos de entrega" in html and "Ana Lima" in html  # não perde o que digitou
