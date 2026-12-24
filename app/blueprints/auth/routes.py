@@ -1,14 +1,21 @@
 import re  # [back-26-area-da-cliente]
 
-from flask import flash, make_response, redirect, render_template, request, session, url_for  # [back-25-emails] + make_response  [back-26-area-da-cliente] + request, session
+from flask import abort, current_app, flash, make_response, redirect, render_template, request, session, url_for  # [back-25-emails] + make_response  [back-26-area-da-cliente] + request, session
 from flask_login import current_user, login_required, login_user, logout_user  # [back-26-area-da-cliente] + current_user
 from sqlalchemy import func  # [back-26-area-da-cliente]
+from werkzeug.exceptions import HTTPException  # [back-27-seguranca]
+from werkzeug.security import check_password_hash, generate_password_hash  # [back-27-seguranca]
 
 from ...extensions import db
 from ...models import Order, User  # [back-26-area-da-cliente] + Order
 from ...services.email_service import EmailService  # [back-25-emails]
+from ...utils.limites import acertou, ip, tentar  # [back-27-seguranca]
 from . import bp
 from .forms import ForgotForm, LoginForm, RegisterForm, ResetForm  # [back-25-emails] + ForgotForm, ResetForm
+
+
+# [back-27-seguranca] para gastar o mesmo tempo quando o e-mail não tem conta: a demora contava quem é cliente
+SENHA_FALSA = generate_password_hash("ninguem-usa-esta")
 
 
 # [back-26-area-da-cliente] nova: a área da cliente. Só os pedidos feitos com a conta dela.
@@ -31,7 +38,14 @@ def sem_copia(resposta):
 def _destino() -> str | None:
     """A página que pediu o login (?next=). Só aceita caminho deste site, para um link falso não levar a outro endereço."""
     alvo = request.args.get("next", "")
-    return alvo if re.fullmatch(r"/(?![/\\])[\w\-/.?=&%]*", alvo, re.ASCII) else None
+    if not re.fullmatch(r"/(?![/\\])[\w\-/.?=&%]*", alvo, re.ASCII):
+        return None
+    # [back-27-seguranca] novo: um botão (POST) não abre como página. Sem isto, entrar de novo depois de clicar nele dava erro 405.
+    try:
+        current_app.url_map.bind("").match(alvo.split("?")[0], method="GET")
+    except HTTPException:
+        return None
+    return alvo
 
 
 def _guardar_pedidos(user: User) -> int:
@@ -51,8 +65,17 @@ def login():
         return redirect(url_for("auth.account"))  # [back-26-area-da-cliente] antes mostrava o formulário a quem já entrou
     form = LoginForm()
     if form.validate_on_submit():
-        user = User.query.filter_by(email=form.email.data.lower()).first()
+        # [back-27-seguranca] novo: 8 senhas erradas por conta e 40 por endereço, a cada 15 minutos
+        email, de = form.email.data.lower(), ip()
+        if not (tentar("senha", f"{email} {de}", 8, 15) and tentar("senha-ip", de, 40, 15)):
+            flash("Muitas tentativas. Espere 15 minutos ou use “Esqueci minha senha”.")
+            return render_template("auth/login.html", form=form), 429
+        user = User.query.filter_by(email=email).first()
+        if user is None:
+            check_password_hash(SENHA_FALSA, form.password.data)
         if user and user.check_password(form.password.data):
+            acertou("senha", f"{email} {de}", tudo=True)
+            acertou("senha-ip", de)
             login_user(user)
             _guardar_pedidos(user)  # [back-26-area-da-cliente]
             # [back-26-area-da-cliente] antes: painel ou Home, sempre. Agora volta para a página que pediu o login, ou vai para os pedidos.
@@ -65,6 +88,8 @@ def login():
 def register():
     form = RegisterForm()
     if form.validate_on_submit():
+        if not tentar("cadastro", ip(), 10, 60):  # [back-27-seguranca] cada cadastro manda um e-mail
+            abort(429)
         if User.query.filter_by(email=form.email.data.lower()).first():
             flash("E-mail já cadastrado.")
         else:
@@ -84,8 +109,10 @@ def register():
 def forgot_password():
     form, emails, enviado = ForgotForm(), EmailService(), False
     if emails.ativo and form.validate_on_submit():
+        if not tentar("esqueci-ip", ip(), 10, 60):  # [back-27-seguranca]
+            abort(429)
         user = User.query.filter_by(email=form.email.data.lower()).first()
-        if user:
+        if user and tentar("esqueci", user.email, 3, 60):  # [back-27-seguranca] + tentar. A tela não conta que parou de mandar
             emails.trocar_senha(user)
         enviado = True  # a mesma resposta com ou sem conta, para ninguém descobrir quem é cliente
     return render_template("auth/forgot.html", form=form, enviado=enviado, ativo=emails.ativo)
@@ -101,17 +128,20 @@ def reset_password(token):
     if form.validate_on_submit():
         user.set_password(form.password.data)
         db.session.commit()
+        acertou("senha", f"{user.email} {ip()}", tudo=True)  # [back-27-seguranca] quem estava bloqueado por errar já pode entrar
         flash("Senha trocada. Entre com a senha nova.")
         return redirect(url_for("auth.login"))
     resposta = make_response(render_template("auth/reset.html", form=form))
-    resposta.headers["Referrer-Policy"] = "no-referrer"  # o endereço desta página é secreto
+    resposta.headers["Referrer-Policy"] = "same-origin"  # o endereço desta página é secreto
+    # [back-27-seguranca] antes: no-referrer. Com https, a proteção dos formulários exige saber a página de origem,
+    # e a troca de senha seria recusada. "same-origin" só conta o endereço para o próprio site.
     resposta.headers["Cache-Control"] = "no-store"
     return resposta
 
 
-@bp.route("/sair")
-@login_required
+# [back-27-seguranca] antes: um link comum (GET), que outro site podia abrir escondido. Agora é um botão com proteção.
+@bp.route("/sair", methods=["POST"])
 def logout():
+    session.clear()  # antes do logout_user. Antes só esquecia os pedidos; agora também a sacola e o resto
     logout_user()
-    session.pop("pedidos", None)  # [back-26-area-da-cliente] num aparelho dividido, os pedidos não ficam abertos para a próxima pessoa
     return redirect(url_for("shop.index"))

@@ -25,7 +25,7 @@
     </nav>
     <div class="pe">
       <a href="{{ url_for('shop.index') }}" target="_blank" rel="noopener">Ver a loja ↗</a>
-      <a href="{{ url_for('auth.logout') }}">Sair</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sair</button></form>{# [back-27] antes: um link #}
     </div>
   </aside>
   <main class="conteudo">

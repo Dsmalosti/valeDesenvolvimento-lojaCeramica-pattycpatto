@@ -18,6 +18,13 @@ from . import bp
 from .forms import CategoryDeleteForm, CategoryForm, OrderStatusForm, ProductForm, PromotionForm  # [back-10-categorias] + CategoryDeleteForm  [back-12-promocoes] + PromotionForm
 
 
+# [back-27-seguranca] novo: o painel tem CPF e endereço. Depois de sair, o "voltar" do navegador não mostra uma cópia.
+@bp.after_request
+def sem_copia(resposta):
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta
+
+
 @bp.route("/")
 @admin_required
 def dashboard():

@@ -1,6 +1,5 @@
 # [back-25-emails] Arquivo novo: os e-mails da loja, pelo Resend. Os textos ficam em templates/emails/.
 # Um e-mail que falha nunca pode derrubar uma venda: aqui nada levanta erro, só devolve False e registra.
-import hashlib
 import json
 import os
 import re
@@ -72,12 +71,8 @@ class EmailService:
     def _assinador() -> URLSafeTimedSerializer:
         return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="trocar-senha")
 
-    @staticmethod
-    def _marca(user: User) -> str:
-        return hashlib.sha256(user.password_hash.encode()).hexdigest()[:20]
-
     def criar_token(self, user: User) -> str:
-        return self._assinador().dumps([user.id, self._marca(user)])
+        return self._assinador().dumps([user.id, user.marca_da_senha])  # [back-27-seguranca] a conta foi para o User; antes: self._marca(user)
 
     def dono_do_token(self, token: str) -> User | None:
         try:
@@ -85,7 +80,7 @@ class EmailService:
         except (BadSignature, ValueError, TypeError):
             return None
         user = db.session.get(User, numero)
-        return user if user and self._marca(user) == marca else None
+        return user if user and user.marca_da_senha == marca else None
 
     # ---------- Envio ----------
     @staticmethod
