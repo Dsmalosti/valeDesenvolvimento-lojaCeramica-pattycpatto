@@ -20,7 +20,8 @@ Na ordem em que a cliente e as compradoras vão usar. Cada item vira uma branch 
 - [x] Segurança: logout por POST, limite de tentativas, cookies de produção, `?next=` só do próprio site (back-26 e back-27).
 - [ ] Scan completo do Claude Security (nunca rodou) e `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
 - [ ] Destaques da home escolhidos pela Patricia no painel (hoje: as peças mais novas).
-- [ ] Política de privacidade e trocas; aviso de cookies.
+- [x] Páginas de privacidade, termos e trocas em rascunho (back-28). Sem aviso de cookies: a loja só usa o essencial.
+- [ ] Dados da Patricia e revisão de um advogado nos textos legais (`docs/TEXTOS-LEGAIS.md`).
 - [x] back-05-deploy-render: receita da demonstração grátis no Render (`docs/DEPLOY-RENDER.md`); falta publicar.
 - [x] back-06-demo-vercel: demonstração no ar em https://pattycpatto-demo.vercel.app (Render sem espaço; ver `docs/DEPLOY-VERCEL.md`).
 - [x] front-07-ritmo-saindo-do-forno: troca de peças mais lenta e constante no celular.

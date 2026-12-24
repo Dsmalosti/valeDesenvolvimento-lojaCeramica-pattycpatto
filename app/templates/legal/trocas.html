@@ -1,0 +1,35 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_partes.html" import dado with context %}
+{% set titulo, versao = "Trocas e devoluções", 1 %}
+{% set partes = [("desistir", "Desistir da compra"), ("quebrou", "Chegou quebrada ou errada"), ("defeito", "Apareceu um defeito"), ("sem-defeito", "Trocar sem defeito"), ("dinheiro", "O dinheiro de volta")] %}
+{% block descricao %}Como desistir da compra em 7 dias, trocar uma peça quebrada ou com defeito e receber o dinheiro de volta na loja {{ loja.nome }}.{% endblock %}
+{% set mensagem = "Oi, Patricia! Quero falar de troca ou devolução" ~ (" do pedido " ~ pedido if pedido else "") ~ "." %}
+{% block resumo %}
+<p>Você tem 7 dias, depois de receber, para desistir sem explicar o motivo. Peça quebrada, errada ou com defeito: a loja resolve sem custo para você.</p>
+<p><a class="botao" href="https://wa.me/{{ loja.whatsapp }}?text={{ mensagem|urlencode }}" target="_blank" rel="noopener">{{ 'Falar sobre o pedido ' ~ pedido if pedido else 'Pedir troca ou devolução' }}</a></p>
+{% if loja.email %}<p>Se preferir, escreva para <a href="mailto:{{ loja.email }}">{{ loja.email }}</a>.</p>{% endif %}
+{% endblock %}
+{% block texto %}
+<section id="desistir"><h2>Desistir da compra</h2>
+  <ol>
+    <li>Avise pelo botão acima em até 7 dias depois de receber. Antes de chegar, também pode.</li>
+    <li>A Patricia confirma que recebeu o pedido e manda como devolver. O envio de volta é por conta da loja.</li>
+    <li>Embale a peça com cuidado, de preferência na caixa em que ela veio.</li>
+  </ol>
+  <p>Você recebe de volta tudo o que pagou, com o frete.</p>
+</section>
+<section id="quebrou"><h2>Chegou quebrada ou errada</h2>
+  <p>Mande uma foto da peça e da caixa assim que abrir. Isso agiliza, mas não é condição para ter o seu direito. Você escolhe: outra peça igual, se houver, uma peça diferente acertando a diferença de preço, ou o dinheiro de volta.</p>
+</section>
+<section id="defeito"><h2>Apareceu um defeito</h2>
+  <p>Você tem 90 dias, a partir da entrega, para reclamar de um defeito que dá para ver. Se ele estava escondido, os 90 dias contam de quando apareceu.</p>
+  <p>A loja tem até 30 dias para resolver. Se não resolver, ou se o conserto prejudicar a peça, você escolhe entre outra peça, o dinheiro de volta ou um desconto no preço.</p>
+  <p>Diferenças pequenas de cor, forma e textura são do trabalho feito à mão. Quebra por queda ou por uso diferente do indicado não é defeito.</p>
+</section>
+<section id="sem-defeito"><h2>Trocar sem defeito</h2>
+  <p>Mudou de ideia sobre a cor ou o modelo? Nos 7 dias, devolva e escolha outra. Depois disso a troca não é obrigatória, mas fale com a Patricia.</p>
+</section>
+<section id="dinheiro"><h2>O dinheiro de volta</h2>
+  <p>A devolução é feita pelo Mercado Pago, no mesmo meio que você usou. No Pix, volta para a conta de onde saiu. No cartão, aparece na fatura, e o dia depende do banco.</p>
+</section>
+{% endblock %}

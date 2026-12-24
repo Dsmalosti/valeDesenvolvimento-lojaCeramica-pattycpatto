@@ -52,3 +52,20 @@ def product_detail(slug):
 @bp.route("/sobre")
 def about():
     return render_template("shop/about.html")
+
+
+# [back-28-paginas-legais] novas: as três páginas que a lei pede. O texto fica em templates/legal/.
+@bp.route("/privacidade")
+def privacy():
+    return render_template("legal/privacidade.html")
+
+
+@bp.route("/termos")
+def terms():
+    return render_template("legal/termos.html")
+
+
+@bp.route("/trocas")
+def returns():
+    # ?pedido=1016 vem da página do pedido: a mensagem do WhatsApp já sai com o número
+    return render_template("legal/trocas.html", pedido=request.args.get("pedido", type=int))

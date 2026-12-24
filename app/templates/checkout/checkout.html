@@ -54,6 +54,7 @@
          No celular quem aparece é a barra de baixo. #}
       <button class="botao botao--largo resumo__pagar" form="fechar">Ir para o pagamento</button>
       <p class="frete__nota">Você vai pagar com Pix ou cartão no ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
+      {# [back-28] #}<p class="frete__nota">Ao seguir para o pagamento, você concorda com os <a href="{{ url_for('shop.terms') }}" target="_blank">termos</a> e com as regras de <a href="{{ url_for('shop.returns') }}" target="_blank">troca</a>. Veja como usamos seus dados em <a href="{{ url_for('shop.privacy') }}" target="_blank">Privacidade</a>.</p>
       <p class="resumo__mudar"><a href="{{ url_for('cart.view') }}">Mudar a sacola</a></p>
     </aside>
   </div>

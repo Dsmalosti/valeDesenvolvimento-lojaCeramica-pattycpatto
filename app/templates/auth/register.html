@@ -14,6 +14,7 @@
       {{ render_field(form.email, autocomplete="email", inputmode="email") }}
       {{ render_field(form.password, autocomplete="new-password", minlength=8) }}
       <button class="botao botao--largo">Criar conta</button>
+      {# [back-28] #}<p class="frete__nota">Ao criar a conta, você concorda com os <a href="{{ url_for('shop.terms') }}" target="_blank">termos</a>. Veja como usamos seus dados em <a href="{{ url_for('shop.privacy') }}" target="_blank">Privacidade</a>.</p>
     </form>
     <p class="troca">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
   </div>

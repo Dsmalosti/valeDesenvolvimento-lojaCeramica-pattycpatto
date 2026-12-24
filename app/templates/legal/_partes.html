@@ -1,0 +1,14 @@
+{# [back-28] Pedaços repetidos nas páginas legais. Importar "with context", por causa do "loja". #}
+{# Dado que só a Patricia tem. Enquanto a variável do servidor estiver vazia, aparece marcado. #}
+{% macro dado(valor, nome) %}{% if valor %}{{ valor }}{% else %}<mark class="legal__falta">falta: {{ nome }}</mark>{% endif %}{% endmacro %}
+
+{% macro quem_vende() %}
+<dl class="legal__lista">
+  <div><dt>Loja</dt><dd>{{ loja.nome }} · {{ loja.subtitulo }}</dd></div>
+  <div><dt>Responsável</dt><dd>{{ dado(loja.nome_legal, "nome completo ou da empresa") }}</dd></div>
+  <div><dt>CPF ou CNPJ</dt><dd>{{ dado(loja.documento, "número") }}</dd></div>
+  <div><dt>Endereço</dt><dd>{{ dado(loja.endereco, "endereço completo") }}</dd></div>
+  <div><dt>E-mail</dt><dd>{% if loja.email %}<a href="mailto:{{ loja.email }}">{{ loja.email }}</a>{% else %}{{ dado("", "e-mail de atendimento") }}{% endif %}</dd></div>
+  <div><dt>WhatsApp</dt><dd><a href="https://wa.me/{{ loja.whatsapp }}" target="_blank" rel="noopener">{{ loja.whatsapp_exibicao }}</a>, {{ loja.horario|lower }}</dd></div>
+</dl>
+{% endmacro %}

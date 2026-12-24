@@ -349,6 +349,46 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .rodape__blocos b { display: block; margin-bottom: 6px; }
 .rodape__legal { margin-top: 40px; font-size: var(--t-5); opacity: .85; }
 
+/* [back-28] Regras da loja no rodapé */
+.rodape__docs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; font-size: .9375rem; }
+.rodape__vendedor { margin-top: 20px; font-size: var(--t-5); overflow-wrap: anywhere; }
+.rodape__docs ~ .rodape__legal { margin-top: 20px; }
+.perguntas__regras { margin-top: 16px; width: fit-content; }
+
+/* [back-28] Páginas legais: índice parado à esquerda, texto em coluna de leitura */
+.legal > .testes { margin-bottom: 40px; }
+.legal > h1 { margin-bottom: 20px; }
+.legal__versao { color: var(--cafe-suave); }
+.legal__versao--rascunho { display: inline-block; padding: 10px 16px; border-radius: var(--raio); background: var(--caramelo-claro); color: var(--cafe); }
+.legal__corpo { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; }
+.legal__indice { position: sticky; top: 104px; align-self: start; display: grid; justify-items: start; }
+.legal__indice a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.legal__indice a:hover { text-decoration: underline; }
+.legal__texto { max-width: 72ch; }
+.legal__resumo { padding: clamp(22px, 3vw, 36px); border-radius: var(--raio); background: var(--agua-claro); font-size: 1.1875rem; }
+.legal__resumo p + p { margin-top: 20px; }
+.legal__resumo p:last-child:not(:first-child):not(:has(.botao)) { font-size: var(--t-4); }
+.legal section { padding-top: 64px; scroll-margin-top: 48px; }
+.legal section h2 { font-size: var(--t-2); margin-bottom: 20px; }
+.legal section > * + p, .legal section > p + *, .legal section li + li { margin-top: 14px; }
+.legal section h2 + p { margin-top: 0; }
+.legal section ul, .legal section ol { margin: 14px 0 0; padding-left: 1.3em; }
+.legal section li::marker { color: var(--petroleo); font-weight: 600; }
+.legal__lista { margin: 0; display: grid; gap: 6px; }
+.legal__lista > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 20px; padding: 14px 18px; border-radius: var(--raio); background: var(--papel-2); }
+.legal__lista dt { font-weight: 600; }
+.legal__lista dd { margin: 0; overflow-wrap: anywhere; }
+.legal__falta { padding: 1px 8px; border-radius: var(--raio); background: var(--caramelo-claro); color: var(--cafe); box-shadow: inset 0 -2px var(--caramelo); }
+@media (max-width: 900px) {
+  .legal__corpo { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+  .legal__indice { display: none; }
+  .legal__lista > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .topo, .rodape, .zap, .legal__indice, .legal .testes { display: none !important; }
+  .legal__corpo { display: block; }
+}
+
 /* WhatsApp flutuante */
 .zap {
   position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 58px; height: 58px; border-radius: 99px;

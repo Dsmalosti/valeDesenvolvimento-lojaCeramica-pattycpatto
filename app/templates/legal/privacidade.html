@@ -1,0 +1,71 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_partes.html" import dado, quem_vende with context %}
+{% set titulo, versao = "Privacidade", 1 %}
+{% set partes = [("dados", "Que dados pedimos"), ("uso", "Para que usamos"), ("quem-recebe", "Quem mais recebe"), ("cookies", "Cookies"),
+                 ("tempo", "Por quanto tempo"), ("direitos", "Seus direitos"), ("cuidado", "Como protegemos"), ("contato", "Quem responde")] %}
+{% block descricao %}Que dados a loja {{ loja.nome }} pede, para que usa, com quem compartilha e como pedir a exclusão.{% endblock %}
+{% block resumo %}
+<p>Pedimos só o necessário para vender, entregar e atender você. Não vendemos seus dados, não mandamos propaganda e não usamos cookies de anúncio.</p>
+{% endblock %}
+{% block texto %}
+<section id="dados"><h2>Que dados pedimos</h2>
+  <dl class="legal__lista">
+    <div><dt>Para comprar</dt><dd>Nome, e-mail, CPF, celular e endereço de entrega.</dd></div>
+    <div><dt>Para criar conta</dt><dd>Nome, e-mail e senha. A conta é opcional. A senha fica embaralhada, e nem a Patricia consegue ver.</dd></div>
+    <div><dt>Sobre o pedido</dt><dd>Peças, valores, situação do pagamento, entrega escolhida e código de rastreio.</dd></div>
+    <div><dt>Automáticos</dt><dd>O endereço de internet (IP) do seu aparelho. Usamos para barrar excesso de tentativas, e o serviço de hospedagem pode registrar os acessos.</dd></div>
+  </dl>
+  <p>Os dados do cartão são digitados no Mercado Pago. Eles não passam pela loja.</p>
+</section>
+<section id="uso"><h2>Para que usamos</h2>
+  <dl class="legal__lista">
+    <div><dt>Cumprir a compra</dt><dd>Receber o pagamento, preparar o pacote, entregar, avisar por e-mail e atender você.</dd></div>
+    <div><dt>Cumprir a lei</dt><dd>O CPF vai na declaração de conteúdo que acompanha o pacote. Também guardamos o registro das vendas.</dd></div>
+    <div><dt>Proteger a loja</dt><dd>Evitar fraude, invasão de contas e robôs. É o nosso legítimo interesse, limitado ao necessário.</dd></div>
+  </dl>
+</section>
+<section id="quem-recebe"><h2>Quem mais recebe</h2>
+  <p>Cada serviço recebe só o que precisa para fazer a parte dele.</p>
+  <dl class="legal__lista">
+    <div><dt>Mercado Pago</dt><dd>Nome, e-mail, peças e valores, para cobrar. Outros dados você informa direto a eles.</dd></div>
+    <div><dt>SuperFrete e transportadora</dt><dd>O CEP, para calcular a entrega. Depois da compra: nome, CPF, celular, e-mail e endereço, para a etiqueta.</dd></div>
+    <div><dt>Resend</dt><dd>Envia os e-mails da loja. Recebe o seu e-mail e o texto da mensagem, que pode ter nome, peças, valores e endereço.</dd></div>
+    <div><dt>ViaCEP</dt><dd>O CEP e o IP do seu aparelho, para preencher a rua.</dd></div>
+    <div><dt>Hospedagem do site</dt><dd>{{ dado(loja.hospedagem, "empresa e país") }}. Guarda o site e o banco de dados.</dd></div>
+    <div><dt>WhatsApp</dt><dd>Só o que você escrever, se chamar a Patricia por lá.</dd></div>
+  </dl>
+  <p>O Resend guarda dados nos Estados Unidos. Também podemos entregar dados a autoridades, quando a lei obrigar.</p>
+</section>
+<section id="cookies"><h2>Cookies</h2>
+  <p>Usamos um cookie só, chamado <b>session</b>. Ele lembra a sua sacola, os pedidos feitos neste navegador, o último CEP consultado e se você entrou na conta. Também protege os formulários. Sem ele, a loja não funciona. Ele some quando você fecha o navegador, mas alguns navegadores o mantêm ao reabrir as abas.</p>
+  <p>O navegador também guarda, até você fechar a aba, o CEP digitado e a informação de que a animação da compra já tocou.</p>
+  <p>Não há cookies de anúncio nem de estatística. Por isso você não vê um aviso pedindo autorização. Se isso mudar, pediremos antes.</p>
+</section>
+<section id="tempo"><h2>Por quanto tempo</h2>
+  <dl class="legal__lista">
+    <div><dt>Conta</dt><dd>Enquanto ela existir. Você pode pedir a exclusão quando quiser.</dd></div>
+    <div><dt>Pedidos</dt><dd>Por 5 anos, para cumprir obrigações legais e responder a reclamações. É o prazo que o Código de Defesa do Consumidor dá para pedir reparação de danos.</dd></div>
+    <div><dt>Contagem de tentativas</dt><dd>Fica só na memória do servidor, por até 1 hora.</dd></div>
+  </dl>
+</section>
+<section id="direitos"><h2>Seus direitos</h2>
+  <p>Você pode pedir, sem custo:</p>
+  <ul>
+    <li>a confirmação de que temos seus dados, e uma cópia deles;</li>
+    <li>a correção do que estiver errado;</li>
+    <li>a exclusão, o bloqueio ou o anonimato do que for desnecessário ou irregular;</li>
+    <li>a transferência dos dados para outro serviço;</li>
+    <li>a lista de com quem compartilhamos;</li>
+    <li>que a gente pare algum uso com o qual você não concorda.</li>
+  </ul>
+  <p>Escreva pelos contatos abaixo. A cópia completa sai em até 15 dias. Para proteger você, podemos confirmar sua identidade antes. O que a lei manda guardar continua guardado até o prazo acabar.</p>
+  <p>Se a resposta não resolver, você pode reclamar à Agência Nacional de Proteção de Dados, em <a href="https://www.gov.br/anpd/" target="_blank" rel="noopener">gov.br/anpd</a>.</p>
+</section>
+<section id="cuidado"><h2>Como protegemos</h2>
+  <p>O site publicado usa conexão segura (https). O painel da loja pede senha, e cada pessoa só vê os próprios pedidos. Nenhum sistema é infalível: se houver um vazamento com risco para você, avisaremos você e a autoridade.</p>
+</section>
+<section id="contato"><h2>Quem responde</h2>
+  <p>A responsável pelos seus dados é a própria loja.</p>
+  {{ quem_vende() }}
+</section>
+{% endblock %}
