@@ -34,7 +34,8 @@
       {% if current_user.is_authenticated and current_user.is_admin %}
         <a class="icone-botao" href="{{ url_for('admin.dashboard') }}" aria-label="Painel da loja" title="Painel da loja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></a>
       {% elif current_user.is_authenticated %}
-        <a class="icone-botao" href="{{ url_for('auth.logout') }}" aria-label="Sair da conta" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></a>
+        {# [back-26] antes este ícone saía da conta. Agora abre os pedidos, e o Sair fica lá dentro. #}
+        <a class="icone-botao" href="{{ url_for('auth.account') }}" aria-label="Meus pedidos" title="Meus pedidos" {% if ep == 'auth.account' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></svg></a>
       {% else %}
         <a class="icone-botao" href="{{ url_for('auth.login') }}" aria-label="Entrar na sua conta" title="Entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></svg></a>
       {% endif %}
@@ -74,7 +75,7 @@
         <a href="{{ url_for('shop.promotions') }}">Promoções</a>
         <a href="{{ url_for('shop.about') }}">Nossa história</a>
         <a href="{{ url_for('shop.index') }}#perguntas">Perguntas frequentes</a>{# [front-21] #}
-        <a href="{{ url_for('auth.login') }}">Minha conta</a>
+        <a href="{{ url_for('auth.account' if current_user.is_authenticated else 'auth.login') }}">Minha conta</a>
       </nav>
       <div class="rodape__blocos">
         <div><b>Atendimento</b>{{ loja.horario }}<br>{{ loja.cidade }}<br><a href="https://wa.me/{{ loja.whatsapp }}">WhatsApp {{ loja.whatsapp_exibicao }}</a></div>

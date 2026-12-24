@@ -360,4 +360,15 @@
     relogio = setTimeout(conferir, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
   }
+
+  /* [back-26] Copiar o código de rastreio. O botão só aparece se o navegador souber copiar. */
+  if (navigator.clipboard) $$('[data-copiar]').forEach(b => {
+    b.hidden = false;
+    b.setAttribute('aria-live', 'polite');
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Copiado'; }
+      catch (e) { b.textContent = 'Copie na mão'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 2500);
+    });
+  });
 })();

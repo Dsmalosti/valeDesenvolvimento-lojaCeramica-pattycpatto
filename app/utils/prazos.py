@@ -35,11 +35,16 @@ def somar_dias_uteis(inicio: date, quantos: int) -> date:
     return d
 
 
+# [back-26-area-da-cliente] novo: antes a conta do fuso ficava só dentro de dia_em_brasilia
+def em_brasilia(quando: datetime) -> datetime:
+    return quando.replace(tzinfo=timezone.utc).astimezone(BRASILIA)
+
+
 def dia_em_brasilia(quando: datetime | None = None) -> date:
     """Sem data, é hoje. O banco guarda a hora em UTC, sem dizer o fuso."""
     if quando is None:
         return datetime.now(BRASILIA).date()
-    return quando.replace(tzinfo=timezone.utc).astimezone(BRASILIA).date()
+    return em_brasilia(quando).date()
 
 
 def por_extenso(d: date) -> str:

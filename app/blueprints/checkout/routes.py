@@ -26,6 +26,11 @@ def start():
     form = CheckoutForm()
     if current_user.is_authenticated and not form.is_submitted():
         form.name.data, form.email.data = current_user.name, current_user.email
+        # [back-26-area-da-cliente] novo: os dados da última compra feita com esta conta
+        ultimo = (Order.query.filter(Order.user_id == current_user.id, Order.customer_cpf.isnot(None))
+                  .order_by(Order.id.desc()).first())
+        if ultimo:
+            form.preencher(ultimo)
 
     # [back-17-frete-e-dados-de-entrega] antes: pedido criado sem frete. Agora só segue com uma entrega que veio da cotação.
     frete = ShippingService()
@@ -107,6 +112,13 @@ def pay_again(order_id):
 def _e_meu(order) -> bool:
     return order.id in session.get("pedidos", []) or (
         current_user.is_authenticated and (current_user.is_admin or order.user_id == current_user.id))
+
+
+# [back-26-area-da-cliente] novo: endereço e CPF não ficam na memória do navegador. Depois de sair, o "voltar" não mostra o pedido.
+@bp.after_request
+def sem_copia(resposta):
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta
 
 
 @bp.route("/pedido/<int:order_id>")

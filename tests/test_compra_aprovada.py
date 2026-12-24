@@ -21,7 +21,10 @@ def test_aguardando_confere_sozinha_e_aprovada_comemora(comprou):
     assert "data-aprovado" in html and "data-aguarda" not in html
     assert "Compra aprovada" in html and "Obrigada, Ana!" in html and "Vaso Azul" in html
     assert "R$ 120,18" in html and "SEDEX" in html
-    assert "e-mail" not in html.split("data-aprovado")[1].split("</section>\n{%")[0].split("<footer")[0]
+    # [back-26-area-da-cliente] antes: a palavra "e-mail" não podia aparecer, porque a loja não mandava nenhum.
+    # Agora a tela cita o e-mail da compra no convite para criar a conta; o que não pode é prometer aviso com o envio desligado.
+    pagina = html.split("data-aprovado")[1].split("<footer")[0]
+    assert "Crie uma conta" in pagina and "por e-mail" not in pagina and "no seu e-mail" not in pagina
 
 
 def test_outra_pessoa_nao_ve_os_dados(comprou, app):

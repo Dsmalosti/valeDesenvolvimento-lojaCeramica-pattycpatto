@@ -80,6 +80,15 @@ class CheckoutForm(FlaskForm):
                 "district": self.district.data, "city": self.city.data, "state_abbr": self.state.data,
                 "postal_code": self.cep.data.replace("-", "")}
 
+    # [back-26-area-da-cliente] novo: o contrário de "destino", para a próxima compra já vir preenchida
+    def preencher(self, order) -> None:
+        self.name.data, self.cpf.data, self.phone.data = order.customer_name, order.customer_cpf, order.customer_phone
+        d = order.ship_to
+        if d:
+            self.street.data, self.number.data, self.complement.data = d["address"], d["number"], d["complement"]
+            self.district.data, self.city.data, self.state.data = d["district"], d["city"], d["state_abbr"]
+            self.cep.data = f"{d['postal_code'][:5]}-{d['postal_code'][5:]}"
+
     @property
     def endereco(self) -> str:
         """Junta os campos no texto guardado em Order.shipping_address (a coluna não mudou)."""

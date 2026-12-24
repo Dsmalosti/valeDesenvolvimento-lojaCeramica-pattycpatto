@@ -74,11 +74,12 @@ def create_app(config_name: str = "development") -> Flask:
         return {"cart_count": CartService().count(), "loja": app.config["LOJA"],
                 "categorias_loja": CategoryService().list_all}
 
-    from .utils.filters import brl, chegada, cpf, status_pedido, telefone  # [back-17] + cpf, telefone  [back-19-data-de-entrega] + chegada
+    from .utils.filters import brl, chegada, cpf, data_hora, status_pedido, telefone  # [back-17] + cpf, telefone  [back-19-data-de-entrega] + chegada
     app.add_template_filter(brl, "brl")
     app.add_template_filter(status_pedido, "status_pedido")  # [back-01-base-vitrine] novo
     app.add_template_filter(cpf, "cpf")  # [back-17-frete-e-dados-de-entrega]
     app.add_template_filter(telefone, "telefone")  # [back-17-frete-e-dados-de-entrega]
+    app.add_template_filter(data_hora, "data_hora")  # [back-26-area-da-cliente]
     app.add_template_filter(chegada, "chegada")  # [back-19-data-de-entrega]
 
     from .cli import register_cli

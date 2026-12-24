@@ -62,7 +62,7 @@ Prontos na back-25, mas só saem de verdade com o domínio e o Resend ligados:
 7. `back-23-etiqueta-no-painel`: etiqueta e rastreio pelo painel (tem **migration**; fora da proposta). **Feito**, falta a conta da Patricia.
 8. `back-24-pagamento-real`: Mercado Pago e as correções acima. **Feito**; falta testar com o token (`docs/MERCADO-PAGO.md`).
 9. `back-25-emails`: os cinco e-mails e a troca de senha. **Feito**; falta o domínio e a conta no Resend (`docs/EMAILS.md`).
-10. `back-26-area-da-cliente`: meus pedidos, com o rastreio.
+10. `back-26-area-da-cliente`: meus pedidos, com o rastreio. **Feito.**
 11. `back-27-seguranca`: senha, login, logout, privacidade e trocas.
 12. Publicação definitiva com domínio e uma compra real de teste.
 

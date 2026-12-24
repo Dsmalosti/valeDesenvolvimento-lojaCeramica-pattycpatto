@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import foto_url %}
+{# [back-26] Área da cliente. Recebe: pedidos (do mais novo para o mais antigo). Cada linha abre a página do pedido. #}
+{% block title %}Meus pedidos · {{ loja.nome }}{% endblock %}
+{% block content %}
+<section class="pagina conta" aria-labelledby="titulo">
+  <div class="conta__topo">
+    <h1 id="titulo">Meus pedidos</h1>
+    <p>{{ current_user.name }}<br><a href="{{ url_for('auth.logout') }}">Sair da conta</a></p>
+  </div>
+  {% if pedidos %}
+  <ul class="conta__lista">
+    {% for o in pedidos %}
+    {% set s = o.status.value %}
+    <li><a class="conta__pedido" href="{{ url_for('checkout.result', order_id=o.id) }}">
+      <img src="{{ foto_url(o.items[0].product if o.items else None) }}" alt="" width="88" height="110" loading="lazy">
+      <span class="conta__texto">
+        <span class="conta__situacao conta__situacao--{{ s }}">{{ 'Em preparação' if s == 'paid' else o.status|status_pedido }}</span>
+        <b>{{ o.items|map(attribute='product_name')|join(', ') }}</b>
+        <small>Pedido {{ o.id }}, {{ o.created_at|data_hora('%d/%m/%Y') }}</small>
+        {% if s in ('paid', 'shipped') and o.shipping_days %}<small>Chega até {{ o.shipping_days|chegada(o.created_at) }}</small>{% endif %}
+      </span>
+      <span class="conta__total">{{ o.total_cents|brl }}<small>{{ 'Pagar' if s == 'pending' else 'Rastrear' if s == 'shipped' and o.tracking_code else 'Ver pedido' }}</small></span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  <p class="conta__falta">Falta algum pedido? Quem comprou sem entrar na conta pode <a href="https://wa.me/{{ loja.whatsapp }}?text={{ 'Oi, Patricia! Não achei meu pedido na minha conta.'|urlencode }}" target="_blank" rel="noopener">falar com a Patricia</a>.</p>
+  {% else %}
+  <div class="conta__vazia">
+    <p>Você ainda não fez nenhum pedido com esta conta. Quando fizer, ele aparece aqui com o código de rastreio.</p>
+    <a class="botao" href="{{ url_for('shop.catalog') }}">Ver as peças</a>
+  </div>
+  {% endif %}
+</section>
+<div style="height: var(--respiro)"></div>
+{% endblock %}
