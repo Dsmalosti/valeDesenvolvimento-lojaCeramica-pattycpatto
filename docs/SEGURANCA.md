@@ -27,4 +27,6 @@ Confirme o número na documentação da hospedagem. Um número maior que o certo
 | Fechar pedido | | 20 por hora |
 | Calcular frete | | 60 em 10 minutos |
 
-A contagem fica na memória do servidor. Com vários processos, cada um conta sozinho, e tudo zera quando ele reinicia. Para contar junto seria preciso uma tabela nova ou o Redis.
+A contagem fica na memória do servidor. Tudo zera quando ele reinicia.
+
+**Na Vercel o limite é fraco.** Ela liga vários servidores ao mesmo tempo e cada um conta sozinho: no teste de 23/12/2026, mais de 20 senhas erradas passaram antes de o bloqueio aparecer, e só em parte das tentativas. Num servidor único, o bloqueio vem na 9ª. Se a loja definitiva ficar na Vercel, ou em vários processos, é preciso guardar a contagem no banco (tabela nova, com migration).

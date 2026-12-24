@@ -33,7 +33,7 @@ Agora a sacola só aceita de 1 a 99, ignora números negativos de sacolas antiga
 
 ## Como revisar
 
-`git diff origin/back-26-area-da-cliente..origin/back-27-seguranca`
+`git diff origin/main...origin/back-27-seguranca`
 
 Comece por `app/services/cart_service.py` e `app/services/order_service.py`.
 
@@ -42,7 +42,7 @@ Comece por `app/services/cart_service.py` e `app/services/order_service.py`.
 - **Todo mundo precisa entrar de novo uma vez**, porque o formato da sessão mudou.
 - **O site de verdade não sobe sem `SECRET_KEY` própria.** É de propósito.
 - Sair da conta também esvazia a sacola.
-- O limite fica na memória e não segura um ataque grande. Falta definir `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
+- O limite fica na memória e não segura um ataque grande. **Na demonstração (Vercel) ele é fraco**, porque há vários servidores e cada um conta sozinho. Falta definir `PROXIES` na hospedagem definitiva (`docs/SEGURANCA.md`).
 - O cadastro ainda diz "E-mail já cadastrado". Esconder isso exigiria confirmar o e-mail; o limite por endereço reduz o abuso.
 - Script escrito direto na página precisa de `nonce` (`docs/TEMPLATES.md`).
 - Esta revisão foi manual. O scan completo do Claude Security continua pendente.
