@@ -1,20 +1,62 @@
 {# [front-21] Perguntas frequentes.
-   PARA TROCAR: mexa só na lista abaixo. Cada linha é ("pergunta", "resposta"),
-   na ordem em que aparece na tela. A cor da plaquinha se ajusta sozinha.
-   PROVISÓRIO: textos de exemplo até a Patricia mandar os dela. #}
-{% set perguntas = [
-  ("Em quanto tempo meu pedido chega?",
-   "Depois do pagamento, a Patricia embala e posta em até " ~ config.DIAS_PARA_POSTAR ~ " dias úteis. A data prevista de chegada aparece quando você informa o CEP, antes de pagar."),
-  ("Quanto custa o frete?",
-   "Depende do seu CEP e do peso das peças. No fechamento do pedido você vê o valor de cada entrega e escolhe a que preferir. Enviamos para todo o Brasil."),
-  ("E se uma peça chegar quebrada?",
-   "Mande uma foto pelo WhatsApp assim que abrir a caixa. A Patricia combina com você a solução."),
-  ("Posso desistir da compra?",
-   "Pode. Você tem 7 dias, contados do recebimento, para desistir e receber de volta o que pagou, com o frete. Avise pelo WhatsApp."),
-  ("Pode ir à lava-louças e ao micro-ondas?",
-   "As peças de mesa, sim. Nas biojoias, evite água e perfume direto."),
-  ("Dá para encomendar uma peça?",
-   "Conte sua ideia para a Patricia no WhatsApp. Ela diz o que dá para fazer e em quanto tempo fica pronto."),
+   [front-31] Textos enviados pelo Diogo em 31/12/2026 (antes: seis perguntas de exemplo).
+   PARA TROCAR: mexa só na lista abaixo. Cada grupo é ("título do grupo", [perguntas]), e cada
+   pergunta é ("pergunta", "resposta"), na ordem em que aparece na tela. Grupo com título ""
+   aparece sem título. Para uma resposta em tópicos, use no lugar do texto uma lista de
+   ("destaque", "texto"), como em "Como cuidar de uma peça de cerâmica?".
+   A cor da plaquinha se ajusta sozinha. #}
+{% set grupos = [
+  ("", [
+    ("Como é feita a peça de cerâmica?",
+     "Com calma e atenção a cada etapa do processo: a modelagem da argila, transformando-a em uma peça artesanal e única, a primeira queima, a esmaltação e a queima final em 1200 °C."),
+    ("As peças são idênticas?",
+     "Por ser uma peça artesanal, é única. Pequenas variações de cor, textura, espessura ou formato podem acontecer, trazendo a identidade de cada exemplar e tornando-o especial."),
+    ("O brinco de cerâmica é pesado?",
+     "Não, ele é feito dentro do padrão ergonômico, variando entre 2 g e 8 g, dependendo do modelo e estilo."),
+    ("Como cuidar de uma peça de cerâmica?", [
+      ("Lavagem", "Prefira lavar à mão com esponja macia e detergente neutro. Evite o lado abrasivo da esponja, palhas de aço ou produtos químicos fortes que possam marcar o esmalte ou áreas cruas/engobadas."),
+      ("Choque térmico", "Evite mudanças bruscas de temperatura. Não leve uma peça fria direto ao forno ou água fervente, nem passe uma peça quente direto para a água gelada."),
+      ("Micro-ondas e lava-louças", "Caso a peça seja esmaltada para uso alimentar e você deseje usar nesses aparelhos, faça o teste com atenção e evite ciclos de calor extremo ou secagem muito agressiva (peças com detalhes em ouro, engobe cru ou acabamento mais delicado pedem sempre lavagem à mão)."),
+      ("Impactos", "A cerâmica é resistente no uso diário, mas pode lascar ou trincar em caso de batidas contra pias, torneiras ou outras louças. Manuseie com carinho ao empilhar."),
+      ("Manchas e resíduos", "Para remover marcas leves de café, chá ou uso cotidiano, deixe de molho por alguns minutos em água morna com uma gota de detergente neutro ou bicarbonato diluído, enxaguando bem em seguida."),
+    ]),
+  ]),
+  ("Sobre a história e o ateliê", [
+    ("Por que este espaço reúne minha trajetória e minhas peças?",
+     "Porque o barro, como a vida, guarda memória do que se toca. Este site nasceu no compasso de uma transição: um lugar onde o silêncio da oficina, a escuta cultivada ao longo dos anos e o gesto manual se encontram — tanto nas peças que saem do forno quanto nas conversas e mentorias que acontecem aqui."),
+    ("As peças são todas iguais?",
+     "Nunca. O torno e a mão não repetem: interpretam. Cada curva, borda e espessura carrega o ritmo exato do dia em que nasceu. Não são imperfeições; são a assinatura do que foi feito sem pressa."),
+    ("De onde vêm as pintas, nuances e marcas no esmalte?",
+     "Do encontro imprevisível entre terra, mineral e fogo. Quando a porta do forno se fecha, a autora dá lugar ao calor — e é ele quem desenha o brilho, as sombras e as pequenas constelações sobre a superfície."),
+  ]),
+  ("Uso cotidiano e presença", [
+    ("Posso levar essas peças à mesa do dia a dia?",
+     "Sim, quando nasceram para isso. As peças utilitárias recebem esmaltes seguros e foram pensadas para habitar o café da manhã, o jantar sem pressa e os pequenos rituais cotidianos. Quando uma peça for apenas para contemplação, essa vocação estará dita com clareza."),
+    ("Como elas se dão com o micro-ondas?",
+     "Com cuidado e sem sustos. Peças de alta temperatura toleram o calor brando, mas não gostam de choques térmicos — sair da geladeira direto para o calor fere o barro. Já as que guardam fios metálicos ou acabamento decorativo preferem ficar longe dele."),
+    ("E a lava-louças?",
+     "Elas agradecem o gesto da mão. Água morna, sabão suave e esponja macia preservam o brilho e prolongam a vida da peça — um pequeno cuidado para algo que também levou tempo para existir."),
+    ("Podem ir ao forno?",
+     "Somente aquelas nascidas para resistir à chama e ao calor direto, devidamente anunciadas como refratárias. As demais preferem servir o que já saiu do forno."),
+  ]),
+  ("Cuidados e passagem do tempo", [
+    ("Como apagar marcas de café, chá ou vinho?",
+     "Com paciência e delicadeza: um banho de água morna com detergente neutro costuma bastar. Para manchas teimosas, uma pasta leve de bicarbonato de sódio devolve o frescor sem riscar a pele do esmalte."),
+    ("Como guardá-las sem ferir as bordas?",
+     "Deixe um respiro entre elas. Um disco de feltro, tecido leve ou guardanapo de papel entre pratos e tigelas evita o atrito silencioso no armário."),
+    ("E se surgirem microfissuras com o tempo?",
+     "Chama-se craquelê — às vezes é escolha estética, às vezes é marca do tempo e da temperatura. Se a fissura abrir em uma peça utilitária e passar a reter umidade, talvez seja hora de dar a ela uma nova função: flores secas, pequenos objetos ou apenas pausa na estante."),
+  ]),
+  ("Encomendas, encontros e envios", [
+    ("É possível encomendar uma peça sob medida?",
+     "Quando o calendário do ateliê permite, sim. O barro tem seu próprio relógio — secar, esmaltar e queimar não aceitam atalhos. Combinamos o desenho e o tempo antes de começar."),
+    ("Como agendar uma mentoria ou conversa?",
+     "Pela página de contato, conte um pouco do seu momento e do que busca. Cada conversa é respondida de forma pessoal, sem pressa nem respostas prontas."),
+    ("Como as peças viajam até você?",
+     "Embrulhadas uma a uma, protegidas para atravessar a estrada em segurança. Se for presente, deixe uma nota no pedido: um cartão acompanha o caminho."),
+    ("E se alguma peça quebrar no trajeto?",
+     "A dor de abrir uma caixa e encontrar um caco é real — por isso não deixamos você sem cuidado. Envie fotos da embalagem e da peça logo após o recebimento para resolvermos com reposição, crédito ou reembolso."),
+  ]),
 ] %}
 <section class="perguntas" id="perguntas" aria-labelledby="t-perguntas">
   <div class="perguntas__lado">
@@ -23,11 +65,25 @@
   </div>
   <div class="perguntas__lista">
     {# <details> abre e fecha sozinho, sem JavaScript, e funciona no teclado. A primeira já vem aberta. #}
-    {% for pergunta, resposta in perguntas %}
-    <details class="pergunta" {% if loop.first %}open{% endif %}>
-      <summary><span class="pergunta__placa" aria-hidden="true"></span><h3>{{ pergunta }}</h3><span class="pergunta__sinal" aria-hidden="true"></span></summary>
-      <p>{{ resposta }}</p>
-    </details>
+    {% for titulo, perguntas in grupos %}
+    {% set primeiro_grupo = loop.first %}
+    <div class="perguntas__grupo">
+      {% if titulo %}<h3 class="perguntas__titulo">{{ titulo }}</h3>{% endif %}
+      {% for pergunta, resposta in perguntas %}
+      <details class="pergunta" {% if primeiro_grupo and loop.first %}open{% endif %}>
+        <summary><span class="pergunta__placa" aria-hidden="true"></span>{% if titulo %}<h4>{{ pergunta }}</h4>{% else %}<h3>{{ pergunta }}</h3>{% endif %}<span class="pergunta__sinal" aria-hidden="true"></span></summary>
+        {% if resposta is string %}
+        <p>{{ resposta }}</p>
+        {% else %}
+        <ul>
+          {% for destaque, texto in resposta %}
+          <li><strong>{{ destaque }}:</strong> {{ texto }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </details>
+      {% endfor %}
+    </div>
     {% endfor %}
     {# [back-28] #}<a class="link-seta perguntas__regras" href="{{ url_for('shop.returns') }}">Ver as regras de troca e devolução <span aria-hidden="true">→</span></a>
   </div>

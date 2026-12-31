@@ -279,23 +279,29 @@ p { margin: 0; }
 /* A foto acompanha a lista quando ela cresce com as respostas abertas */
 .perguntas__lado { position: sticky; top: 104px; align-self: start; display: grid; gap: 32px; }
 .perguntas__lado img { height: 524px; width: 100%; object-fit: cover; border-radius: var(--raio); }
-.perguntas__lista { display: grid; gap: 8px; align-content: start; }
+.perguntas__lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-content: start; }
+/* [front-31] As perguntas vêm em grupos, cada um com seu título. As cores recomeçam em cada grupo,
+   e nth-of-type conta só as perguntas (nth-child contaria o título também). */
+.perguntas__grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.perguntas__titulo { margin-bottom: 8px; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.15; }
 .pergunta { --cor: var(--agua); --tom: var(--agua-claro); position: relative; isolation: isolate; overflow: hidden; background: var(--papel-2); border-radius: var(--raio); }
-.pergunta:nth-child(3n+2) { --cor: var(--petroleo); --tom: var(--petroleo-claro); }
-.pergunta:nth-child(3n+3) { --cor: var(--caramelo); --tom: var(--caramelo-claro); }
+.pergunta:nth-of-type(3n+2) { --cor: var(--petroleo); --tom: var(--petroleo-claro); }
+.pergunta:nth-of-type(3n+3) { --cor: var(--caramelo); --tom: var(--caramelo-claro); }
 .pergunta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tom); transform: scaleX(0); transform-origin: left; transition: transform .28s ease-out; }
 .pergunta[open]::before { transform: none; }
 .pergunta summary { display: flex; align-items: center; gap: 20px; min-height: 76px; padding: 14px 24px 14px 18px; list-style: none; cursor: pointer; }
 .pergunta summary::-webkit-details-marker { display: none; }
 .pergunta summary:focus-visible { outline-offset: -3px; }
-.pergunta h3 { flex: 1; font-size: clamp(1.25rem, 1.8vw, 1.625rem); line-height: 1.15; }
+.pergunta h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; margin: 0; text-wrap: balance; } /* igual aos h3 do site */
+.pergunta h3, .pergunta h4 { flex: 1; font-size: clamp(1.25rem, 1.8vw, 1.625rem); line-height: 1.15; }
 .pergunta__placa { flex: none; width: 28px; height: 44px; border-radius: var(--raio); background: var(--cor); transition: transform .28s ease-out; }
 .pergunta summary:hover .pergunta__placa { transform: rotate(-6deg); }
 .pergunta__sinal { position: relative; flex: none; width: 18px; height: 18px; }
 .pergunta__sinal::before, .pergunta__sinal::after { content: ""; position: absolute; inset: 8px 0; background: currentColor; transition: transform .25s ease-out; }
 .pergunta__sinal::after { transform: rotate(90deg); }
 .pergunta[open] .pergunta__sinal::after { transform: none; }
-.pergunta > p { padding: 0 62px 26px 66px; max-width: 72ch; }
+.pergunta > p, .pergunta > ul { padding: 0 62px 26px 66px; max-width: 72ch; }
+.pergunta > ul { margin: 0; list-style: none; display: grid; gap: 12px; }
 /* Abre deslizando nos navegadores que já sabem fazer isso; nos outros, abre direto */
 @supports (interpolate-size: allow-keywords) {
   .pergunta { interpolate-size: allow-keywords; }
@@ -307,7 +313,7 @@ p { margin: 0; }
   .perguntas__lado { position: static; }
   .perguntas__lado img { display: none; }
   .pergunta summary { gap: 14px; padding: 14px 16px 14px 12px; }
-  .pergunta > p { padding: 0 16px 22px 54px; }
+  .pergunta > p, .pergunta > ul { padding: 0 16px 22px 54px; }
 }
 
 /* Contato: chamada em caramelo claro com o logo e o botão do WhatsApp; ao lado, quatro cartões
@@ -353,7 +359,7 @@ a.contato__cartao:hover { transform: translateY(-3px); filter: brightness(.97); 
 .rodape__docs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; font-size: .9375rem; }
 .rodape__vendedor { margin-top: 20px; font-size: var(--t-5); overflow-wrap: anywhere; }
 .rodape__docs ~ .rodape__legal { margin-top: 20px; }
-.perguntas__regras { margin-top: 16px; width: fit-content; }
+.perguntas__regras { margin-top: -12px; width: fit-content; }
 
 /* [back-28] Páginas legais: índice parado à esquerda, texto em coluna de leitura */
 .legal > .testes { margin-bottom: 40px; }
